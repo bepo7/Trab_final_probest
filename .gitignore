@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Saídas geradas pelo pipeline
+outputs/
+
+# LaTeX
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fdb_latexmk
+report/*.fls
+report/*.synctex.gz
+report/*.bbl
+report/*.blg
+
+# Sistema e editores
+.DS_Store
+.idea/
+.vscode/
+*.ipynb_checkpoints/
+
+# Cópias locais de sync na nuvem
+* [0-9].*
+
+# Segredos
+.env

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+data/raw/** -text
+*.pdf binary
+*.png binary
+uv.lock linguist-generated=true merge=binary
