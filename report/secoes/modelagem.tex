@@ -80,7 +80,69 @@ Obtido $\hat k_{\text{MLE}}$, tem-se $\hat\beta_{\text{MLE}}=\hat k_{\text{MLE}}
 \subsubsection{Estimativas e avaliação do ajuste}
 \label{sec:mle-resultados}
 
-\afazer{valores de $\hat{\boldsymbol\theta}_{\text{MLE}}$, valor de $n_t$, histogramas com a densidade ajustada e QQ plots (issues \#8, \#9 e \#10)}
+Para cada grupo e variável, apresentamos as estimativas e dois gráficos de diagnóstico: o histograma dos dados (em densidade) com a densidade ou massa ajustada sobreposta, e o QQ plot dos quantis amostrais contra os quantis do modelo ajustado, em que um bom ajuste fica sobre a reta $y=x$.
+Ajustamos os modelos nos quatro grupos selecionados: os clientes da primeira parte e os servidores da segunda, cujos parâmetros são usados nos testes de hipótese.
+
+\paragraph{Gamma (throughput).}
+A Tabela~\ref{tab:mle-gamma} traz $\hat k$ e $\hat\beta$, obtidos resolvendo numericamente a equação de $k$ da Seção~\ref{sec:mle-gamma} (método de Brent), junto com o desvio padrão e os quantis $q_{0{,}01}$ e $q_{0{,}99}$ observados e os do modelo ajustado.
+O \emph{rate} $\hat\beta$ está em Mbps$^{-1}$, e a média ajustada $\hat k/\hat\beta$ é sempre igual à média amostral $\bar y$, consequência da equação $\hat\beta=\hat k/\bar y$.
+As Figuras~\ref{fig:mle-gamma-client10}--\ref{fig:mle-gamma-server04} mostram os diagnósticos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{MLE da Gamma$(k,\beta)$ para o throughput, com desvio padrão e quantis observados (Obs.) e do modelo ajustado (Mod.).}
+  \label{tab:mle-gamma}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \input{../outputs/tables/mle_gamma.tex}
+\end{table}
+
+A Gamma acerta a média por construção, mas não a forma.
+O problema comum a todos os grupos é a cauda superior: o throughput tem teto (o plano de acesso do cliente ou a capacidade do enlace), e a Gamma, que tem cauda direita ilimitada, põe massa muito além dele.
+No \texttt{client10}, o $q_{0{,}99}$ do download ajustado é 937,7~Mbps, contra um máximo observado de 425,0~Mbps, e o modelo dá probabilidade de 14,7\% a valores acima desse máximo; no \texttt{server02}, o $q_{0{,}99}$ ajustado passa de 1900~Mbps, quase o dobro da capacidade de 1~Gbps dos enlaces, com 16,3\% de massa acima de 1000~Mbps.
+Nos QQ plots, isso aparece como uma linha horizontal à direita: os quantis do modelo continuam crescendo enquanto os dos dados param no teto.
+
+Cada grupo tem ainda um problema próprio.
+No \texttt{client10} (Figura~\ref{fig:mle-gamma-client10}), o download é bimodal, e a densidade ajustada ($\hat k=1{,}30$, com moda em $(\hat k-1)/\hat\beta\approx54$~Mbps e cauda longa) se espalha entre os dois modos sem descrever nenhum deles.
+No \texttt{client13} (Figura~\ref{fig:mle-gamma-client13}), os dados se concentram junto ao teto, e a Gamma ajustada é bem mais larga (desvio padrão de 31,8~Mbps contra 22,0~Mbps no download).
+Isso se deve à sensibilidade do MLE da Gamma a valores pequenos, que entram na equação de $k$ pela média de $\log y$: sem os 2 testes de download abaixo de 500~Mbps (133,0 e 305,1~Mbps, de 644), $\hat k$ passaria de 348,8 para cerca de 14\,500, e o desvio padrão ajustado cairia para 4,9~Mbps, o mesmo dos dados restantes.
+Mantivemos esses testes, pois não há motivo para tratá-los como erro de medição.
+Nos servidores (Figuras~\ref{fig:mle-gamma-server02} e~\ref{fig:mle-gamma-server04}), o throughput é multimodal porque cada cliente tem seu próprio teto: no \texttt{server04}, a mediana do download é de cerca de 170~Mbps para a maioria dos clientes, entre 79 e 101~Mbps para \texttt{client05}, \texttt{client08}, \texttt{client10} e \texttt{client12}, 597~Mbps para o \texttt{client13} e 703~Mbps para o \texttt{client11}.
+O ajuste é melhor no \texttt{server04}, cujo QQ plot segue a reta até cerca de 200~Mbps, o trecho com a maior parte dos testes, e só se afasta nos testes dos dois clientes mais rápidos.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_gamma_client10}
+  \caption{Gamma ajustada por MLE ao throughput do \texttt{client10}: histograma com a densidade ajustada (esquerda) e QQ plot (direita).}
+  \label{fig:mle-gamma-client10}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_gamma_client13}
+  \caption{Gamma ajustada por MLE ao throughput do \texttt{client13}.}
+  \label{fig:mle-gamma-client13}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_gamma_server02}
+  \caption{Gamma ajustada por MLE ao throughput do \texttt{server02}.}
+  \label{fig:mle-gamma-server02}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_gamma_server04}
+  \caption{Gamma ajustada por MLE ao throughput do \texttt{server04}.}
+  \label{fig:mle-gamma-server04}
+\end{figure}
+
+\paragraph{Normal (RTT).}
+\afazer{$\hat\mu$, $\hat\sigma^2$, histograma com densidade e QQ plot (issue \#9)}
+
+\paragraph{Binomial (perda).}
+\afazer{$\hat p$, $n_t$, $n_{\text{tot}}$, pmf ajustada e QQ plot (issue \#10)}
 
 % ---------------------------------------------------------------------------
 \subsection{Inferência bayesiana}

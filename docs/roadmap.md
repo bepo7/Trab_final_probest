@@ -22,6 +22,34 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #8 — Ajustar Gamma por MLE ao throughput e diagnosticar o ajuste (PR #PRNUM, 2026-12-09)
+
+**O que foi feito.** `ndt.mle.gamma_mle` (raiz de $\log k-\psi(k)=\log\bar y-\overline{\log y}$ por Brent, com intervalo inicial em torno da aproximação de Minka; $\hat\beta=\hat k/\bar y$) e `GammaFit.dist()` (SciPy com `scale = 1/β`). A etapa `gamma_mle_step` ajusta download e upload nos quatro grupos (Partes 1 e 2), grava `outputs/tables/mle_gamma.{csv,tex}` e `outputs/figures/mle_gamma_<grupo>.pdf` (histograma em densidade + pdf ajustada; QQ plot). `plots.fit_diagnostics` é genérico e será reusado na #9. Texto na Seção 4.1.4 do relatório.
+
+**Resultados** (`mle_gamma.csv`; $\hat\beta$ em Mbps$^{-1}$).
+
+| Grupo | Variável | $n$ | $\bar y$ | $\hat k$ | $\hat\beta$ |
+|---|---|---|---|---|---|
+| client10 | download | 664 | 231,79 | 1,3012 | 0,005614 |
+| client10 | upload | 664 | 37,35 | 9,9355 | 0,266025 |
+| client13 | download | 644 | 593,93 | 348,78 | 0,587241 |
+| client13 | upload | 644 | 294,76 | 173,13 | 0,587366 |
+| server02 | download | 574 | 637,07 | 2,5696 | 0,004033 |
+| server02 | upload | 575 | 441,35 | 1,1477 | 0,002600 |
+| server04 | download | 578 | 196,92 | 1,8903 | 0,009599 |
+| server04 | upload | 579 | 157,25 | 1,9754 | 0,012562 |
+
+- Cauda superior do modelo muito além do teto: client10 download $q_{0,99}$ modelo 937,7 × máx. obs. 425,0 Mbps ($P(Y>425)=14{,}7\%$ no modelo); server02 download $q_{0,99}$ modelo ≈ 1900 Mbps, $P(Y>1000)=16{,}3\%$.
+- client13: dp modelo 31,8 × obs. 22,0 Mbps. Sem os 2 testes < 500 Mbps (133,0 e 305,1), $\hat k$ iria de 348,8 para ≈ 14 478 (dp 4,9 Mbps). Sensibilidade do MLE a valores pequenos via $\overline{\log y}$.
+- server04: multimodal pelos tetos dos clientes (mediana do download ≈ 170 Mbps na maioria; 79–101 em client05/08/10/12; 597 em client13; 703 em client11). QQ plot segue a reta até ≈ 200 Mbps: melhor ajuste dos quatro.
+
+**Decisões.**
+- Ajuste feito nos quatro grupos; a #17 escolhe qual $k$ usar no LRT (de cada servidor ou conjunto) e qual direção.
+- Nenhum valor extremo removido (só os sentinelas da #2); a sensibilidade é discutida no texto.
+- Histograma dos diagnósticos: mesmo corte 0,5%–99,5% da EDA, mas alturas divididas pelo $n$ total, para comparar com a densidade.
+
+**Ressalvas.** A Gamma é inadequada para variáveis com teto e mistura de regimes; na #14, $k$ fixo em $\hat k$ do client13 (≈ 349) torna a preditiva muito concentrada, e $\hat k$ é instável a 2 observações. No LRT (#17), $k$ comum aos dois grupos é uma hipótese forte: os $\hat k$ de server02 e server04 diferem (2,57 × 1,89 no download).
+
 ### #7 — Definir e justificar o modelo candidato de cada variável (PR #32, 2026-12-09)
 
 **O que foi feito.** `src/ndt/models.py` fixa os modelos (`MODELS`), o número de pacotes `N_PACKETS = 1000` e a conversão `loss_counts` ($x_t=\operatorname{round}(n_t p_t)$, metades para cima, NaN descartado). A etapa `models_step` grava `outputs/tables/models_evidence.{csv,tex}` com evidência para os quatro grupos. Seção 3.4 do relatório: tabela variável → modelo → parâmetros → justificativa, tabela de evidência e discussão; a Seção 4.1.2 passou a citar $n_t=1000$.
