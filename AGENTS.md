@@ -8,7 +8,8 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 
 - `docs/` assignment (`enunciado.md`, original PDF), progress log (`roadmap.md`)
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
-- `src/ndt/` analysis code
+- `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`)
+- `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
 - `tests/` pytest
 
 ## Commands
@@ -23,6 +24,12 @@ uv run ruff check --fix . && uv run ruff format .
 
 ```bash
 uv run pytest
+```
+
+Run the full analysis (deletes and recreates `outputs/`):
+
+```bash
+uv run ndt-pipeline
 ```
 
 ## Rules from the assignment

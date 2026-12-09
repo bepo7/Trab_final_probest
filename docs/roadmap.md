@@ -22,6 +22,17 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #1 — Montar pipeline reprodutível que grava figuras e tabelas (PR #26, 2026-12-09)
+
+**O que foi feito.** `uv run ndt-pipeline` (módulo `src/ndt/pipeline.py`) lê `data/raw/ndt_tests_corrigido.csv`, apaga e recria `outputs/` e executa em ordem as etapas registradas em `STEPS`. Por enquanto a lista está vazia: cada issue seguinte (EDA, MLE, Bayes, LRT) acrescenta sua função. Se o CSV não existir, o comando termina com código 1 e mensagem dizendo onde o arquivo deveria estar.
+
+**Decisões.**
+- Tabelas são gravadas em `outputs/tables/<nome>.csv` (6 algarismos significativos) e figuras em `outputs/figures/<nome>.pdf`, sempre por `ctx.save_table` / `ctx.save_figure`, para que o relatório LaTeX inclua os arquivos diretamente.
+- Os PDFs são gravados sem data de criação, de modo que duas execuções seguidas geram arquivos byte a byte iguais (verificado em `tests/test_pipeline.py`).
+- Semente fixa `SEED = 20261220` em `ndt.pipeline`, a ser usada na divisão treino/teste (#11) e nas simulações (#19).
+
+**Ressalvas.** A reprodutibilidade byte a byte vale para a mesma versão das bibliotecas (`uv.lock`); outra versão do matplotlib pode gerar PDFs com bytes diferentes, mas com o mesmo conteúdo.
+
 ### Preparação do repositório (PR #23, 2026-12-09, sem issue)
 
 **O que foi feito.** Repositório criado com `uv`, Ruff e pytest. `docs/enunciado.md` traz a transcrição integral do PDF e do texto do Moodle e é a referência de escopo. Backlog criado nas issues #1–#24, em seis milestones (M1 10/12 a M6 19/12), antes do prazo de 20/12 às 23:59. Ainda não há código de análise nem números do relatório.
