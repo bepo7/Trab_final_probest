@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Final project for COE241/COS868 (2026.2): descriptive statistics, MLE, conjugate Bayesian inference and LRTs on M-Lab NDT measurements. Deliverable: one PDF report named `NomeSobrenome_NomeSobrenome.pdf`, with a link to this repo. **Deadline: 2026-12-20 23:59.**
+Final project for COE241/COS868 (2026.2): descriptive statistics, MLE, conjugate Bayesian inference and LRTs on M-Lab NDT measurements. Deliverable: one PDF report named `BernardoPozzato_DanielReboucas.pdf` (authors: Bernardo Pozzato and Daniel Rebouças), with a link to this repo. **Deadline: 2026-12-20 23:59.**
 
 The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription of the assignment. Do only what it asks; if something is not in it, ask before adding it.
 
