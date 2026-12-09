@@ -139,7 +139,61 @@ O ajuste é melhor no \texttt{server04}, cujo QQ plot segue a reta até cerca de
 \end{figure}
 
 \paragraph{Normal (RTT).}
-\afazer{$\hat\mu$, $\hat\sigma^2$, histograma com densidade e QQ plot (issue \#9)}
+A Tabela~\ref{tab:mle-normal} traz $\hat\mu=\bar r$ e $\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$ (divisor $n$) de cada grupo, a massa que a Normal ajustada põe em valores negativos e os quantis extremos observados e ajustados.
+Esses $\hat\sigma^2$ são as variâncias conhecidas usadas no modelo Normal--Normal (Seção~\ref{sec:bayes-normal}) e no LRT do RTT (Seção~\ref{sec:lrt-normal}).
+As Figuras~\ref{fig:mle-normal-client10}--\ref{fig:mle-normal-server04} mostram os diagnósticos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{MLE da Normal$(\mu,\sigma^2)$ para o RTT, com a massa ajustada abaixo de zero e os quantis observados (Obs.) e do modelo ajustado (Mod.).}
+  \label{tab:mle-normal}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/mle_normal.tex}
+\end{table}
+
+O ajuste depende de o grupo ter um único regime de RTT.
+O \texttt{server02} é o único com um regime só, e é também o melhor ajuste (Figura~\ref{fig:mle-normal-server02}): RTT de download com $\hat\mu=11{,}42$~ms e $\hat\sigma=2{,}54$~ms, massa negativa desprezível e QQ plot próximo da reta no centro.
+Mesmo assim, a distribuição é assimétrica à direita: o QQ plot fica acima da reta nas duas pontas, porque os menores RTTs são limitados pela distância física (nenhum abaixo de 7~ms), enquanto os maiores se estendem por uma cauda mais longa que a Normal.
+No RTT de upload, essa assimetria é mais forte, e o $q_{0{,}99}$ observado (24,7~ms) passa do ajustado (23,0~ms).
+
+Nos outros três grupos, o RTT é uma mistura de regimes, e a Normal ajustada fica entre eles sem descrever nenhum.
+No \texttt{client10} (Figura~\ref{fig:mle-normal-client10}), os dois aglomerados (5 a 25~ms e 215 a 260~ms) dão $\hat\mu=87{,}20$~ms e $\hat\sigma=103{,}35$~ms no download, um valor de RTT que quase nenhum teste tem; a Normal põe 19,9\% da massa abaixo de zero e tem $q_{0{,}01}=-153{,}2$~ms.
+O QQ plot tem dois patamares horizontais, um por aglomerado.
+No \texttt{server04} (Figura~\ref{fig:mle-normal-server04}), há três aglomerados: perto de 10~ms (todos os testes de \texttt{client11} e \texttt{client13}), perto de 118~ms (a maioria) e de 215 a 245~ms (\texttt{client10} e \texttt{client12}); a Normal ajustada ($\hat\mu=127{,}81$~ms, $\hat\sigma=66{,}57$~ms) põe 2,7\% da massa abaixo de zero e erra os três.
+No \texttt{client13} (Figura~\ref{fig:mle-normal-client13}), o RTT fica quase todo entre 7 e 16~ms, mas em valores discretos, pela resolução de 1~ms, e o upload tem três modos, um por bloco de servidores; os dois testes com RTT de download de 80 e 117~ms puxam $\hat\sigma$ para cima e aparecem isolados no topo do QQ plot.
+
+Como discutido na Seção~\ref{sec:eda-modelos}, a Normal serve aqui como modelo para a média $\mu$, não para cada medição: nas inferências seguintes, os dados entram só por $\bar r$ e $\hat\sigma^2$.
+Já as probabilidades de RTTs individuais calculadas com a Normal, como na preditiva da Seção~\ref{sec:bayes-normal}, herdam esses problemas.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_normal_client10}
+  \caption{Normal ajustada por MLE ao RTT do \texttt{client10}: histograma com a densidade ajustada (esquerda) e QQ plot (direita).}
+  \label{fig:mle-normal-client10}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_normal_client13}
+  \caption{Normal ajustada por MLE ao RTT do \texttt{client13}.}
+  \label{fig:mle-normal-client13}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_normal_server02}
+  \caption{Normal ajustada por MLE ao RTT do \texttt{server02}.}
+  \label{fig:mle-normal-server02}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_normal_server04}
+  \caption{Normal ajustada por MLE ao RTT do \texttt{server04}.}
+  \label{fig:mle-normal-server04}
+\end{figure}
+
 
 \paragraph{Binomial (perda).}
 \afazer{$\hat p$, $n_t$, $n_{\text{tot}}$, pmf ajustada e QQ plot (issue \#10)}

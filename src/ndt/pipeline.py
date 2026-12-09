@@ -128,8 +128,36 @@ def gamma_mle_step(ctx: Context) -> None:
     ctx.save_latex(mle.gamma_latex(table), "mle_gamma")
 
 
+RTT = ("rtt_download_ms", "rtt_upload_ms")
+
+
+def normal_mle_step(ctx: Context) -> None:
+    """Normal MLE of RTT (#9) for every chosen group, with histogram + density and QQ plots.
+
+    sigma^2 found here is the known variance of the Normal-Normal model and of the RTT LRT.
+    """
+    fits = {}
+    for group, color in zip(groups.PART1 + groups.PART2, plots.COLORS * 2, strict=True):
+        samples = {v: group.select(ctx.data)[v].dropna().to_numpy() for v in RTT}
+        group_fits = {v: mle.normal_mle(r) for v, r in samples.items()}
+        fits.update({(group.name, v): (group_fits[v], samples[v]) for v in RTT})
+        dists = {v: f.dist() for v, f in group_fits.items()}
+        ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_normal_{group.name}")
+    table = mle.normal_table(fits)
+    ctx.save_table(table, "mle_normal")
+    ctx.save_latex(mle.normal_latex(table), "mle_normal")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
-STEPS: list[Step] = [dataset_step, descriptive_step, groups_step, plots_step, models_step, gamma_mle_step]
+STEPS: list[Step] = [
+    dataset_step,
+    descriptive_step,
+    groups_step,
+    plots_step,
+    models_step,
+    gamma_mle_step,
+    normal_mle_step,
+]
 
 
 def reset_outputs(outputs: Path) -> None:
