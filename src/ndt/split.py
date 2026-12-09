@@ -74,7 +74,7 @@ def sizes_latex(table: pd.DataFrame) -> str:
     lines = [
         "\\begin{tabular}{lrrrrll}",
         "\\toprule",
-        "Grupo & Testes & Treino & Teste & \\% treino & Período de treino (UTC) & Período de teste (UTC) \\\\",
+        "Grupo & $n$ & Treino & Teste & \\% treino & Treino (UTC) & Teste (UTC) \\\\",
         "\\midrule",
     ]
     for group, row in table.iterrows():
