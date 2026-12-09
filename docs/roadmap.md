@@ -22,6 +22,25 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #5 — Selecionar e justificar os grupos para modelagem e para o LRT (PR #30, 2026-12-09)
+
+**O que foi feito.** Grupos definidos em `src/ndt/groups.py` (`PART1`, `PART2`, com `Group.select(df)`), único ponto usado pelas etapas seguintes. A etapa `groups_step` grava `outputs/tables/groups_sizes.{csv,tex}`. Justificativa escrita no relatório (Seção 3.2, `report/secoes/eda.tex`) e referenciada na Parte II (`lrt.tex`).
+
+**Resultados** (`groups_sizes.csv`).
+
+| Parte | Grupo | Testes | Down | Up | RTT down | RTT up | Perda |
+|---|---|---|---|---|---|---|---|
+| 1 | client10 | 664 | 664 | 664 | 664 | 664 | 664 |
+| 1 | client13 | 644 | 644 | 644 | 644 | 644 | 644 |
+| 2 | server02 | 576 | 574 | 575 | 574 | 575 | 574 |
+| 2 | server04 | 579 | 578 | 579 | 578 | 579 | 578 |
+
+**Decisões.**
+- **Parte 1: client10 × client13.** Opostos nas cinco variáveis: download 231,8 (dp 166) × 593,9 (dp 22) Mbps; upload 37,3 × 294,8 Mbps; RTT down médio 87,2 ($q_{0,99}$ 246) × 11,7 ($q_{0,99}$ 20,2) ms; perda mediana 0,0001 (cauda até $q_{0,99}$ 0,109) × 0,056 (99,5% dos testes acima de 0,01). São os dois clientes com mais testes e têm a mesma composição de servidores (51,7% e 50,5% com o server07, 45–59 testes com cada um dos outros), então a diferença não vem dos servidores. Formas bem distintas (concentrada × dispersa) para discutir o ajuste.
+- **Parte 2: server02 × server04.** Um servidor de cada bloco (próximo: RTT down mediano 11 ms, download médio 637,1 Mbps; distante: 118,4 ms e 196,9 Mbps), o de maior $n$ em cada bloco. Comparar servidores isola o efeito do grupo: cada um foi testado pelos 13 clientes em quantidades parecidas (32–65 e 28–59 por cliente), enquanto as estatísticas dos clientes são dominadas pelo server07. O server07 ficou de fora por misturar os dois regimes de RTT.
+
+**Ressalvas.** Mesmo dentro de um cliente, os dados misturam servidores próximos e distantes (o client10, por exemplo, tem RTT bimodal); isso deve aparecer nos gráficos (#6) e limitar o ajuste Normal/Gamma (#8, #9). No LRT, a diferença entre server02 e server04 é grande e a rejeição de $H_0$ é esperada; o interesse está no tamanho da estatística e na discussão das hipóteses do modelo (variância/shape comuns aos dois grupos).
+
 ### #4 — Gerar tabelas de estatísticas descritivas por cliente e por servidor (PR #29, 2026-12-09)
 
 **O que foi feito.** `ndt.eda.stats_table` calcula, para cada variável, $n$, média, mediana, variância, desvio padrão e cinco quantis, por cliente, por servidor e no total. A etapa `descriptive_step` grava `outputs/tables/eda_stats_<variavel>.csv` (unidade no nome de cada coluna) e `.tex` (booktabs, vírgula decimal), que o relatório inclui com `\input` na Seção 3.1 (`report/secoes/eda.tex`), junto com a justificativa dos quantis e os comentários.
