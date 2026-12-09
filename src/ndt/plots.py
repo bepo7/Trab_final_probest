@@ -9,6 +9,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from ndt.data import VARIABLES
 from ndt.eda import INFO
@@ -108,4 +109,51 @@ def scatter(df: pd.DataFrame, x: str, y: str, groups: tuple[Group, Group]) -> pl
     ax.set_xlabel(axis_label(x) + (" — escala log" if x.startswith("rtt") else ""))
     ax.set_ylabel(axis_label(y))
     ax.legend(frameon=False, loc="upper right", markerscale=1.8)
+    return fig
+
+
+def fit_diagnostics(
+    samples: dict[str, np.ndarray], dists: dict[str, stats.rv_continuous], title: str, color: str
+) -> plt.Figure:
+    """One row per variable: histogram (density) with the fitted pdf, and QQ plot against the fitted model.
+
+    The histogram axis covers the 0.5%-99.5% quantiles like the EDA histograms, but heights are divided by the
+    full sample size, so the bars stay comparable to the fitted density.
+    """
+    fig, axes = plt.subplots(len(samples), 2, figsize=(WIDTH, 2.2 * len(samples)), layout="constrained", squeeze=False)
+    for (variable, x), (ax_hist, ax_qq) in zip(samples.items(), axes, strict=True):
+        dist = dists[variable]
+        lo, hi = np.quantile(x, [TRIM, 1 - TRIM])
+        counts, edges = np.histogram(x, bins=np.linspace(lo, hi, N_BINS + 1))
+        heights = counts / (len(x) * np.diff(edges))
+        ax_hist.bar(
+            edges[:-1],
+            heights,
+            width=np.diff(edges),
+            align="edge",
+            color=color,
+            edgecolor="white",
+            linewidth=0.4,
+            label="dados",
+        )
+        grid = np.linspace(lo, hi, 400)
+        ax_hist.plot(grid, dist.pdf(grid), color=TEXT, linewidth=1.5, label="modelo ajustado")
+        outside = int(np.sum((x < lo) | (x > hi)))
+        note = f"; {outside} fora do eixo" if outside else ""
+        ax_hist.set_title(f"{title}: histograma ($n={len(x)}${note})", color=TEXT)
+        ax_hist.set_xlabel(axis_label(variable))
+        ax_hist.set_ylabel("Densidade")
+        ax_hist.grid(axis="x", visible=False)
+        ax_hist.legend(frameon=False, loc="upper left")
+
+        probs = (np.arange(1, len(x) + 1) - 0.5) / len(x)
+        theoretical = dist.ppf(probs)
+        ax_qq.scatter(theoretical, np.sort(x), s=6, color=color, alpha=0.6, edgecolors="none")
+        both = np.concatenate([theoretical, x])
+        line = [both.min(), both.max()]
+        ax_qq.plot(line, line, color=TEXT, linewidth=1.0, linestyle="--", label="$y=x$")
+        ax_qq.set_title(f"{title}: QQ plot", color=TEXT)
+        ax_qq.set_xlabel(f"Quantis do modelo ({INFO[variable].unit})")
+        ax_qq.set_ylabel(f"Quantis dos dados ({INFO[variable].unit})")
+        ax_qq.legend(frameon=False, loc="upper left")
     return fig

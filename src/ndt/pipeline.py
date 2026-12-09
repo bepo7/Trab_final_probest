@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import eda, groups, models, plots  # noqa: E402
+from ndt import eda, groups, mle, models, plots  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -111,8 +111,25 @@ def models_step(ctx: Context) -> None:
     ctx.save_latex(models.evidence_latex(table), "models_evidence")
 
 
+THROUGHPUT = ("download_mbps", "upload_mbps")
+
+
+def gamma_mle_step(ctx: Context) -> None:
+    """Gamma MLE of throughput (#8) for every chosen group, with histogram + density and QQ plots."""
+    fits = {}
+    for group, color in zip(groups.PART1 + groups.PART2, plots.COLORS * 2, strict=True):
+        samples = {v: group.select(ctx.data)[v].dropna().to_numpy() for v in THROUGHPUT}
+        group_fits = {v: mle.gamma_mle(y) for v, y in samples.items()}
+        fits.update({(group.name, v): (group_fits[v], samples[v]) for v in THROUGHPUT})
+        dists = {v: f.dist() for v, f in group_fits.items()}
+        ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_gamma_{group.name}")
+    table = mle.gamma_table(fits)
+    ctx.save_table(table, "mle_gamma")
+    ctx.save_latex(mle.gamma_latex(table), "mle_gamma")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
-STEPS: list[Step] = [dataset_step, descriptive_step, groups_step, plots_step, models_step]
+STEPS: list[Step] = [dataset_step, descriptive_step, groups_step, plots_step, models_step, gamma_mle_step]
 
 
 def reset_outputs(outputs: Path) -> None:
