@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #9 — Ajustar Normal por MLE ao RTT e diagnosticar o ajuste (PR #PRNUM, 2026-12-09)
+### #9 — Ajustar Normal por MLE ao RTT e diagnosticar o ajuste (PR #34, 2026-12-09)
 
 **O que foi feito.** `ndt.mle.normal_mle` ($\hat\mu=\bar r$, $\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$, divisor $n$) e a etapa `normal_mle_step`, nos quatro grupos e nas duas direções: `outputs/tables/mle_normal.{csv,tex}` e `outputs/figures/mle_normal_<grupo>.pdf` (mesmos diagnósticos da #8). Texto no parágrafo "Normal (RTT)" da Seção 4.1.4.
 
