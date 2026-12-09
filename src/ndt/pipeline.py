@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import eda, groups, plots  # noqa: E402
+from ndt import eda, groups, models, plots  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,8 +104,15 @@ def plots_step(ctx: Context) -> None:
     )
 
 
+def models_step(ctx: Context) -> None:
+    """Evidence for the candidate models (#7) in every chosen group."""
+    table = models.evidence(ctx.data, groups.PART1 + groups.PART2)
+    ctx.save_table(table, "models_evidence")
+    ctx.save_latex(models.evidence_latex(table), "models_evidence")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
-STEPS: list[Step] = [dataset_step, descriptive_step, groups_step, plots_step]
+STEPS: list[Step] = [dataset_step, descriptive_step, groups_step, plots_step, models_step]
 
 
 def reset_outputs(outputs: Path) -> None:
