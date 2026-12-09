@@ -195,3 +195,87 @@ def normal_latex(table: pd.DataFrame) -> str:
         lines.append(" & ".join(cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", ""]
     return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class BinomialFit:
+    p: float
+    n_packets: int  # n_t, the same for every test
+    n_tests: int
+    x_tot: int
+
+    @property
+    def n_tot(self) -> int:
+        return self.n_packets * self.n_tests
+
+    def dist(self) -> stats.rv_discrete:
+        return stats.binom(self.n_packets, self.p)
+
+
+def binomial_mle(counts: np.ndarray, n_packets: int) -> BinomialFit:
+    """MLE of p for X_t ~ Binomial(n_t, p) with the same n_t in every test: p = x_tot / n_tot."""
+    counts = np.asarray(counts)
+    if len(counts) == 0 or np.any(counts < 0) or np.any(counts > n_packets):
+        raise ValueError("counts must lie in [0, n_t]")
+    x_tot = int(counts.sum())
+    return BinomialFit(p=x_tot / (n_packets * len(counts)), n_packets=n_packets, n_tests=len(counts), x_tot=x_tot)
+
+
+def binomial_table(fits: dict[str, tuple[BinomialFit, np.ndarray]]) -> pd.DataFrame:
+    """One row per group: estimate, totals, and observed vs Binomial variance and zero share."""
+    rows = []
+    for group, (fit, x) in fits.items():
+        var_binom = fit.n_packets * fit.p * (1 - fit.p)
+        rows.append(
+            {
+                "grupo": group,
+                "testes": fit.n_tests,
+                "n_t": fit.n_packets,
+                "n_tot": fit.n_tot,
+                "x_tot": fit.x_tot,
+                "p": fit.p,
+                "media_contagens": x.mean(),
+                "var_obs": x.var(),
+                "var_binomial": var_binom,
+                "indice_dispersao": x.var() / var_binom,
+                "zeros_obs": np.mean(x == 0),
+                "zeros_binomial": fit.dist().pmf(0),
+            }
+        )
+    return pd.DataFrame(rows).set_index("grupo")
+
+
+def binomial_latex(table: pd.DataFrame) -> str:
+    def num(value: float, decimals: int) -> str:
+        return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}")
+
+    def sci(value: float) -> str:
+        mantissa, exponent = f"{value:.2e}".split("e")
+        return f"${mantissa.replace('.', '{,}')}\\times10^{{{int(exponent)}}}$"
+
+    lines = [
+        "\\begin{tabular}{lrrrrrrrrr}",
+        "\\toprule",
+        " & & & & & \\multicolumn{3}{c}{Variância das contagens} & \\multicolumn{2}{c}{Fração de zeros} \\\\",
+        "\\cmidrule(lr){6-8}\\cmidrule(lr){9-10}",
+        "Grupo & Testes & $n_{\\text{tot}}$ & $x_{\\text{tot}}$ & $\\hat p$"
+        " & Obs. & Binomial & Razão & Obs. & Binomial \\\\",
+        "\\midrule",
+    ]
+    for group, row in table.iterrows():
+        zeros_binom = row["zeros_binomial"]
+        cells = [
+            f"\\texttt{{{group}}}",
+            str(int(row["testes"])),
+            num(row["n_tot"], 0),
+            num(row["x_tot"], 0),
+            num(row["p"], 5),
+            num(row["var_obs"], 1),
+            num(row["var_binomial"], 1),
+            num(row["indice_dispersao"], 1),
+            num(row["zeros_obs"], 3),
+            num(zeros_binom, 3) if zeros_binom >= 1e-3 else sci(zeros_binom),
+        ]
+        lines.append(" & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", ""]
+    return "\n".join(lines)

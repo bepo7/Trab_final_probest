@@ -22,6 +22,25 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #10 — Ajustar Binomial por MLE à fração de perda e diagnosticar o ajuste (PR #35, 2026-12-09)
+
+**O que foi feito.** `ndt.mle.binomial_mle` ($\hat p=x_{\text{tot}}/n_{\text{tot}}$, $n_{\text{tot}}=n_t\cdot$testes) sobre as contagens de `models.loss_counts` ($n_t=1000$). A etapa `binomial_mle_step` (só Parte 1: a perda não entra no LRT) grava `outputs/tables/mle_binomial.{csv,tex}` e `outputs/figures/mle_binomial.pdf` (frequência das contagens × pmf ajustada; QQ plot contra `binom.ppf`). Texto no parágrafo "Binomial (perda)" da Seção 4.1.4.
+
+**Fórmulas.** $\hat p=x_{\text{tot}}/n_{\text{tot}}$; $\mathrm{Var}_{\text{Bin}}=n_t\hat p(1-\hat p)$; $P(X_t=0)=(1-\hat p)^{n_t}$; erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$.
+
+**Resultados** (`mle_binomial.csv`).
+
+| Grupo | Testes | $n_{\text{tot}}$ | $x_{\text{tot}}$ | $\hat p$ | Var obs. | Var Bin. | Razão | Zeros obs. | $P(X=0)$ |
+|---|---|---|---|---|---|---|---|---|---|
+| client10 | 664 | 664 000 | 9 815 | 0,014782 | 827,7 | 14,56 | 56,8 | 0,614 | 3,4×10⁻⁷ |
+| client13 | 644 | 644 000 | 34 367 | 0,053365 | 146,6 | 50,52 | 2,9 | 0,003 | 1,5×10⁻²⁴ |
+
+client13: dp das contagens 12,1 × 7,1 da Binomial. client10: 11 testes com mais de 100 perdas (máximo 193).
+
+**Decisões.** Nenhuma nova: $n_t=1000$ e o arredondamento vêm da #7.
+
+**Ressalvas.** Sobredispersão = $p$ varia entre testes (servidor, horário, congestionamento); contagem vira mistura de Binomiais. $\hat p$ estima bem a perda média, mas a incerteza Binomial é otimista (fator ≈ 7,5 no erro padrão do client10). A preditiva Beta–Binomial (#13) deve subestimar a variância do teste.
+
 ### #9 — Ajustar Normal por MLE ao RTT e diagnosticar o ajuste (PR #34, 2026-12-09)
 
 **O que foi feito.** `ndt.mle.normal_mle` ($\hat\mu=\bar r$, $\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$, divisor $n$) e a etapa `normal_mle_step`, nos quatro grupos e nas duas direções: `outputs/tables/mle_normal.{csv,tex}` e `outputs/figures/mle_normal_<grupo>.pdf` (mesmos diagnósticos da #8). Texto no parágrafo "Normal (RTT)" da Seção 4.1.4.

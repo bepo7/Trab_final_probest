@@ -148,6 +148,17 @@ def normal_mle_step(ctx: Context) -> None:
     ctx.save_latex(mle.normal_latex(table), "mle_normal")
 
 
+def binomial_mle_step(ctx: Context) -> None:
+    """Binomial MLE of the loss counts (#10) for the Part 1 groups, with pmf and QQ plots."""
+    samples = {g.name: models.loss_counts(g.select(ctx.data)["loss_fraction"]) for g in groups.PART1}
+    fits = {name: mle.binomial_mle(x, models.N_PACKETS) for name, x in samples.items()}
+    dists = {name: fit.dist() for name, fit in fits.items()}
+    ctx.save_figure(plots.binomial_diagnostics(samples, dists, plots.COLORS), "mle_binomial")
+    table = mle.binomial_table({name: (fits[name], samples[name]) for name in samples})
+    ctx.save_table(table, "mle_binomial")
+    ctx.save_latex(mle.binomial_latex(table), "mle_binomial")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -157,6 +168,7 @@ STEPS: list[Step] = [
     models_step,
     gamma_mle_step,
     normal_mle_step,
+    binomial_mle_step,
 ]
 
 

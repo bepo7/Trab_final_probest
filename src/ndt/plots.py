@@ -157,3 +157,35 @@ def fit_diagnostics(
         ax_qq.set_ylabel(f"Quantis dos dados ({INFO[variable].unit})")
         ax_qq.legend(frameon=False, loc="upper left")
     return fig
+
+
+def binomial_diagnostics(
+    samples: dict[str, np.ndarray], dists: dict[str, stats.rv_discrete], colors: tuple[str, ...]
+) -> plt.Figure:
+    """One row per group: empirical frequency of the loss counts against the fitted pmf, and a QQ plot."""
+    fig, axes = plt.subplots(len(samples), 2, figsize=(WIDTH, 2.3 * len(samples)), layout="constrained", squeeze=False)
+    for (group, x), (ax_pmf, ax_qq), color in zip(samples.items(), axes, colors, strict=True):
+        dist = dists[group]
+        top = int(max(np.quantile(x, 1 - TRIM), dist.ppf(0.9999)))
+        values = np.arange(0, top + 1)
+        freq = np.bincount(x[x <= top], minlength=top + 1) / len(x)
+        ax_pmf.bar(values, freq, width=0.9, color=color, linewidth=0, label="dados")
+        ax_pmf.plot(values, dist.pmf(values), color=TEXT, linewidth=1.3, label="Binomial ajustada")
+        outside = int(np.sum(x > top))
+        note = f"; {outside} fora do eixo" if outside else ""
+        ax_pmf.set_title(f"{group}: frequência das contagens ($n={len(x)}${note})", color=TEXT)
+        ax_pmf.set_xlabel("Pacotes perdidos em $n_t$ (contagem $x_t$)")
+        ax_pmf.set_ylabel("Probabilidade")
+        ax_pmf.grid(axis="x", visible=False)
+        ax_pmf.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
+
+        probs = (np.arange(1, len(x) + 1) - 0.5) / len(x)
+        theoretical = dist.ppf(probs)
+        ax_qq.scatter(theoretical, np.sort(x), s=6, color=color, alpha=0.6, edgecolors="none")
+        line = [0, max(theoretical.max(), x.max())]
+        ax_qq.plot(line, line, color=TEXT, linewidth=1.0, linestyle="--", label="$y=x$")
+        ax_qq.set_title(f"{group}: QQ plot", color=TEXT)
+        ax_qq.set_xlabel("Quantis da Binomial ajustada")
+        ax_qq.set_ylabel("Quantis das contagens")
+        ax_qq.legend(frameon=False, loc="upper left")
+    return fig
