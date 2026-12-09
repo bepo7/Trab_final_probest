@@ -196,7 +196,38 @@ Já as probabilidades de RTTs individuais calculadas com a Normal, como na predi
 
 
 \paragraph{Binomial (perda).}
-\afazer{$\hat p$, $n_t$, $n_{\text{tot}}$, pmf ajustada e QQ plot (issue \#10)}
+A perda é modelada só nos clientes da primeira parte, pois não entra nos testes de hipótese.
+Cada fração de perda foi convertida em contagem com $n_t=1000$ pacotes por teste, $x_t=\operatorname{round}(1000\,p_t)$ (Seção~\ref{sec:eda-modelos}), e $\hat p=x_{\text{tot}}/n_{\text{tot}}$ (Seção~\ref{sec:mle-binomial}).
+A Tabela~\ref{tab:mle-binomial} traz as estimativas e compara a variância observada das contagens com a variância da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes sem perda com $P(X_t=0)=(1-\hat p)^{n_t}$.
+A Figura~\ref{fig:mle-binomial} mostra a frequência das contagens com a pmf ajustada e o QQ plot.
+
+\begin{table}[htbp]
+  \centering
+  \caption{MLE da Binomial$(n_t,p)$ para as contagens de perda, com $n_t=1000$ pacotes por teste: totais, $\hat p$, variância das contagens (observada, da Binomial ajustada e a razão entre elas) e fração de testes sem perda.}
+  \label{tab:mle-binomial}
+  \footnotesize
+  \input{../outputs/tables/mle_binomial.tex}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{mle_binomial}
+  \caption{Binomial ajustada por MLE às contagens de perda ($n_t=1000$): frequência relativa das contagens com a pmf ajustada (esquerda) e QQ plot (direita), para \texttt{client10} (azul) e \texttt{client13} (laranja).}
+  \label{fig:mle-binomial}
+\end{figure}
+
+No \texttt{client10}, $n_{\text{tot}}=664\,000$ pacotes, $x_{\text{tot}}=9815$ perdas e $\hat p=0{,}01478$; no \texttt{client13}, $n_{\text{tot}}=644\,000$, $x_{\text{tot}}=34\,367$ e $\hat p=0{,}05336$.
+Como $\hat p$ é a média das contagens dividida por $n_t$, ele estima bem a perda média de cada cliente.
+A forma da distribuição, porém, não é a de uma Binomial.
+No \texttt{client10}, a variância observada das contagens é de 827,7, contra 14,6 da Binomial, 56,8 vezes maior, e 61,4\% dos testes têm zero perdas, contra uma probabilidade de $3{,}4\times10^{-7}$ no modelo.
+Na Figura~\ref{fig:mle-binomial}, a pmf ajustada é um sino estreito em torno de 15 perdas, enquanto os dados se dividem entre um pico em zero e uma cauda que chega a mais de 100 perdas; no QQ plot, os quantis observados ficam em zero até cerca de 60\% e depois sobem quase na vertical.
+No \texttt{client13}, as contagens têm a forma aproximada de sino em torno de 53 perdas, como a Binomial, mas são mais espalhadas: variância 2,9 vezes a do modelo (desvio padrão de 12,1 contra 7,1), o que aparece no QQ plot como uma inclinação maior que a da reta $y=x$.
+
+Esse excesso de dispersão significa que a probabilidade de perda não é a mesma em todos os testes, ao contrário do que a Binomial supõe: ela muda com o servidor, o horário e o estado da rede.
+É o caso do \texttt{client10}, que alterna entre testes sem perda e testes com perda alta.
+Com $p$ variando de teste para teste, a contagem total segue uma mistura de Binomiais, que tem variância maior que a de uma Binomial com o $p$ médio.
+Na prática, $\hat p$ continua sendo uma boa estimativa da perda média, mas a Binomial subestima a incerteza: o erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$ é pequeno demais por um fator de cerca de $\sqrt{56{,}8}\approx7{,}5$ no \texttt{client10}.
+A mesma limitação vai aparecer na preditiva Beta--Binomial da Seção~\ref{sec:bayes-beta}, que, construída sobre essa \emph{likelihood}, deve prever variâncias menores que as observadas nos dados de teste.
 
 % ---------------------------------------------------------------------------
 \subsection{Inferência bayesiana}
@@ -245,7 +276,7 @@ A variância preditiva soma a incerteza do processo ($\sigma^2$) e a incerteza r
 \label{sec:bayes-beta}
 
 \paragraph{Likelihood e prior.}
-$X_t\mid p\sim\text{Binomial}(n_t,p)$, com $n_t$ fixo (Seção~\ref{sec:mle-binomial}); \emph{prior} $p\sim\text{Beta}(a_0,b_0)$.
+$X_t\mid p\sim\text{Binomial}(n_t,p)$, com $n_t=1000$ fixo (Seção~\ref{sec:eda-modelos}), e \emph{prior} $p\sim\text{Beta}(a_0,b_0)$.
 
 \paragraph{Posterior.}
 Com os dados de treino $D$, $x_{\text{tot}}=\sum_t x_t$ e $n_{\text{tot}}=\sum_t n_t$,
