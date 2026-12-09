@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[brazilian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../outputs/figures/}}
+
+% Marca o que ainda falta escrever; nenhuma deve sobrar na versão entregue.
+\newcommand{\afazer}[1]{\textcolor{red}{\textbf{[a fazer: #1]}}}
+
+\title{Projeto do Curso\\[2pt]\large COE241 -- Estatística e Modelos Probabilísticos\\COS868 -- Probabilidade e Estatística para Aprendizado de Máquina}
+\author{\afazer{nomes dos integrantes}}
+\date{Segundo semestre de 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\part{Estatística descritiva, máxima verossimilhança e inferência bayesiana}
+\input{secoes/introducao}
+\input{secoes/dataset}
+\input{secoes/eda}
+\input{secoes/modelagem}
+\input{secoes/discussao}
+\input{secoes/ia}
+
+\part{Teste de hipótese}
+\input{secoes/lrt}
+\input{secoes/discussao_lrt}
+\input{secoes/ia_lrt}
+
+\end{document}

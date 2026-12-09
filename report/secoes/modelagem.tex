@@ -1,0 +1,202 @@
+\section{Modelagem e Inferência}
+\label{sec:modelagem}
+
+Em todo o relatório, $\log$ denota o logaritmo natural. As unidades são as da Seção~\ref{sec:dataset}: throughput em Mbps, RTT em ms e perda como fração em $[0,1]$.
+A Gamma é sempre parametrizada por \emph{shape} $k$ e \emph{rate} $\beta$, com média $k/\beta$.
+
+% ---------------------------------------------------------------------------
+\subsection{Máxima verossimilhança (MLE)}
+\label{sec:mle}
+
+Para observações i.i.d.\ $x_1,\dots,x_n$ com densidade (ou massa) $f(x\mid\boldsymbol\theta)$, a verossimilhança e a log-verossimilhança são
+\[
+  L(\boldsymbol\theta)=\prod_{i=1}^{n} f(x_i\mid\boldsymbol\theta),\qquad
+  \ell(\boldsymbol\theta)=\log L(\boldsymbol\theta)=\sum_{i=1}^{n}\log f(x_i\mid\boldsymbol\theta),\qquad
+  \hat{\boldsymbol\theta}_{\text{MLE}}=\arg\max_{\boldsymbol\theta}\ell(\boldsymbol\theta).
+\]
+Em cada modelo, derivamos $\ell$, igualamos a zero e conferimos que o ponto crítico é um máximo.
+
+\subsubsection{Normal (RTT)}
+\label{sec:mle-normal}
+
+Para o RTT, $r_i\sim\mathcal N(\mu,\sigma^2)$, com $\mu$ e $\sigma^2$ desconhecidos:
+\[
+  \ell(\mu,\sigma^2)=-\frac n2\log(2\pi)-\frac n2\log\sigma^2-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(r_i-\mu)^2 .
+\]
+As derivadas parciais são
+\[
+  \frac{\partial\ell}{\partial\mu}=\frac{1}{\sigma^2}\sum_{i=1}^{n}(r_i-\mu),\qquad
+  \frac{\partial\ell}{\partial\sigma^2}=-\frac{n}{2\sigma^2}+\frac{1}{2\sigma^4}\sum_{i=1}^{n}(r_i-\mu)^2 .
+\]
+Igualando a zero, a primeira dá $\hat\mu$ e, substituindo-o na segunda, obtém-se $\hat\sigma^2$:
+\[
+  \hat\mu_{\text{MLE}}=\bar r=\frac1n\sum_{i=1}^{n}r_i,\qquad
+  \hat\sigma^2_{\text{MLE}}=\frac1n\sum_{i=1}^{n}(r_i-\bar r)^2 .
+\]
+O ponto é um máximo: em $(\hat\mu,\hat\sigma^2)$ a Hessiana é diagonal, com entradas $-n/\hat\sigma^2<0$ e $-n/(2\hat\sigma^4)<0$.
+O estimador da variância divide por $n$, e não por $n-1$; é viesado ($\mathbb E[\hat\sigma^2]=\frac{n-1}{n}\sigma^2$), mas a diferença é desprezível para os tamanhos de amostra deste trabalho.
+
+\subsubsection{Binomial (fração de perda)}
+\label{sec:mle-binomial}
+
+Seguindo a Seção~4.2 do enunciado, cada teste $t=1,\dots,n$ é tratado como $n_t$ pacotes transmitidos, dos quais $x_t$ foram perdidos, com $X_t\mid p\sim\text{Binomial}(n_t,p)$.
+A contagem $x_t$ é obtida da fração de perda observada no teste com um número fixo de pacotes $n_t$, cujo valor é definido na Seção~\ref{sec:mle-resultados}.
+Com $x_{\text{tot}}=\sum_t x_t$ e $n_{\text{tot}}=\sum_t n_t$,
+\[
+  \ell(p)=\sum_{t=1}^{n}\left[\log\binom{n_t}{x_t}+x_t\log p+(n_t-x_t)\log(1-p)\right]
+         =C+x_{\text{tot}}\log p+(n_{\text{tot}}-x_{\text{tot}})\log(1-p),
+\]
+em que $C$ não depende de $p$. Então
+\[
+  \ell'(p)=\frac{x_{\text{tot}}}{p}-\frac{n_{\text{tot}}-x_{\text{tot}}}{1-p}=0
+  \quad\Longrightarrow\quad
+  \hat p_{\text{MLE}}=\frac{x_{\text{tot}}}{n_{\text{tot}}},
+\]
+e $\ell''(p)=-\frac{x_{\text{tot}}}{p^2}-\frac{n_{\text{tot}}-x_{\text{tot}}}{(1-p)^2}<0$ confirma o máximo (para $0<x_{\text{tot}}<n_{\text{tot}}$).
+
+\subsubsection{Gamma (throughput)}
+\label{sec:mle-gamma}
+
+Para o throughput, $y_i\sim\text{Gamma}(k,\beta)$ com densidade $f(y\mid k,\beta)=\frac{\beta^k}{\Gamma(k)}y^{k-1}e^{-\beta y}$, $y>0$:
+\[
+  \ell(k,\beta)=nk\log\beta-n\log\Gamma(k)+(k-1)\sum_{i=1}^{n}\log y_i-\beta\sum_{i=1}^{n}y_i .
+\]
+Para $k$ fixo, $\partial\ell/\partial\beta=nk/\beta-\sum_i y_i=0$ dá
+\[
+  \hat\beta(k)=\frac{k}{\bar y},
+\]
+um máximo, pois $\partial^2\ell/\partial\beta^2=-nk/\beta^2<0$.
+Com $\psi(k)=\frac{d}{dk}\log\Gamma(k)$ (função digama),
+\[
+  \frac{\partial\ell}{\partial k}=n\log\beta-n\,\psi(k)+\sum_{i=1}^{n}\log y_i .
+\]
+Substituindo $\beta=\hat\beta(k)=k/\bar y$ e dividindo por $n$, o MLE de $k$ é a raiz de
+\[
+  \log k-\psi(k)=\log\bar y-\frac1n\sum_{i=1}^{n}\log y_i .
+\]
+Essa equação não tem solução fechada e é resolvida numericamente. A solução existe e é única: o lado direito é positivo (a média aritmética supera a geométrica, pela desigualdade de Jensen, se os $y_i$ não forem todos iguais), e $\log k-\psi(k)$ decresce estritamente de $+\infty$ (quando $k\to0$) a $0$ (quando $k\to\infty$).
+Obtido $\hat k_{\text{MLE}}$, tem-se $\hat\beta_{\text{MLE}}=\hat k_{\text{MLE}}/\bar y$.
+
+\subsubsection{Estimativas e avaliação do ajuste}
+\label{sec:mle-resultados}
+
+\afazer{valores de $\hat{\boldsymbol\theta}_{\text{MLE}}$, valor de $n_t$, histogramas com a densidade ajustada e QQ plots (issues \#8, \#9 e \#10)}
+
+% ---------------------------------------------------------------------------
+\subsection{Inferência bayesiana}
+\label{sec:bayes}
+
+Nos três modelos, a \emph{prior} é conjugada, de modo que a \emph{posterior} fica na mesma família.
+Multiplicamos \emph{likelihood} e \emph{prior}, descartamos as constantes que não dependem do parâmetro e reconhecemos a família.
+A \emph{posterior} é calculada com os dados de treino e a preditiva é comparada com os dados de teste.
+As equações a seguir são as (1)--(25) do enunciado.
+
+\afazer{divisão treino/teste (issue \#11)}
+
+\subsubsection{Normal--Normal para o RTT}
+\label{sec:bayes-normal}
+
+\paragraph{Likelihood e prior.}
+$r_i\mid\mu\sim\mathcal N(\mu,\sigma^2)$, i.i.d., com $\sigma^2$ conhecida e igual a $\hat\sigma^2_{\text{MLE}}$ (Seção~\ref{sec:mle-normal}); \emph{prior} $\mu\sim\mathcal N(\mu_0,\tau_0^2)$.
+
+\paragraph{Posterior.}
+Com $\bar r$ a média dos $n$ dados de treino,
+\[
+  p(\mu\mid\mathbf r)\propto\exp\!\left(-\frac{(\mu-\mu_0)^2}{2\tau_0^2}\right)\prod_{i=1}^{n}\exp\!\left(-\frac{(r_i-\mu)^2}{2\sigma^2}\right).
+\]
+O expoente é um polinômio de grau 2 em $\mu$, com coeficiente de $\mu^2$ igual a $-\frac12\big(\frac{1}{\tau_0^2}+\frac{n}{\sigma^2}\big)$ e de $\mu$ igual a $\frac{\mu_0}{\tau_0^2}+\frac{n\bar r}{\sigma^2}$.
+Completando o quadrado, $\mu\mid\mathbf r\sim\mathcal N(\mu_n,\tau_n^2)$, com
+\[
+  \tau_n^2=\left(\frac{1}{\tau_0^2}+\frac{n}{\sigma^2}\right)^{-1},\qquad
+  \mu_n=\tau_n^2\left(\frac{\mu_0}{\tau_0^2}+\frac{n\,\bar r}{\sigma^2}\right).
+\]
+As precisões se somam, e $\mu_n$ é a média de $\mu_0$ e $\bar r$ ponderada pelas precisões da \emph{prior} e dos dados.
+
+\paragraph{Preditiva.}
+Escrevendo $R_{\text{novo}}=\mu+\varepsilon$, com $\mu\mid\mathbf r\sim\mathcal N(\mu_n,\tau_n^2)$ e $\varepsilon\sim\mathcal N(0,\sigma^2)$ independentes,
+\[
+  R_{\text{novo}}\mid\mathbf r\sim\mathcal N\!\left(\mu_n,\ \sigma^2+\tau_n^2\right),\qquad
+  \mathbb E[R_{\text{novo}}\mid\mathbf r]=\mu_n,\qquad
+  \mathrm{Var}[R_{\text{novo}}\mid\mathbf r]=\sigma^2+\tau_n^2 .
+\]
+A variância preditiva soma a incerteza do processo ($\sigma^2$) e a incerteza restante sobre $\mu$ ($\tau_n^2$), e nunca é menor que $\sigma^2$.
+
+\paragraph{Estimador bayesiano.} $\mathbb E[\mu\mid\mathbf r]=\mu_n$.
+
+\afazer{hiperparâmetros $\mu_0,\tau_0^2$ e sua justificativa, posterior, preditiva vs teste (issue \#12)}
+
+\subsubsection{Beta--Binomial para a fração de perda}
+\label{sec:bayes-beta}
+
+\paragraph{Likelihood e prior.}
+$X_t\mid p\sim\text{Binomial}(n_t,p)$, com $n_t$ fixo (Seção~\ref{sec:mle-binomial}); \emph{prior} $p\sim\text{Beta}(a_0,b_0)$.
+
+\paragraph{Posterior.}
+Com os dados de treino $D$, $x_{\text{tot}}=\sum_t x_t$ e $n_{\text{tot}}=\sum_t n_t$,
+\[
+  p(p\mid D)\propto p^{x_{\text{tot}}}(1-p)^{n_{\text{tot}}-x_{\text{tot}}}\cdot p^{a_0-1}(1-p)^{b_0-1}
+  =p^{a_0+x_{\text{tot}}-1}(1-p)^{b_0+n_{\text{tot}}-x_{\text{tot}}-1},
+\]
+que é o núcleo de uma Beta: $p\mid D\sim\text{Beta}(a_n,b_n)$, com
+\[
+  a_n=a_0+x_{\text{tot}},\qquad b_n=b_0+(n_{\text{tot}}-x_{\text{tot}}).
+\]
+
+\paragraph{Preditiva.}
+Para um novo período com $n_\star$ pacotes, integrando a Binomial sobre a \emph{posterior},
+\begin{align*}
+  P(X_{\text{novo}}=k\mid D)&=\int_0^1\binom{n_\star}{k}p^k(1-p)^{n_\star-k}\,\frac{p^{a_n-1}(1-p)^{b_n-1}}{\mathrm B(a_n,b_n)}\,dp\\
+  &=\binom{n_\star}{k}\frac{\mathrm B(a_n+k,\ b_n+n_\star-k)}{\mathrm B(a_n,b_n)},
+\end{align*}
+para $k=0,1,\dots,n_\star$, que é a distribuição Beta--Binomial. Seus momentos são
+\begin{gather*}
+  \mathbb E[X_{\text{novo}}\mid D]=n_\star\frac{a_n}{a_n+b_n},\qquad
+  \mathbb E\!\left[\frac{X_{\text{novo}}}{n_\star}\,\middle|\,D\right]=\frac{a_n}{a_n+b_n},\\
+  \mathrm{Var}[X_{\text{novo}}\mid D]=n_\star\frac{a_n b_n(a_n+b_n+n_\star)}{(a_n+b_n)^2(a_n+b_n+1)}.
+\end{gather*}
+
+\paragraph{Estimador bayesiano.} $\mathbb E[p\mid D]=a_n/(a_n+b_n)$, a média da \emph{posterior} Beta.
+
+\afazer{valor de $n_t$ e $n_{\text{tot}}$, hiperparâmetros $a_0,b_0$ e sua justificativa, posterior, preditiva vs teste (issue \#13)}
+
+\subsubsection{Gamma--Gamma para o throughput}
+\label{sec:bayes-gamma}
+
+\paragraph{Likelihood e prior.}
+$y_i\mid\beta\sim\text{Gamma}(k,\beta)$, i.i.d., com \emph{shape} $k$ conhecido e igual a $\hat k_{\text{MLE}}$ (Seção~\ref{sec:mle-gamma}); \emph{prior} $\beta\sim\text{Gamma}(a_0,b_0)$, também com $b_0$ como \emph{rate}.
+
+\paragraph{Posterior.}
+\[
+  p(\beta\mid\mathbf y)\propto\prod_{i=1}^{n}\beta^k e^{-\beta y_i}\cdot\beta^{a_0-1}e^{-b_0\beta}
+  =\beta^{a_0+nk-1}e^{-(b_0+\sum_i y_i)\beta},
+\]
+que é o núcleo de uma Gamma: $\beta\mid\mathbf y\sim\text{Gamma}(a_n,b_n)$, com
+\[
+  a_n=a_0+nk,\qquad b_n=b_0+\sum_{i=1}^{n}y_i,\qquad
+  \mathbb E[\beta\mid\mathbf y]=\frac{a_n}{b_n},\qquad \mathrm{Var}[\beta\mid\mathbf y]=\frac{a_n}{b_n^2}.
+\]
+
+\paragraph{Preditiva.}
+Integrando a densidade Gamma sobre a \emph{posterior} e usando $\int_0^\infty\beta^{c-1}e^{-d\beta}\,d\beta=\Gamma(c)/d^{c}$,
+\begin{align*}
+  p(y_{\text{novo}}\mid\mathbf y)&=\int_0^\infty\frac{\beta^k}{\Gamma(k)}y_{\text{novo}}^{k-1}e^{-\beta y_{\text{novo}}}\,\frac{b_n^{a_n}}{\Gamma(a_n)}\beta^{a_n-1}e^{-b_n\beta}\,d\beta
+  =\frac{b_n^{a_n}\,y_{\text{novo}}^{k-1}}{\Gamma(k)\,\Gamma(a_n)}\cdot\frac{\Gamma(k+a_n)}{(b_n+y_{\text{novo}})^{k+a_n}}\\
+  &=\frac{\Gamma(k+a_n)}{\Gamma(k)\,\Gamma(a_n)}\frac{1}{b_n}\left(\frac{y_{\text{novo}}}{b_n}\right)^{k-1}\left(1+\frac{y_{\text{novo}}}{b_n}\right)^{-(k+a_n)},
+\end{align*}
+para $y_{\text{novo}}>0$: uma Beta-prime$(k,a_n)$ escalada por $b_n$ (Equação~(23) do enunciado).
+A média e a variância saem das leis da esperança e da variância totais, com $\mathbb E[Y\mid\beta]=k/\beta$, $\mathrm{Var}[Y\mid\beta]=k/\beta^2$ e, para $\beta\sim\text{Gamma}(a_n,b_n)$, $\mathbb E[\beta^{-1}]=\frac{b_n}{a_n-1}$ e $\mathbb E[\beta^{-2}]=\frac{b_n^2}{(a_n-1)(a_n-2)}$:
+\begin{align*}
+  \mathbb E[Y_{\text{novo}}\mid\mathbf y]&=k\,\mathbb E[\beta^{-1}]=\frac{k\,b_n}{a_n-1}\quad(a_n>1),\\
+  \mathrm{Var}[Y_{\text{novo}}\mid\mathbf y]&=k\,\mathbb E[\beta^{-2}]+k^2\,\mathrm{Var}[\beta^{-1}]
+  =\frac{k\,(k+a_n-1)\,b_n^2}{(a_n-1)^2\,(a_n-2)}\quad(a_n>2).
+\end{align*}
+Como $a_n=a_0+nk$ e $n$ é grande, as duas condições valem com folga.
+
+\paragraph{Estimador bayesiano.} $\mathbb E[\beta\mid\mathbf y]=a_n/b_n$.
+
+\afazer{hiperparâmetros $a_0,b_0$ e sua justificativa, posterior, preditiva vs teste (issue \#14)}
+
+\subsubsection{Comparação entre MLE e Bayes}
+\label{sec:mle-vs-bayes}
+
+\afazer{estimativas pontuais MLE vs média da posterior e efeito da prior (issues \#15 e \#16)}
