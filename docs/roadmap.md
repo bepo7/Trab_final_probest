@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #6 — Gerar e comentar histogramas, boxplots e scatter dos grupos selecionados (PR #PRNUM, 2026-12-09)
+### #6 — Gerar e comentar histogramas, boxplots e scatter dos grupos selecionados (PR #31, 2026-12-09)
 
 **O que foi feito.** `src/ndt/plots.py` e a etapa `plots_step` geram, em PDF vetorial (`outputs/figures/`): `eda_hist_<variavel>.pdf` (dois painéis, client10 e client13), `eda_box_part1.pdf` e `eda_box_part2.pdf` (cinco variáveis, dois grupos na mesma escala) e `eda_scatter_rtt_download.pdf`. Texto e figuras na Seção 3.3 (`report/secoes/eda.tex`). Teste de fumaça em `tests/test_pipeline.py` confere que as 8 figuras são criadas.
 
