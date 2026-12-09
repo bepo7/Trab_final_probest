@@ -16,3 +16,9 @@ uv sync
 ```bash
 uv run pytest
 ```
+
+Roda a análise completa a partir do CSV e recria `outputs/` (tabelas em `outputs/tables/`, figuras em `outputs/figures/`):
+
+```bash
+uv run ndt-pipeline
+```

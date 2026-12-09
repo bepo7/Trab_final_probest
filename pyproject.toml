@@ -10,6 +10,9 @@ dependencies = [
     "scipy>=1.14",
 ]
 
+[project.scripts]
+ndt-pipeline = "ndt.pipeline:main"
+
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.11"]
 
