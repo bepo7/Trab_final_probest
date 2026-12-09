@@ -2,7 +2,87 @@
 \label{sec:eda}
 
 \subsection{Estatísticas descritivas}
-\afazer{tabelas por cliente e por servidor, justificativa e comentário dos quantis (issue \#4)}
+\label{sec:eda-estatisticas}
+
+As Tabelas~\ref{tab:eda-download_mbps} a \ref{tab:eda-loss_fraction} trazem, para cada variável, o número de observações $n$, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$) e cinco quantis $q_\alpha$, por cliente, por servidor e no total.
+Os testes com falha em uma direção (Seção~\ref{sec:dataset}) ficam fora apenas das variáveis afetadas.
+
+\paragraph{Escolha dos quantis.}
+Em desempenho de rede, o que o usuário percebe como problema está nas caudas: poucas medições muito ruins pesam mais na experiência do que a média.
+Por isso, os quantis olham para a cauda ruim de cada variável:
+\begin{itemize}
+  \item \textbf{Throughput}: cauda inferior, $q_{0{,}01}$, $q_{0{,}05}$ e $q_{0{,}10}$. Respondem a ``que taxa o enlace entrega em 95\% (ou 99\%) dos testes'', o que importa, por exemplo, para dimensionar \emph{streaming} ou transferências com prazo.
+  \item \textbf{RTT e perda}: cauda superior, $q_{0{,}90}$, $q_{0{,}95}$ e $q_{0{,}99}$. São os percentis usados em acordos de nível de serviço (p95, p99): uma aplicação interativa trava pelos piores RTTs e pelos picos de perda, não pelo valor típico.
+  \item Em todas as variáveis, os quartis $q_{0{,}25}$ e $q_{0{,}75}$ dão a dispersão central, que, junto com a comparação entre média e mediana, indica assimetria e bimodalidade.
+\end{itemize}
+Com cerca de 500 testes por grupo, $q_{0{,}99}$ e $q_{0{,}01}$ dependem de apenas 5 observações em cada ponta e devem ser lidos como indicação da cauda, não como estimativas precisas; para \texttt{server07} ($n\approx3745$) e para o total ($n\approx7085$) eles são bem mais estáveis.
+
+\paragraph{Servidores.}
+Os servidores formam dois blocos nítidos.
+Os servidores \texttt{server01}--\texttt{server03} estão próximos dos clientes: RTT de download com mediana de 11~ms, desvio padrão de cerca de 2,5~ms e $q_{0{,}99}$ abaixo de 19~ms, e throughput de download médio de cerca de 640~Mbps.
+Os servidores \texttt{server04}--\texttt{server06} estão longe: mediana do RTT de download perto de 118~ms, $q_{0{,}90}$ acima de 223~ms, e throughput de download médio de cerca de 200~Mbps, um terço do bloco anterior.
+O comportamento se repete no upload (RTT mediano de 11~ms contra 119~ms; throughput médio de cerca de 440~Mbps contra 158~Mbps) e é consistente com a relação inversa entre RTT e vazão do TCP.
+Os servidores distantes também têm a perda mais concentrada nos extremos: mediana nula, mas $q_{0{,}99}$ entre 0,19 e 0,20, contra cerca de 0,11 nos próximos.
+O \texttt{server07}, com metade dos testes, mistura os dois regimes no download: mediana de RTT de 9~ms, mas $q_{0{,}90}=117$~ms e $q_{0{,}99}=230$~ms. No upload, ao contrário, é o servidor de RTT mais baixo (média de 7,6~ms, $q_{0{,}99}=19{,}7$~ms).
+Todos os servidores têm $n$ entre 536 e 579, exceto o \texttt{server07}, com 3744; as diferenças entre os blocos, de uma ordem de grandeza no RTT, são muito maiores do que a incerteza das médias com esses tamanhos de amostra.
+
+\paragraph{Clientes.}
+A maior parte dos clientes (\texttt{client01}--\texttt{client04}, \texttt{client06}, \texttt{client07} e \texttt{client09}) tem perfil parecido: throughput de download com média entre 584 e 650~Mbps e mediana entre 800 e 894~Mbps, RTT de download mediano entre 9,9 e 13~ms e perda mediana abaixo de 0,001 (exceto \texttt{client06}, com 0,007).
+Nesses clientes, a média abaixo da mediana e a distância entre $q_{0{,}25}\approx175$~Mbps e $q_{0{,}75}\approx900$~Mbps indicam uma distribuição bimodal, que reflete a mistura de servidores próximos e distantes.
+Os demais clientes se destacam:
+\begin{itemize}
+  \item \texttt{client13} é o mais estável: throughput de download de 593,9~Mbps com desvio padrão de apenas 22~Mbps ($q_{0{,}01}=581{,}6$~Mbps) e upload de 294,8~Mbps com desvio de 16,6~Mbps, o que sugere um enlace com taxa limitada pelo provedor. Ao mesmo tempo, tem perda alta e constante, com mediana de 0,056 e $q_{0{,}25}=0{,}044$.
+  \item \texttt{client11} e \texttt{client13} têm RTT baixo com qualquer servidor (médias de 12,9 e 11,7~ms no download, $q_{0{,}99}$ em torno de 20~ms), enquanto \texttt{client10} e \texttt{client12} têm o RTT mais alto (média em torno de 87~ms e $q_{0{,}99}$ acima de 240~ms no download).
+  \item \texttt{client10} tem o menor throughput: 231,8~Mbps de média no download e apenas 37,3~Mbps no upload, com desvio de 9,3~Mbps; \texttt{client12} também tem upload baixo (92,2~Mbps), mas a menor perda de todos (média de 0,0006).
+  \item \texttt{client05} e \texttt{client08} têm as maiores perdas (médias de 0,063 e 0,051; $q_{0{,}90}$ de 0,126 e 0,185) e mediana de download em torno de 100~Mbps.
+  \item \texttt{client09} tem o upload mais disperso, de $q_{0{,}01}=1{,}8$~Mbps a $q_{0{,}75}=897{,}6$~Mbps.
+\end{itemize}
+Os clientes têm entre 458 e 664 testes, tamanhos próximos, de modo que as comparações entre eles não são distorcidas pelo tamanho de amostra. Mas, como visto na Seção~\ref{sec:dataset}, entre 47\% e 56\% dos testes de cada cliente são com o \texttt{server07}, e as estatísticas por cliente refletem sobretudo esse servidor.
+
+\begin{table}[p]
+  \centering
+  \caption{Throughput de download (Mbps) por cliente, por servidor e no total.}
+  \label{tab:eda-download_mbps}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/eda_stats_download_mbps.tex}
+\end{table}
+
+\begin{table}[p]
+  \centering
+  \caption{Throughput de upload (Mbps) por cliente, por servidor e no total.}
+  \label{tab:eda-upload_mbps}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/eda_stats_upload_mbps.tex}
+\end{table}
+
+\begin{table}[p]
+  \centering
+  \caption{RTT de download (ms) por cliente, por servidor e no total.}
+  \label{tab:eda-rtt_download_ms}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/eda_stats_rtt_download_ms.tex}
+\end{table}
+
+\begin{table}[p]
+  \centering
+  \caption{RTT de upload (ms) por cliente, por servidor e no total.}
+  \label{tab:eda-rtt_upload_ms}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/eda_stats_rtt_upload_ms.tex}
+\end{table}
+
+\begin{table}[p]
+  \centering
+  \caption{Fração de perda (fração em $[0,1]$) por cliente, por servidor e no total.}
+  \label{tab:eda-loss_fraction}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/eda_stats_loss_fraction.tex}
+\end{table}
 
 \subsection{Grupos selecionados}
 \afazer{escolha e justificativa dos dois clientes ou do cliente e servidor (issue \#5)}

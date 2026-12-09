@@ -22,6 +22,24 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #4 — Gerar tabelas de estatísticas descritivas por cliente e por servidor (PR #PRNUM, 2026-12-09)
+
+**O que foi feito.** `ndt.eda.stats_table` calcula, para cada variável, $n$, média, mediana, variância, desvio padrão e cinco quantis, por cliente, por servidor e no total. A etapa `descriptive_step` grava `outputs/tables/eda_stats_<variavel>.csv` (unidade no nome de cada coluna) e `.tex` (booktabs, vírgula decimal), que o relatório inclui com `\input` na Seção 3.1 (`report/secoes/eda.tex`), junto com a justificativa dos quantis e os comentários.
+
+**Fórmulas.** $\bar x=\frac1n\sum_i x_i$, $s^2=\frac{1}{n-1}\sum_i(x_i-\bar x)^2$, $s=\sqrt{s^2}$; quantis pela interpolação linear padrão do NumPy (`np.quantile`).
+
+**Resultados** (números para o texto).
+- Servidores em dois blocos: server01–03 próximos (RTT down mediano 11 ms, dp ≈ 2,5 ms; throughput down médio ≈ 640 Mbps) e server04–06 distantes (RTT down mediano ≈ 118 ms, $q_{0,90}$ > 223 ms; throughput down médio ≈ 200 Mbps). Perda: mediana 0 nos distantes, mas $q_{0,99}$ ≈ 0,19–0,20 (≈ 0,11 nos próximos). server07 mistura os regimes no RTT de download (mediana 9 ms, $q_{0,90}$ 117 ms) e tem o menor RTT de upload (média 7,6 ms).
+- Clientes 01–04, 06, 07, 09 parecidos (download médio 584–650 Mbps, mediana 800–894, bimodal: $q_{0,25}$ ≈ 175 e $q_{0,75}$ ≈ 900 Mbps).
+- Destaques: client13 muito estável (download 593,9 ± 22 Mbps, upload 294,8 ± 16,6 Mbps) mas com perda constante ≈ 0,056; client11 e client13 com RTT baixo com qualquer servidor (≈ 12 ms); client10 e client12 com RTT alto (média ≈ 87 ms, $q_{0,99}$ > 240 ms); client10 com o menor throughput (download 231,8, upload 37,3 ± 9,3 Mbps); client12 com a menor perda (0,0006); client05 e client08 com as maiores perdas (médias 0,063 e 0,051); client09 com upload muito disperso.
+
+**Decisões.**
+- Quantis pela cauda ruim: throughput $q_{0,01}, q_{0,05}, q_{0,10}$ (taxa garantida em 95/99% dos testes); RTT e perda $q_{0,90}, q_{0,95}, q_{0,99}$ (p95/p99 de SLA); quartis em todas para a dispersão.
+- Variância descritiva com divisor $n-1$; a do MLE (divisor $n$) fica na #9.
+- `Context.save_latex` grava fragmentos `.tex` em `outputs/tables/`; o relatório os inclui com `\input{../outputs/tables/<nome>.tex}`. Tabelas do relatório vêm do pipeline; o texto digita os números.
+
+**Ressalvas.** Com ≈ 500 testes por grupo, $q_{0,01}$ e $q_{0,99}$ dependem de ≈ 5 observações por ponta. As estatísticas por cliente são dominadas pelo server07 (47–56% dos testes de cada cliente). Candidatos óbvios para a #5: client13 (estável, perda alta) contra um cliente "típico", ou server01–03 contra server04–06 no LRT.
+
 ### #24 — Criar esqueleto do relatório e escrever derivações e especificação dos modelos (PR #28, 2026-12-09)
 
 **O que foi feito.** Relatório LaTeX em `report/main.tex`, compilado com `tectonic -X compile report/main.tex` (gera `report/main.pdf`, ignorado pelo git). Duas partes, seguindo as duas estruturas do enunciado: Parte I (Introdução, Descrição do Dataset, EDA, Modelagem e Inferência, Discussão e Conclusão, Uso de IA e link) e Parte II (Teste de Hipótese, Discussão e Conclusão, Uso de IA e link). Cada seção é um arquivo em `report/secoes/`; o que falta está marcado com `\afazer{...}`, em vermelho, citando a issue responsável. A seção do dataset (#2) já está incluída. Escritos por completo: derivações MLE (`modelagem.tex`), especificação dos três modelos bayesianos (`modelagem.tex`) e itens 1–3 dos dois LRTs (`lrt.tex`).

@@ -21,7 +21,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt.data import CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
+from ndt import eda  # noqa: E402
+from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA = ROOT / "data" / "raw" / "ndt_tests_corrigido.csv"
@@ -51,6 +52,12 @@ class Context:
         df.to_csv(path, index=index, float_format="%.6g", lineterminator="\n")
         return path
 
+    def save_latex(self, text: str, name: str) -> Path:
+        """Write a LaTeX fragment to ``tables/<name>.tex``, for ``\\input`` in the report."""
+        path = self.tables / f"{name}.tex"
+        path.write_text(text, encoding="utf-8")
+        return path
+
     def save_figure(self, fig: plt.Figure, name: str) -> Path:
         """Write ``fig`` as PDF to ``figures/<name>.pdf`` without timestamps, then close it."""
         path = self.figures / f"{name}.pdf"
@@ -71,8 +78,16 @@ def dataset_step(ctx: Context) -> None:
     ctx.save_table(pd.crosstab(ctx.data["client"], ctx.data["server"]), "dataset_counts_client_server")
 
 
+def descriptive_step(ctx: Context) -> None:
+    """Descriptive statistics (#4): one table per variable, with every client, every server and the total."""
+    for variable in VARIABLES:
+        table = eda.stats_table(ctx.data, variable)
+        ctx.save_table(eda.with_units(table, variable), f"eda_stats_{variable}")
+        ctx.save_latex(eda.to_latex(table, variable), f"eda_stats_{variable}")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
-STEPS: list[Step] = [dataset_step]
+STEPS: list[Step] = [dataset_step, descriptive_step]
 
 
 def reset_outputs(outputs: Path) -> None:
