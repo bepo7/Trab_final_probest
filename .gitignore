@@ -10,6 +10,7 @@ __pycache__/
 outputs/
 
 # LaTeX
+report/*.pdf
 report/*.aux
 report/*.log
 report/*.out

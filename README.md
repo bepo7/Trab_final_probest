@@ -22,3 +22,9 @@ Roda a análise completa a partir do CSV e recria `outputs/` (tabelas em `output
 ```bash
 uv run ndt-pipeline
 ```
+
+Compila o relatório em `report/main.pdf` (requer [Tectonic](https://tectonic-typesetting.github.io/)):
+
+```bash
+tectonic -X compile report/main.tex
+```

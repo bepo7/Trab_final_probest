@@ -1,0 +1,115 @@
+\section{Teste de Hipótese}
+\label{sec:lrt}
+
+Comparamos dois grupos $g\in\{A,B\}$ (clientes ou servidores) com o teste de razão de verossimilhança.
+Os dados $Y_{gi}$, $i=1,\dots,n_g$, são independentes entre si e entre os grupos; $n=n_A+n_B$, $S_g=\sum_{i=1}^{n_g}Y_{gi}$, $\bar Y_g=S_g/n_g$ e $\bar Y=(S_A+S_B)/n=(n_A\bar Y_A+n_B\bar Y_B)/n$ é a média conjunta.
+A estatística é
+\[
+  \Lambda=\frac{\max_{H_0}L}{\max_{H_1}L},\qquad
+  W=-2\log\Lambda=2\left[\ell_1(\hat{\boldsymbol\theta}_1)-\ell_0(\hat{\boldsymbol\theta}_0)\right],
+\]
+em que $\ell_0$ e $\ell_1$ são as log-verossimilhanças sob $H_0$ e $H_1$, cada uma avaliada no seu MLE.
+O modelo completo tem dois parâmetros livres e o restrito, um; pelo teorema de Wilks, $W\approx\chi^2_1$ sob $H_0$ para amostras grandes.
+Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$, e o p-valor é $P(\chi^2_1\ge W_{\text{obs}})$.
+
+\afazer{grupos escolhidos e justificativa pela EDA (issue \#5)}
+
+% ---------------------------------------------------------------------------
+\subsection{LRT Gamma para o throughput}
+\label{sec:lrt-gamma}
+
+Modelo: $Y_{gi}\mid\beta_g\sim\text{Gamma}(k,\beta_g)$, com $k>0$ conhecido e $\beta_g>0$ (\emph{rate}).
+Hipóteses: $H_0:\beta_A=\beta_B=\beta$ contra $H_1:\beta_A\neq\beta_B$.
+
+\paragraph{1. Verossimilhança sob $H_0$.}
+Com todos os $n$ dados vindos da mesma Gamma$(k,\beta)$,
+\[
+  L_0(\beta)=\prod_{g\in\{A,B\}}\prod_{i=1}^{n_g}\frac{\beta^k}{\Gamma(k)}Y_{gi}^{k-1}e^{-\beta Y_{gi}}
+  =\frac{\beta^{nk}}{\Gamma(k)^n}\left(\prod_{g,i}Y_{gi}\right)^{k-1}e^{-\beta(S_A+S_B)},
+\]
+\[
+  \ell_0(\beta)=C+nk\log\beta-\beta\,n\bar Y,\qquad
+  C=-n\log\Gamma(k)+(k-1)\sum_{g,i}\log Y_{gi}.
+\]
+$\ell_0'(\beta)=nk/\beta-n\bar Y=0$ dá $\hat\beta=k/\bar Y$ (máximo, pois $\ell_0''=-nk/\beta^2<0$). Então
+\[
+  L_0(\hat\beta)=e^{C}\left(\frac{k}{\bar Y}\right)^{nk}e^{-nk},\qquad
+  \ell_0(\hat\beta)=C+nk\log\frac{k}{\bar Y}-nk .
+\]
+
+\paragraph{2. Verossimilhança sob $H_1$.}
+Cada grupo tem sua taxa:
+\begin{gather*}
+  L_1(\beta_A,\beta_B)=e^{C}\,\beta_A^{n_Ak}e^{-\beta_A S_A}\,\beta_B^{n_Bk}e^{-\beta_B S_B},\\
+  \ell_1(\beta_A,\beta_B)=C+n_Ak\log\beta_A-\beta_A n_A\bar Y_A+n_Bk\log\beta_B-\beta_B n_B\bar Y_B .
+\end{gather*}
+A log-verossimilhança se separa em uma parcela para cada taxa; maximizando cada uma, $\hat\beta_g=k/\bar Y_g$. Então
+\[
+  L_1(\hat\beta_A,\hat\beta_B)=e^{C}\left(\frac{k}{\bar Y_A}\right)^{n_Ak}\left(\frac{k}{\bar Y_B}\right)^{n_Bk}e^{-nk},\qquad
+  \ell_1(\hat\beta_A,\hat\beta_B)=C+n_Ak\log\frac{k}{\bar Y_A}+n_Bk\log\frac{k}{\bar Y_B}-nk .
+\]
+
+\paragraph{3. Estatística $-2\log\Lambda$.}
+A constante $C$ e o termo $-nk$ aparecem nas duas log-verossimilhanças e se cancelam. Usando $n=n_A+n_B$ para escrever $nk\log\frac{k}{\bar Y}=n_Ak\log\frac{k}{\bar Y}+n_Bk\log\frac{k}{\bar Y}$,
+\[
+  -2\log\Lambda=2\left[\ell_1(\hat\beta_A,\hat\beta_B)-\ell_0(\hat\beta)\right]
+  =2k\left[n_A\left(\log\frac{k}{\bar Y_A}-\log\frac{k}{\bar Y}\right)+n_B\left(\log\frac{k}{\bar Y_B}-\log\frac{k}{\bar Y}\right)\right],
+\]
+isto é,
+\[
+  -2\log\Lambda=2k\left[n_A\log\!\left(\frac{\bar Y}{\bar Y_A}\right)+n_B\log\!\left(\frac{\bar Y}{\bar Y_B}\right)\right].
+\]
+A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as médias se afastam. No teste, $k$ é o $\hat k_{\text{MLE}}$ da Seção~\ref{sec:mle-gamma}.
+
+\paragraph{4. Aplicação.}
+\afazer{$\bar Y_A$, $\bar Y_B$, $\bar Y$, $k$, $W_{\text{obs}}$, $\chi^2_{1;0{,}95}$, p-valor e decisão (issue \#17)}
+
+% ---------------------------------------------------------------------------
+\subsection{LRT Normal para o RTT}
+\label{sec:lrt-normal}
+
+Modelo: $Y_{gi}\mid\mu_g\sim\mathcal N(\mu_g,\sigma^2)$, com $\sigma^2>0$ conhecida.
+Hipóteses: $H_0:\mu_A=\mu_B=\mu$ contra $H_1:\mu_A\neq\mu_B$.
+
+\paragraph{1. Verossimilhança sob $H_0$.}
+\[
+  L_0(\mu)=\prod_{g,i}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(Y_{gi}-\mu)^2}{2\sigma^2}\right),\qquad
+  \ell_0(\mu)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{g,i}(Y_{gi}-\mu)^2 .
+\]
+$\ell_0'(\mu)=\frac{1}{\sigma^2}\sum_{g,i}(Y_{gi}-\mu)=0$ dá $\hat\mu=\bar Y$ (máximo, pois $\ell_0''=-n/\sigma^2<0$), e
+\[
+  \ell_0(\hat\mu)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{g,i}(Y_{gi}-\bar Y)^2 .
+\]
+
+\paragraph{2. Verossimilhança sob $H_1$.}
+\[
+  \ell_1(\mu_A,\mu_B)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\left[\sum_{i=1}^{n_A}(Y_{Ai}-\mu_A)^2+\sum_{i=1}^{n_B}(Y_{Bi}-\mu_B)^2\right].
+\]
+Cada soma depende de um único parâmetro; minimizando cada uma, $\hat\mu_g=\bar Y_g$, e
+\[
+  \ell_1(\hat\mu_A,\hat\mu_B)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{g}\sum_{i=1}^{n_g}(Y_{gi}-\bar Y_g)^2 .
+\]
+
+\paragraph{3. Estatística $-2\log\Lambda$.}
+O termo $-\frac n2\log(2\pi\sigma^2)$ se cancela:
+\[
+  W=-2\log\Lambda=2\left[\ell_1(\hat\mu_A,\hat\mu_B)-\ell_0(\hat\mu)\right]
+  =\frac{1}{\sigma^2}\left[\sum_{g,i}(Y_{gi}-\bar Y)^2-\sum_{g}\sum_{i}(Y_{gi}-\bar Y_g)^2\right].
+\]
+Dentro de cada grupo, somando e subtraindo $\bar Y_g$ e usando $\sum_i(Y_{gi}-\bar Y_g)=0$,
+\[
+  \sum_{i=1}^{n_g}(Y_{gi}-\bar Y)^2=\sum_{i=1}^{n_g}(Y_{gi}-\bar Y_g)^2+n_g(\bar Y_g-\bar Y)^2,
+\]
+logo
+\[
+  W=\frac{1}{\sigma^2}\left[n_A(\bar Y_A-\bar Y)^2+n_B(\bar Y_B-\bar Y)^2\right].
+\]
+Como $\bar Y=(n_A\bar Y_A+n_B\bar Y_B)/n$, tem-se $\bar Y_A-\bar Y=\frac{n_B}{n}(\bar Y_A-\bar Y_B)$ e $\bar Y_B-\bar Y=-\frac{n_A}{n}(\bar Y_A-\bar Y_B)$. Substituindo,
+\[
+  W=\frac{1}{\sigma^2}\,\frac{n_An_B^2+n_Bn_A^2}{n^2}\,(\bar Y_A-\bar Y_B)^2
+   =\frac{1}{\sigma^2}\,\frac{n_An_B}{n_A+n_B}\,(\bar Y_A-\bar Y_B)^2 .
+\]
+É o quadrado da estatística $z$ da diferença de duas médias com variância conhecida, $z=(\bar Y_A-\bar Y_B)\big/\sqrt{\sigma^2(1/n_A+1/n_B)}$; no teste, $\sigma^2$ é o $\hat\sigma^2_{\text{MLE}}$ da Seção~\ref{sec:mle-normal}.
+
+\paragraph{4. Aplicação.}
+\afazer{$\bar Y_A$, $\bar Y_B$, $n_A$, $n_B$, $\sigma^2$, $W_{\text{obs}}$, $\chi^2_{1;0{,}95}$, p-valor e decisão (issue \#18)}

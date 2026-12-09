@@ -10,7 +10,7 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
 - `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`)
 - `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
-- `report/` LaTeX report; `report/secoes/*.tex` one file per section
+- `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Numbers are typed in from `outputs/tables/`, no generated macros; figures come from `outputs/figures/` via `\graphicspath`
 - `tests/` pytest
 
 ## Commands
@@ -31,6 +31,12 @@ Run the full analysis (deletes and recreates `outputs/`):
 
 ```bash
 uv run ndt-pipeline
+```
+
+Compile the report to `report/main.pdf` (needs [Tectonic](https://tectonic-typesetting.github.io/); run the pipeline first once figures are included):
+
+```bash
+tectonic -X compile report/main.tex
 ```
 
 ## Rules from the assignment

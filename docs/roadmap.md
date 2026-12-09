@@ -22,6 +22,27 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #24 — Criar esqueleto do relatório e escrever derivações e especificação dos modelos (PR #28, 2026-12-09)
+
+**O que foi feito.** Relatório LaTeX em `report/main.tex`, compilado com `tectonic -X compile report/main.tex` (gera `report/main.pdf`, ignorado pelo git). Duas partes, seguindo as duas estruturas do enunciado: Parte I (Introdução, Descrição do Dataset, EDA, Modelagem e Inferência, Discussão e Conclusão, Uso de IA e link) e Parte II (Teste de Hipótese, Discussão e Conclusão, Uso de IA e link). Cada seção é um arquivo em `report/secoes/`; o que falta está marcado com `\afazer{...}`, em vermelho, citando a issue responsável. A seção do dataset (#2) já está incluída. Escritos por completo: derivações MLE (`modelagem.tex`), especificação dos três modelos bayesianos (`modelagem.tex`) e itens 1–3 dos dois LRTs (`lrt.tex`).
+
+**Fórmulas.**
+- Normal: $\hat\mu=\bar r$, $\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$ (Hessiana diagonal negativa).
+- Binomial: $\ell(p)=C+x_{\text{tot}}\log p+(n_{\text{tot}}-x_{\text{tot}})\log(1-p)$, $\hat p=x_{\text{tot}}/n_{\text{tot}}$.
+- Gamma (shape/rate): $\hat\beta=\hat k/\bar y$; $\hat k$ é a raiz de $\log k-\psi(k)=\log\bar y-\frac1n\sum_i\log y_i$, única porque o lado direito é $>0$ (Jensen) e $\log k-\psi(k)$ decresce de $+\infty$ a $0$.
+- Bayes: posteriores e preditivas (1)–(25) do enunciado, com a dedução de cada posterior (núcleo da família) e das preditivas (integral sobre a posterior; média e variância da Gamma–Gamma pelas leis totais, com $\mathbb E[\beta^{-1}]=b_n/(a_n-1)$ e $\mathbb E[\beta^{-2}]=b_n^2/((a_n-1)(a_n-2))$).
+- LRT Gamma: $\hat\beta=k/\bar Y$ sob $H_0$, $\hat\beta_g=k/\bar Y_g$ sob $H_1$; $C$ e $-nk$ cancelam e $-2\log\Lambda=2k[n_A\log(\bar Y/\bar Y_A)+n_B\log(\bar Y/\bar Y_B)]$.
+- LRT Normal: decomposição $\sum_i(Y_{gi}-\bar Y)^2=\sum_i(Y_{gi}-\bar Y_g)^2+n_g(\bar Y_g-\bar Y)^2$ leva a $W=\frac{1}{\sigma^2}\frac{n_An_B}{n_A+n_B}(\bar Y_A-\bar Y_B)^2$, o quadrado do $z$ de duas médias.
+
+**Decisões.**
+- $\log$ é o logaritmo natural (o material do curso escreve $\ln$; mantivemos $\log$ como no enunciado e avisamos no texto).
+- Números entram digitados a partir de `outputs/tables/`, sem macros geradas; figuras via `\graphicspath{{../outputs/figures/}}` (basta `\includegraphics{nome}`).
+- As duas seções "Uso de IA e link" do enunciado (Partes 1 e 2) foram mantidas separadas; a #21 decide se a segunda só remete à primeira.
+
+**Verificação.** As identidades foram conferidas numericamente com dados simulados (scipy): $-2\log\Lambda$ das duas fórmulas fechadas igual a $2(\ell_1-\ell_0)$ calculado direto; média, variância e densidade da preditiva Gamma–Gamma iguais às da `betaprime(k, a_n, scale=b_n)` e à integral numérica; variância da Beta–Binomial igual à da `betabinom`; raiz de $\log k-\psi(k)$ igual ao `gamma.fit`. As derivações seguem as páginas 04, 06 e 10 do material da disciplina (Exemplos 6.2, 10.3 e 10.5; Normal–Normal e Gama na seção 4).
+
+**Ressalvas.** Na Binomial, a regra para obter $x_t$ da fração ($x_t=n_t p_t$ arredondado ou não) fica para a #10; a derivação vale para qualquer escolha. No LRT Normal, falta decidir na #18 qual $\hat\sigma^2_{\text{MLE}}$ usar (dos dois grupos juntos ou de toda a variável).
+
 ### #2 — Carregar, validar e descrever o dataset (PR #27, 2026-12-09)
 
 **O que foi feito.** `ndt.data.load` lê o CSV, converte para as unidades de trabalho, trata os valores sentinela e valida o domínio; o pipeline usa essa função e entrega os dados prontos em `ctx.data`. A etapa `dataset_step` grava as tabelas da descrição do dataset. A seção "Descrição do Dataset" está escrita em `report/secoes/dataset.tex`, para ser incluída pelo esqueleto do relatório (#24).
