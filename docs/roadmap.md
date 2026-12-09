@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #5 — Selecionar e justificar os grupos para modelagem e para o LRT (PR #PRNUM, 2026-12-09)
+### #5 — Selecionar e justificar os grupos para modelagem e para o LRT (PR #30, 2026-12-09)
 
 **O que foi feito.** Grupos definidos em `src/ndt/groups.py` (`PART1`, `PART2`, com `Group.select(df)`), único ponto usado pelas etapas seguintes. A etapa `groups_step` grava `outputs/tables/groups_sizes.{csv,tex}`. Justificativa escrita no relatório (Seção 3.2, `report/secoes/eda.tex`) e referenciada na Parte II (`lrt.tex`).
 
