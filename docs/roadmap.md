@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #10 — Ajustar Binomial por MLE à fração de perda e diagnosticar o ajuste (PR #PRNUM, 2026-12-09)
+### #10 — Ajustar Binomial por MLE à fração de perda e diagnosticar o ajuste (PR #35, 2026-12-09)
 
 **O que foi feito.** `ndt.mle.binomial_mle` ($\hat p=x_{\text{tot}}/n_{\text{tot}}$, $n_{\text{tot}}=n_t\cdot$testes) sobre as contagens de `models.loss_counts` ($n_t=1000$). A etapa `binomial_mle_step` (só Parte 1: a perda não entra no LRT) grava `outputs/tables/mle_binomial.{csv,tex}` e `outputs/figures/mle_binomial.pdf` (frequência das contagens × pmf ajustada; QQ plot contra `binom.ppf`). Texto no parágrafo "Binomial (perda)" da Seção 4.1.4.
 
