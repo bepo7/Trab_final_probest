@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #8 — Ajustar Gamma por MLE ao throughput e diagnosticar o ajuste (PR #PRNUM, 2026-12-09)
+### #8 — Ajustar Gamma por MLE ao throughput e diagnosticar o ajuste (PR #33, 2026-12-09)
 
 **O que foi feito.** `ndt.mle.gamma_mle` (raiz de $\log k-\psi(k)=\log\bar y-\overline{\log y}$ por Brent, com intervalo inicial em torno da aproximação de Minka; $\hat\beta=\hat k/\bar y$) e `GammaFit.dist()` (SciPy com `scale = 1/β`). A etapa `gamma_mle_step` ajusta download e upload nos quatro grupos (Partes 1 e 2), grava `outputs/tables/mle_gamma.{csv,tex}` e `outputs/figures/mle_gamma_<grupo>.pdf` (histograma em densidade + pdf ajustada; QQ plot). `plots.fit_diagnostics` é genérico e será reusado na #9. Texto na Seção 4.1.4 do relatório.
 
