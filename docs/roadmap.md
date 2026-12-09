@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #7 — Definir e justificar o modelo candidato de cada variável (PR #PRNUM, 2026-12-09)
+### #7 — Definir e justificar o modelo candidato de cada variável (PR #32, 2026-12-09)
 
 **O que foi feito.** `src/ndt/models.py` fixa os modelos (`MODELS`), o número de pacotes `N_PACKETS = 1000` e a conversão `loss_counts` ($x_t=\operatorname{round}(n_t p_t)$, metades para cima, NaN descartado). A etapa `models_step` grava `outputs/tables/models_evidence.{csv,tex}` com evidência para os quatro grupos. Seção 3.4 do relatório: tabela variável → modelo → parâmetros → justificativa, tabela de evidência e discussão; a Seção 4.1.2 passou a citar $n_t=1000$.
 
