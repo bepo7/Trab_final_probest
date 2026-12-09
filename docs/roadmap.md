@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #12 — Inferência Normal–Normal para o RTT com preditiva vs teste (PR #PR, 2026-12-09)
+### #12 — Inferência Normal–Normal para o RTT com preditiva vs teste (PR #37, 2026-12-09)
 
 **O que foi feito.** Novo módulo `src/ndt/bayes.py` (os modelos das #13 e #14 entram nele): `NormalNormal` com `tau_n2`, `mu_n`, `prior_weight`, `prior()`, `posterior()`, `predictive()`; `normal_normal(r, mu0, tau0_2, sigma2=None)` usa por padrão $\hat\sigma^2_{\text{MLE}}$ de `r`. A etapa `bayes_normal_step` aplica ao RTT de download e upload de `client10` e `client13` com o treino de `split.split_group` e compara com o teste. Gráfico `plots.bayes_normal`: à esquerda, *prior* e *posterior* de $\mu$ com a média de treino e a do teste; à direita, preditiva sobre o histograma do teste. Texto em "Normal–Normal para o RTT" (Seção 4.2.1): variância conhecida, *prior*, tabela, figuras e qualidade da previsão. Teste: a *posterior* conjugada confere com a *posterior* por grade (prior × likelihood normalizado) em média, variância e densidade.
 
