@@ -6,7 +6,7 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 
 ## Layout
 
-- `docs/` assignment (`enunciado.md`, original PDF)
+- `docs/` assignment (`enunciado.md`, original PDF), progress log (`roadmap.md`)
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
 - `src/ndt/` analysis code
 - `tests/` pytest
@@ -37,6 +37,8 @@ uv run pytest
 ## Git
 
 - Branch from `main` as `<type>/<issue>-<slug>`; open a PR to `main`.
+- Every PR that resolves an issue adds an entry to [`docs/roadmap.md`](docs/roadmap.md) in that same PR, in Portuguese, written as raw material for the report: issue number and title, PR number, what was done, the formulas used (LaTeX), key numbers and where the pipeline writes them, decisions later issues depend on (units, groups, split rule, etc.) and their justification, and caveats worth discussing in the report.
+- When an issue is resolved, also tell the user in chat a 2–4 line summary of what it adds to the project, and suggest the next issue to take (unblocked, earliest milestone, unblocks the most).
 - Commits: one-line Conventional Commit (`type(scope): subject`), English, no body.
 - No AI mentions in commits, branches, PRs or issues. AI use is described only in the report section the assignment requires.
 - Issues, PR descriptions, README, docs, report and plot labels in Portuguese; code identifiers and this file in English.
