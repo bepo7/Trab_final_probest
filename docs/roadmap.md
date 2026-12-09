@@ -22,6 +22,25 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #11 — Dividir os dados em treino e teste de forma reprodutível (PR #36, 2026-12-09)
+
+**O que foi feito.** `src/ndt/split.py`: `chronological_split` ordena pelo horário (ordenação estável) e põe os `round(0.7 n)` testes mais antigos no treino; `split_group(df, group)` aplica a um grupo. A etapa `split_step` grava `outputs/tables/split_sizes.{csv,tex}` e `split_means.csv` (média e dp de cada variável no treino e no teste). Texto e tabela no parágrafo "Divisão em treino e teste" da Seção 4.2.
+
+**Resultados.**
+
+| Grupo | Testes | Treino | Teste | Treino (UTC) | Teste (UTC) |
+|---|---|---|---|---|---|
+| client10 | 664 | 465 | 199 | 01/08 00:02 – 21/08 17:50 | 21/08 18:38 – 30/08 22:22 |
+| client13 | 644 | 451 | 193 | 01/08 19:09 – 22/08 01:39 | 22/08 04:20 – 30/08 22:45 |
+
+Médias treino → teste (`split_means.csv`): client10 download 246,5 → 197,4 Mbps, perda 0,0132 → 0,0185, RTT down 87,8 → 85,8 ms; client13 praticamente igual (download 594,1 → 593,5; RTT down 11,70 → 11,85; perda 0,0532 → 0,0538). Proporção de testes com RTT > 100 ms no client10: 35,1% × 34,7%.
+
+**Decisões.**
+- **Divisão cronológica**, não aleatória: o enunciado fala em prever o "período de teste"; a aleatória daria treino e teste com a mesma distribuição por construção (avaliação otimista). Determinística, sem semente; a regra do AGENTS.md sobre semente vale para divisões aleatórias e simulações.
+- Mesma divisão para os três modelos bayesianos; só a Parte 1 (client10, client13).
+
+**Ressalvas.** Há mudança de nível no download e na perda do client10 entre os períodos; a preditiva, calculada com o treino, deve errar a média do teste nessas variáveis. Para a #12–#14: o enunciado manda usar $\hat\sigma^2_{\text{MLE}}$ e $\hat k_{\text{MLE}}$ da Seção 3.2 (calculados com todos os dados do grupo na #8/#9); usar esses valores no Bayes inclui informação do período de teste. Decidir lá se reestima no treino (mais limpo) ou segue o enunciado à letra, e justificar.
+
 ### #10 — Ajustar Binomial por MLE à fração de perda e diagnosticar o ajuste (PR #35, 2026-12-09)
 
 **O que foi feito.** `ndt.mle.binomial_mle` ($\hat p=x_{\text{tot}}/n_{\text{tot}}$, $n_{\text{tot}}=n_t\cdot$testes) sobre as contagens de `models.loss_counts` ($n_t=1000$). A etapa `binomial_mle_step` (só Parte 1: a perda não entra no LRT) grava `outputs/tables/mle_binomial.{csv,tex}` e `outputs/figures/mle_binomial.pdf` (frequência das contagens × pmf ajustada; QQ plot contra `binom.ppf`). Texto no parágrafo "Binomial (perda)" da Seção 4.1.4.

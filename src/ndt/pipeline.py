@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import eda, groups, mle, models, plots  # noqa: E402
+from ndt import eda, groups, mle, models, plots, split  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -159,6 +159,14 @@ def binomial_mle_step(ctx: Context) -> None:
     ctx.save_latex(mle.binomial_latex(table), "mle_binomial")
 
 
+def split_step(ctx: Context) -> None:
+    """Chronological 70/30 train/test split of the Part 1 groups (#11)."""
+    sizes = split.sizes(ctx.data, groups.PART1)
+    ctx.save_table(sizes, "split_sizes")
+    ctx.save_latex(split.sizes_latex(sizes), "split_sizes")
+    ctx.save_table(split.means(ctx.data, groups.PART1), "split_means")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -169,6 +177,7 @@ STEPS: list[Step] = [
     gamma_mle_step,
     normal_mle_step,
     binomial_mle_step,
+    split_step,
 ]
 
 

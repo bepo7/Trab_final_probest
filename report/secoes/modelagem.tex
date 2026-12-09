@@ -238,7 +238,24 @@ Multiplicamos \emph{likelihood} e \emph{prior}, descartamos as constantes que n�
 A \emph{posterior} é calculada com os dados de treino e a preditiva é comparada com os dados de teste.
 As equações a seguir são as (1)--(25) do enunciado.
 
-\afazer{divisão treino/teste (issue \#11)}
+\paragraph{Divisão em treino e teste.}
+\label{sec:bayes-divisao}
+Em cada cliente da primeira parte, os testes foram ordenados pelo horário e divididos cronologicamente: os 70\% mais antigos formam o treino, usado para calcular a \emph{posterior}, e os 30\% mais recentes formam o teste, os dados a serem previstos (Tabela~\ref{tab:divisao}).
+Escolhemos a divisão cronológica, e não a aleatória, porque o enunciado pede uma previsão para o ``período de teste'': o modelo aprende com as três primeiras semanas de agosto e é avaliado nos dias seguintes, como numa previsão real.
+Uma divisão aleatória misturaria os dois períodos e daria uma avaliação otimista, pois treino e teste teriam a mesma distribuição por construção.
+A divisão é determinística (testes com o mesmo horário mantêm a ordem do arquivo), não precisa de semente, e é a mesma nos três modelos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Divisão cronológica em treino (70\%) e teste (30\%).}
+  \label{tab:divisao}
+  \footnotesize
+  \input{../outputs/tables/split_sizes.tex}
+\end{table}
+
+O período de teste não é idêntico ao de treino, e é isso que a avaliação da previsão vai medir.
+No \texttt{client10}, o throughput de download médio cai de 246,5~Mbps no treino para 197,4~Mbps no teste, e a perda média sobe de 0,0132 para 0,0185, com a mesma proporção de testes com servidores distantes (35,1\% e 34,7\%).
+No \texttt{client13}, as médias de treino e teste praticamente coincidem (download de 594,1 e 593,5~Mbps; RTT de download de 11,70 e 11,85~ms).
 
 \subsubsection{Normal--Normal para o RTT}
 \label{sec:bayes-normal}
