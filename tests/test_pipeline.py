@@ -1,23 +1,15 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import pandas as pd
 import pytest
 
 from ndt.pipeline import DEFAULT_DATA, Context, main, run
 
 
-@pytest.fixture
-def csv(tmp_path: Path) -> Path:
-    path = tmp_path / "data.csv"
-    pd.DataFrame({"x": [1.0, 2.5, 4.0], "g": ["a", "b", "a"]}).to_csv(path, index=False)
-    return path
-
-
 def sample_step(ctx: Context) -> None:
-    ctx.save_table(ctx.data.groupby("g")["x"].describe(), "summary")
+    ctx.save_table(ctx.data.groupby("client", observed=True)["download_mbps"].describe(), "summary")
     fig, ax = plt.subplots()
-    ax.hist(ctx.data["x"])
+    ax.hist(ctx.data["download_mbps"])
     ctx.save_figure(fig, "hist")
 
 
@@ -51,4 +43,6 @@ def test_two_runs_give_identical_outputs(tmp_path: Path, csv: Path) -> None:
 
 @pytest.mark.skipif(not DEFAULT_DATA.is_file(), reason="dataset ausente")
 def test_full_pipeline_runs_on_real_data(tmp_path: Path) -> None:
-    assert main(["--out", str(tmp_path / "out")]) == 0
+    out = tmp_path / "out"
+    assert main(["--out", str(out)]) == 0
+    assert (out / "tables" / "dataset_counts_client.csv").is_file()

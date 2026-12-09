@@ -22,6 +22,26 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #2 — Carregar, validar e descrever o dataset (PR #PRNUM, 2026-12-09)
+
+**O que foi feito.** `ndt.data.load` lê o CSV, converte para as unidades de trabalho, trata os valores sentinela e valida o domínio; o pipeline usa essa função e entrega os dados prontos em `ctx.data`. A etapa `dataset_step` grava as tabelas da descrição do dataset. A seção "Descrição do Dataset" está escrita em `report/secoes/dataset.tex`, para ser incluída pelo esqueleto do relatório (#24).
+
+**Resultados** (`outputs/tables/`).
+- `dataset_summary.csv`: 7087 testes, 13 clientes, 7 servidores, de 2025-08-01 00:02:31 a 2025-08-30 23:54:52 (UTC).
+- `dataset_cleaning.csv`: 0 linhas descartadas; 7 testes com sentinela (5 sem download, 2 sem upload).
+- `dataset_counts_client.csv`, `dataset_counts_server.csv`: testes por grupo, fração do total e valores válidos por variável. Clientes entre 461 (client04, 6,5%) e 664 (client10, 9,4%). Servidores 01–06 entre 536 e 579 (7,6%–8,2%); **server07 tem 3746 testes (52,9%)**.
+- `dataset_counts_client_server.csv`: tabela cruzada. Todo cliente tem 249–343 testes com server07 e 22–65 com cada um dos outros.
+
+**Decisões.**
+- Unidades de trabalho: throughput em **Mbps** ($y_{\text{Mbps}} = y_{\text{bps}}/10^6$), RTT em **ms** ($r_{\text{ms}} = 10^3\,r_{\text{s}}$), perda como **fração** $p = \text{perda}_{\%}/100 \in [0,1]$. Justificativa: valores legíveis nas tabelas (0,3–933 Mbps; 2–398 ms) e hiperparâmetros das priors em escala razoável (em bps, $\beta$ da Gamma seria da ordem de $10^{-8}$); a fração é diretamente o $p$ da Binomial e o suporte da Beta, com $x_t = n_t\,p_t$.
+- Sentinelas: $-1$ (e $-0{,}001$ s no RTT de download) marcam uma direção do teste que falhou e sempre aparecem juntos nas variáveis da mesma direção (download: throughput, RTT e perda; upload: throughput e RTT). Viram `NaN` só nessas variáveis; o resto da linha é mantido. Cada análise deve descartar `NaN` por variável: $n = 7082$ para download e perda, $n = 7085$ para upload.
+- Qualquer outro valor fora do domínio (throughput ou RTT $\le 0$, perda fora de $[0,1]$), coluna ausente, valor nulo ou número de clientes/servidores diferente de 13/7 interrompe o pipeline com `DatasetError`.
+
+**Ressalvas.**
+- Desbalanceamento forte de servidores: estatísticas por cliente refletem sobretudo o server07. Relevante para a escolha dos grupos (#5).
+- 42,5% dos RTTs de download são múltiplos exatos de 1 ms (contra 1,1% no upload): resolução mista da medição, pode aparecer como degraus no QQ plot (#9).
+- 39,5% das frações de perda são menores que 0,0005 e viram 0 perdas com $n_t = 1000$ ao arredondar $x_t = n_t\,p_t$; 20,8% já são exatamente 0. Discutir na #10/#13.
+
 ### #1 — Montar pipeline reprodutível que grava figuras e tabelas (PR #26, 2026-12-09)
 
 **O que foi feito.** `uv run ndt-pipeline` (módulo `src/ndt/pipeline.py`) lê `data/raw/ndt_tests_corrigido.csv`, apaga e recria `outputs/` e executa em ordem as etapas registradas em `STEPS`. Por enquanto a lista está vazia: cada issue seguinte (EDA, MLE, Bayes, LRT) acrescenta sua função. Se o CSV não existir, o comando termina com código 1 e mensagem dizendo onde o arquivo deveria estar.

@@ -21,6 +21,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from ndt.data import CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA = ROOT / "data" / "raw" / "ndt_tests_corrigido.csv"
 DEFAULT_OUTPUTS = ROOT / "outputs"
@@ -29,13 +31,10 @@ DEFAULT_OUTPUTS = ROOT / "outputs"
 SEED = 20261220
 
 
-class PipelineError(Exception):
-    """Error with a message meant for the person running the pipeline."""
-
-
 @dataclass(frozen=True)
 class Context:
-    data: pd.DataFrame
+    data: pd.DataFrame  # validated, in working units (see ndt.data)
+    cleaning: CleaningReport
     outputs: Path
 
     @property
@@ -62,17 +61,18 @@ class Context:
 
 Step = Callable[[Context], None]
 
+
+def dataset_step(ctx: Context) -> None:
+    """Dataset description (#2): period, cleaning counts and tests per client and per server."""
+    ctx.save_table(summary(ctx.data), "dataset_summary")
+    ctx.save_table(ctx.cleaning.as_table(), "dataset_cleaning")
+    ctx.save_table(counts_by(ctx.data, "client"), "dataset_counts_client")
+    ctx.save_table(counts_by(ctx.data, "server"), "dataset_counts_server")
+    ctx.save_table(pd.crosstab(ctx.data["client"], ctx.data["server"]), "dataset_counts_client_server")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
-STEPS: list[Step] = []
-
-
-def load_raw(path: Path) -> pd.DataFrame:
-    if not path.is_file():
-        raise PipelineError(
-            f"CSV não encontrado em {path}. Coloque o arquivo do enunciado em data/raw/ndt_tests_corrigido.csv "
-            "ou passe outro caminho com --data."
-        )
-    return pd.read_csv(path)
+STEPS: list[Step] = [dataset_step]
 
 
 def reset_outputs(outputs: Path) -> None:
@@ -84,9 +84,9 @@ def reset_outputs(outputs: Path) -> None:
 
 def run(data_path: Path = DEFAULT_DATA, outputs: Path = DEFAULT_OUTPUTS, steps: list[Step] | None = None) -> Context:
     """Run every step from scratch: recreate ``outputs`` and write all results into it."""
-    data = load_raw(data_path)
+    data, cleaning = load(data_path)
     reset_outputs(outputs)
-    ctx = Context(data=data, outputs=outputs)
+    ctx = Context(data=data, cleaning=cleaning, outputs=outputs)
     for step in STEPS if steps is None else steps:
         step(ctx)
     return ctx
@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         ctx = run(args.data, args.out)
-    except PipelineError as err:
+    except DatasetError as err:
         print(f"erro: {err}", file=sys.stderr)
         return 1
     n_files = sum(1 for p in ctx.outputs.rglob("*") if p.is_file())
