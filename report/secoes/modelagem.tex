@@ -287,7 +287,61 @@ A variância preditiva soma a incerteza do processo ($\sigma^2$) e a incerteza r
 
 \paragraph{Estimador bayesiano.} $\mathbb E[\mu\mid\mathbf r]=\mu_n$.
 
-\afazer{hiperparâmetros $\mu_0,\tau_0^2$ e sua justificativa, posterior, preditiva vs teste (issue \#12)}
+\paragraph{Variância conhecida.}
+O enunciado manda usar $\sigma^2=\hat\sigma^2_{\text{MLE}}$.
+Aqui, $\hat\sigma^2$ é reestimado só com os dados de treino de cada cliente ($\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$, Seção~\ref{sec:mle-normal}), em vez de usar o valor da Tabela~\ref{tab:mle-normal}, calculado com todos os testes.
+Assim, a previsão não usa nenhuma informação do período de teste.
+A diferença é pequena (por exemplo, 10\,866,1 contra 10\,680,2~ms$^2$ no RTT de download do \texttt{client10}).
+
+\paragraph{Prior.}
+Usamos a mesma \emph{prior} fracamente informativa em todos os grupos e direções: $\mu_0=100$~ms e $\tau_0^2=100^2$~ms$^2$.
+Ela põe 95\% da massa entre cerca de $-96$ e $296$~ms, o que cobre RTTs de uma conexão na mesma cidade até uma intercontinental, sem favorecer nenhum valor nessa faixa.
+Os hiperparâmetros não foram tirados dos dados, para não usá-los duas vezes.
+Com cerca de 450 testes de treino, a precisão dos dados, $n/\sigma^2$, é muito maior que a da \emph{prior}, $1/\tau_0^2=10^{-4}$~ms$^{-2}$.
+O peso da \emph{prior} em $\mu_n=w\,\mu_0+(1-w)\,\bar r$, com $w=\tau_n^2/\tau_0^2$, é de 0,23\% (download) e 0,19\% (upload) no \texttt{client10}, e menor que $10^{-5}$ no \texttt{client13}, onde $\sigma^2$ é muito menor.
+Portanto, a \emph{posterior} é praticamente a mesma com qualquer \emph{prior} razoável; a sensibilidade a essa escolha é tratada na Seção~\ref{sec:mle-vs-bayes}.
+
+\paragraph{Resultados.}
+A Tabela~\ref{tab:bayes-normal} traz a \emph{posterior}, a preditiva e a média e a variância observadas no teste (com divisor $n$, como $\hat\sigma^2$).
+As Figuras~\ref{fig:bayes-normal-client10} e~\ref{fig:bayes-normal-client13} mostram, à esquerda, a \emph{prior} e a \emph{posterior} de $\mu$ e, à direita, a preditiva sobre o histograma do teste.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Normal--Normal para o RTT (ms e ms$^2$), com \emph{prior} $\mu\sim\mathcal N(100,\ 100^2)$: estatísticas de treino, \emph{posterior} $\mathcal N(\mu_n,\tau_n^2)$, média e variância da preditiva $\mathcal N(\mu_n,\sigma^2+\tau_n^2)$, e média e variância observadas no teste.}
+  \label{tab:bayes-normal}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/bayes_normal.tex}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{bayes_normal_client10}
+  \caption{Normal--Normal para o RTT do \texttt{client10}: \emph{prior} e \emph{posterior} de $\mu$, com a média de treino e a do teste (esquerda), e preditiva sobre o histograma dos dados de teste (direita). Na escala da \emph{posterior}, a \emph{prior} é quase constante.}
+  \label{fig:bayes-normal-client10}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{bayes_normal_client13}
+  \caption{Normal--Normal para o RTT do \texttt{client13}.}
+  \label{fig:bayes-normal-client13}
+\end{figure}
+
+\paragraph{Qualidade da previsão.}
+Em média, a previsão é boa.
+No \texttt{client13}, $\mathbb E[R_{\text{novo}}\mid\mathbf r]=11{,}70$~ms no download e $12{,}96$~ms no upload, contra médias de teste de $11{,}85$ e $13{,}05$~ms, erros de 0,14 e 0,09~ms.
+No \texttt{client10}, a preditiva dá $87{,}83$ e $68{,}41$~ms, e o teste tem $85{,}80$ e $66{,}28$~ms, erros de cerca de 2~ms.
+Em todos os casos, a média do teste fica dentro da \emph{posterior} de $\mu$, a menos de 0,6 desvio padrão $\tau_n$ de $\mu_n$ (Figuras~\ref{fig:bayes-normal-client10} e~\ref{fig:bayes-normal-client13}, à esquerda).
+A variância preditiva também acerta a ordem de grandeza: a razão entre a variância do teste e a preditiva é de 0,94 e 0,94 no \texttt{client10} e de 0,95 e 1,49 no \texttt{client13}.
+Como $\tau_n^2$ é desprezível diante de $\sigma^2$ (23,3 contra 10\,866~ms$^2$ no pior caso), a variância preditiva é quase toda a variância do processo, e a incerteza sobre $\mu$ quase não conta.
+
+A forma da preditiva, porém, herda os problemas da Normal vistos na Seção~\ref{sec:mle-normal}.
+No \texttt{client10}, o RTT do teste continua dividido em dois aglomerados, perto de 10 e de 220~ms, e a preditiva é um sino largo centrado entre eles, onde não há nenhum teste.
+Ela põe 20,0\% (download) e 23,5\% (upload) da massa abaixo de zero, e o intervalo preditivo central de 95\% vai de valores negativos até mais de 250~ms e contém 100\% dos testes; ele acerta a cobertura só por ser largo demais para dizer algo útil sobre um teste individual.
+No \texttt{client13}, a preditiva cobre bem a faixa de 7 a 16~ms, mas não os valores discretos do RTT, e $\sigma^2$ é inflado por poucos testes isolados: no treino, há RTTs de 89 e 117~ms, muito acima dos demais.
+No teste, um único RTT de cerca de 80~ms (o valor fora do eixo nas Figuras) domina a variância observada, e é por isso que a razão entre as variâncias passa de 1 no upload.
+Assim, a preditiva Normal--Normal descreve bem a média do RTT, que é o que a \emph{posterior} de $\mu$ estima, mas não a distribuição de cada medição.
 
 \subsubsection{Beta--Binomial para a fração de perda}
 \label{sec:bayes-beta}

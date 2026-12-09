@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import eda, groups, mle, models, plots, split  # noqa: E402
+from ndt import bayes, eda, groups, mle, models, plots, split  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -167,6 +167,23 @@ def split_step(ctx: Context) -> None:
     ctx.save_table(split.means(ctx.data, groups.PART1), "split_means")
 
 
+def bayes_normal_step(ctx: Context) -> None:
+    """Normal-Normal inference of the mean RTT (#12): posterior on the training data, predictive vs test.
+
+    sigma^2 is the MLE variance of the training data of each group, so the prediction ignores the test period.
+    """
+    fits = {}
+    for group, color in zip(groups.PART1, plots.COLORS, strict=True):
+        train, test = split.split_group(ctx.data, group)
+        group_fits = {v: bayes.normal_normal(train[v].dropna().to_numpy()) for v in RTT}
+        tests = {v: test[v].dropna().to_numpy() for v in RTT}
+        fits.update({(group.name, v): (group_fits[v], tests[v]) for v in RTT})
+        ctx.save_figure(plots.bayes_normal(group_fits, tests, group.name, color), f"bayes_normal_{group.name}")
+    table = bayes.normal_table(fits)
+    ctx.save_table(table, "bayes_normal")
+    ctx.save_latex(bayes.normal_latex(table), "bayes_normal")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -178,6 +195,7 @@ STEPS: list[Step] = [
     normal_mle_step,
     binomial_mle_step,
     split_step,
+    bayes_normal_step,
 ]
 
 

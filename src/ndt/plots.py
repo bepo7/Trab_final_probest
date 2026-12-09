@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from ndt.bayes import NormalNormal
 from ndt.data import VARIABLES
 from ndt.eda import INFO
 from ndt.groups import Group
@@ -188,4 +189,53 @@ def binomial_diagnostics(
         ax_qq.set_xlabel("Quantis da Binomial ajustada")
         ax_qq.set_ylabel("Quantis das contagens")
         ax_qq.legend(frameon=False, loc="upper left")
+    return fig
+
+
+def bayes_normal(fits: dict[str, NormalNormal], tests: dict[str, np.ndarray], title: str, color: str) -> plt.Figure:
+    """One row per RTT variable: prior and posterior of mu (left), predictive against the test histogram (right).
+
+    The left panel is zoomed on the posterior, so the
+    weakly informative prior shows as an almost flat line; the training and test means are marked on it.
+    """
+    fig, axes = plt.subplots(len(fits), 2, figsize=(WIDTH, 2.3 * len(fits)), layout="constrained", squeeze=False)
+    for (variable, fit), (ax_mu, ax_pred) in zip(fits.items(), axes, strict=True):
+        x = tests[variable]
+        unit = INFO[variable].unit
+        posterior, prior, predictive = fit.posterior(), fit.prior(), fit.predictive()
+
+        half = max(5 * posterior.std(), 1.3 * abs(x.mean() - fit.mu_n))
+        grid = np.linspace(fit.mu_n - half, fit.mu_n + half, 400)
+        ax_mu.plot(grid, posterior.pdf(grid), color=color, linewidth=2, label="posterior")
+        ax_mu.plot(grid, prior.pdf(grid), color=TEXT, linewidth=1.2, linestyle="--", label="prior")
+        ax_mu.axvline(fit.mean, color=TEXT, linewidth=1.0, linestyle=":", label=r"$\bar r$ (treino)")
+        ax_mu.axvline(x.mean(), color=TEXT, linewidth=1.0, label="média do teste")
+        ax_mu.set_title(f"{title}: $\\mu$ ({INFO[variable].label})", color=TEXT)
+        ax_mu.set_xlabel(f"$\\mu$ ({unit})")
+        ax_mu.set_ylabel("Densidade")
+        ax_mu.set_ylim(0, 1.45 * posterior.pdf(fit.mu_n))
+        ax_mu.legend(frameon=True, framealpha=1, edgecolor="none", loc="upper center", ncols=2)
+
+        lo, hi = np.quantile(x, [TRIM, 1 - TRIM])
+        lo, hi = min(lo, predictive.ppf(0.005)), max(hi, predictive.ppf(0.995))
+        counts, edges = np.histogram(x, bins=np.linspace(lo, hi, N_BINS + 1))
+        ax_pred.bar(
+            edges[:-1],
+            counts / (len(x) * np.diff(edges)),
+            width=np.diff(edges),
+            align="edge",
+            color=color,
+            edgecolor="white",
+            linewidth=0.4,
+            label="teste",
+        )
+        grid = np.linspace(lo, hi, 400)
+        ax_pred.plot(grid, predictive.pdf(grid), color=TEXT, linewidth=1.5, label="preditiva")
+        outside = int(np.sum((x < lo) | (x > hi)))
+        note = f"; {outside} fora do eixo" if outside else ""
+        ax_pred.set_title(f"{title}: teste ($n={len(x)}${note})", color=TEXT)
+        ax_pred.set_xlabel(axis_label(variable))
+        ax_pred.set_ylabel("Densidade")
+        ax_pred.grid(axis="x", visible=False)
+        ax_pred.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
     return fig
