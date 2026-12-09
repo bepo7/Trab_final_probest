@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #2 — Carregar, validar e descrever o dataset (PR #PRNUM, 2026-12-09)
+### #2 — Carregar, validar e descrever o dataset (PR #27, 2026-12-09)
 
 **O que foi feito.** `ndt.data.load` lê o CSV, converte para as unidades de trabalho, trata os valores sentinela e valida o domínio; o pipeline usa essa função e entrega os dados prontos em `ctx.data`. A etapa `dataset_step` grava as tabelas da descrição do dataset. A seção "Descrição do Dataset" está escrita em `report/secoes/dataset.tex`, para ser incluída pelo esqueleto do relatório (#24).
 
