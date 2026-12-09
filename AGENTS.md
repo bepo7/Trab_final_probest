@@ -10,6 +10,7 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
 - `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`)
 - `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
+- `report/` LaTeX report; `report/secoes/*.tex` one file per section
 - `tests/` pytest
 
 ## Commands
@@ -34,6 +35,7 @@ uv run ndt-pipeline
 
 ## Rules from the assignment
 
+- Load data only with `ndt.data.load` (or use `ctx.data` in a pipeline step). Working units: throughput in Mbps, RTT in ms, loss as a fraction in [0, 1]. Failed-direction sentinels are NaN: drop NaN per variable, never whole rows.
 - Gamma uses shape `k` and **rate** `β` (SciPy uses `scale = 1/β`).
 - Normal MLE variance divides by `n`, not `n−1`.
 - `σ²` (RTT) and `k` (throughput) in the Bayesian and LRT parts are the MLE values.
