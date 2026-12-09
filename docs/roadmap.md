@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #13 — Inferência Beta–Binomial para a fração de perda com preditiva vs teste (PR #PR, 2026-12-09)
+### #13 — Inferência Beta–Binomial para a fração de perda com preditiva vs teste (PR #38, 2026-12-09)
 
 **O que foi feito.** Em `src/ndt/bayes.py`: `BetaBinomial` (`a_n`, `b_n`, `posterior_mean`, `predictive_mean`, `predictive_var` pelas fórmulas do enunciado, `posterior()`, `predictive()` = `scipy.stats.betabinom`) e `beta_binomial(counts, n_packets, a0, b0)`. A etapa `bayes_beta_step` usa as contagens `models.loss_counts` do treino de `split.split_group` e compara com as do teste. Figura `plots.bayes_beta`: pmf preditiva sobre a frequência das contagens do teste. Texto em "Beta–Binomial para a fração de perda" (Seção 4.2.2): $n_t$, $n_{\text{tot}}$, *prior*, tabela, figura e qualidade da previsão. Testes: média e variância preditivas conferem com `scipy.stats.betabinom` e com simulação (semente fixa, 400 mil sorteios).
 
