@@ -22,6 +22,27 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #12 — Inferência Normal–Normal para o RTT com preditiva vs teste (PR #37, 2026-12-09)
+
+**O que foi feito.** Novo módulo `src/ndt/bayes.py` (os modelos das #13 e #14 entram nele): `NormalNormal` com `tau_n2`, `mu_n`, `prior_weight`, `prior()`, `posterior()`, `predictive()`; `normal_normal(r, mu0, tau0_2, sigma2=None)` usa por padrão $\hat\sigma^2_{\text{MLE}}$ de `r`. A etapa `bayes_normal_step` aplica ao RTT de download e upload de `client10` e `client13` com o treino de `split.split_group` e compara com o teste. Gráfico `plots.bayes_normal`: à esquerda, *prior* e *posterior* de $\mu$ com a média de treino e a do teste; à direita, preditiva sobre o histograma do teste. Texto em "Normal–Normal para o RTT" (Seção 4.2.1): variância conhecida, *prior*, tabela, figuras e qualidade da previsão. Teste: a *posterior* conjugada confere com a *posterior* por grade (prior × likelihood normalizado) em média, variância e densidade.
+
+**Fórmulas.** $\tau_n^2=\left(\frac{1}{\tau_0^2}+\frac{n}{\sigma^2}\right)^{-1}$, $\mu_n=\tau_n^2\left(\frac{\mu_0}{\tau_0^2}+\frac{n\bar r}{\sigma^2}\right)$, $R_{\text{novo}}\mid\mathbf r\sim\mathcal N(\mu_n,\sigma^2+\tau_n^2)$, $\mathbb E[R_{\text{novo}}\mid\mathbf r]=\mu_n$; peso da *prior* $w=\tau_n^2/\tau_0^2$ em $\mu_n=w\mu_0+(1-w)\bar r$.
+
+**Resultados.** `outputs/tables/bayes_normal.{csv,tex}`, `outputs/figures/bayes_normal_{client10,client13}.pdf`.
+
+| Grupo | RTT | $n$ treino | $\hat\sigma^2$ treino | $\mu_n$ | $\tau_n^2$ | Var. preditiva | Média teste | Var. teste |
+|---|---|---|---|---|---|---|---|---|
+| client10 | download | 465 | 10866,1 | 87,83 | 23,31 | 10889,4 | 85,80 | 10242,9 |
+| client10 | upload | 465 | 8941,5 | 68,41 | 19,19 | 8960,6 | 66,28 | 8382,2 |
+| client13 | download | 451 | 32,42 | 11,70 | 0,072 | 32,49 | 11,85 | 30,82 |
+| client13 | upload | 451 | 21,69 | 12,96 | 0,048 | 21,74 | 13,05 | 32,42 |
+
+Peso da *prior*: 0,23% e 0,19% no `client10`, menor que $10^{-5}$ no `client13`. Média do teste a menos de 0,6 $\tau_n$ de $\mu_n$ em todos os casos. Razão var. teste / var. preditiva: 0,94; 0,94; 0,95; 1,49. Massa preditiva abaixo de zero: 20,0% e 23,5% no `client10`. Cobertura do intervalo preditivo de 95% (CSV, `cobertura_95`): 100% no `client10`, 99,0% e 97,9% no `client13`.
+
+**Decisões.** $\sigma^2$ é o MLE (divisor $n$) **só do treino**, não o da Tabela de MLE (todos os dados), para a previsão não usar informação do teste; a #14 deve fazer o mesmo com $\hat k$. *Prior* fracamente informativa e igual para todos: $\mu_0=100$ ms, $\tau_0^2=100^2$ ms² (95% entre −96 e 296 ms), não tirada dos dados. Variância do teste com divisor $n$, como $\hat\sigma^2$.
+
+**Ressalvas.** Com ~450 testes, a *prior* quase não pesa; a #16 (sensibilidade) deve usar *priors* bem mais concentradas para ver algum efeito. A preditiva acerta média e ordem de grandeza da variância, mas não a forma: no `client10` o RTT é bimodal (~10 e ~220 ms) e o intervalo de 95% cobre tudo por ser largo demais. No `client13`, $\sigma^2$ é inflado por poucos RTTs isolados (89 e 117 ms no treino) e um único teste de ~80 ms domina a variância do teste (por isso a razão 1,49 no upload).
+
 ### #11 — Dividir os dados em treino e teste de forma reprodutível (PR #36, 2026-12-09)
 
 **O que foi feito.** `src/ndt/split.py`: `chronological_split` ordena pelo horário (ordenação estável) e põe os `round(0.7 n)` testes mais antigos no treino; `split_group(df, group)` aplica a um grupo. A etapa `split_step` grava `outputs/tables/split_sizes.{csv,tex}` e `split_means.csv` (média e dp de cada variável no treino e no teste). Texto e tabela no parágrafo "Divisão em treino e teste" da Seção 4.2.
