@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import eda, groups  # noqa: E402
+from ndt import eda, groups, plots  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,8 +93,19 @@ def groups_step(ctx: Context) -> None:
     ctx.save_latex(groups.sizes_latex(table), "groups_sizes")
 
 
+def plots_step(ctx: Context) -> None:
+    """Exploratory figures (#6): histograms and boxplots of the Part 1 groups, boxplots of Part 2, one scatter."""
+    for variable in VARIABLES:
+        ctx.save_figure(plots.histograms(ctx.data, variable, groups.PART1), f"eda_hist_{variable}")
+    ctx.save_figure(plots.boxplots(ctx.data, groups.PART1), "eda_box_part1")
+    ctx.save_figure(plots.boxplots(ctx.data, groups.PART2), "eda_box_part2")
+    ctx.save_figure(
+        plots.scatter(ctx.data, "rtt_download_ms", "download_mbps", groups.PART1), "eda_scatter_rtt_download"
+    )
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
-STEPS: list[Step] = [dataset_step, descriptive_step, groups_step]
+STEPS: list[Step] = [dataset_step, descriptive_step, groups_step, plots_step]
 
 
 def reset_outputs(outputs: Path) -> None:

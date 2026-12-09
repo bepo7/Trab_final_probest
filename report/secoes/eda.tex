@@ -114,7 +114,96 @@ A Tabela~\ref{tab:grupos} mostra o tamanho de amostra de cada grupo; os testes c
 \end{table}
 
 \subsection{Gráficos exploratórios}
-\afazer{histogramas, boxplots e scatter plot, com comentários (issue \#6)}
+\label{sec:eda-graficos}
+
+As Figuras~\ref{fig:hist-download_mbps}--\ref{fig:hist-loss_fraction} mostram o histograma de cada variável para os dois clientes da primeira parte.
+Cada painel tem sua própria escala no eixo $x$, para que a forma de cada distribuição fique visível; a comparação na mesma escala é feita pelos boxplots (Figura~\ref{fig:box-part1}).
+Para que poucos valores extremos não comprimam o restante em uma ou duas barras, o eixo $x$ cobre do quantil 0,5\% ao 99,5\% de cada grupo, e o título do painel informa quantos valores ficaram de fora; todos esses valores aparecem nos boxplots.
+
+\paragraph{Throughput.}
+No \texttt{client10}, o throughput de download é bimodal (Figura~\ref{fig:hist-download_mbps}): um pico junto a 400--425~Mbps e outro abaixo de 90~Mbps, com poucos testes entre eles.
+Os dois modos correspondem a servidores próximos e distantes: nos testes com RTT abaixo de 100~ms, a mediana é 400,3~Mbps e o máximo 425,0~Mbps; nos 34,9\% de testes com RTT acima de 100~ms (todos com \texttt{server04}--\texttt{server06} e parte dos com \texttt{server07}), a mediana é 78,5~Mbps.
+No \texttt{client13}, 99,1\% dos testes de download ficam entre 580 e 601,3~Mbps, com assimetria à esquerda: a distribuição encosta em um teto de cerca de 600~Mbps e se estende só para baixo.
+O upload repete o padrão de teto nos dois clientes (Figura~\ref{fig:hist-upload_mbps}): máximo de 46,5~Mbps no \texttt{client10} e de 302,9~Mbps no \texttt{client13}, com cauda à esquerda.
+Esses tetos sugerem planos de acesso com taxa contratada; nenhuma das distribuições tem a cauda longa à direita típica da Gamma.
+
+\paragraph{RTT.}
+O RTT do \texttt{client10} também é bimodal e com um intervalo vazio no meio (Figura~\ref{fig:hist-rtt_download_ms}): 98\% dos testes com servidores próximos ficam entre 5 e 20~ms, e os com servidores distantes, entre 216 e 260~ms.
+No \texttt{client13}, o RTT de download fica entre 7 e 16~ms, sem cauda relevante, mas aparece em ``pente'': 87,1\% dos valores são múltiplos exatos de 1~ms, a resolução da medição.
+O RTT de upload do \texttt{client13} (Figura~\ref{fig:hist-rtt_upload_ms}) tem três modos, que coincidem com os servidores: medianas de 8,7~ms com \texttt{server01}--\texttt{server03}, de cerca de 10,1~ms com \texttt{server04}--\texttt{server06} e de 15,0~ms com \texttt{server07}.
+Em nenhum dos dois clientes o RTT tem o formato de sino simétrico de uma Normal.
+
+\paragraph{Perda.}
+A perda do \texttt{client10} (Figura~\ref{fig:hist-loss_fraction}) concentra-se em zero (33,0\% dos testes com perda nula e 68,4\% abaixo de 0,003), com uma cauda longa até cerca de 0,12.
+A do \texttt{client13} é bem diferente: quase não há zeros, e 99\% dos valores ficam entre 0,025 e 0,075, numa distribuição larga em torno de 0,055.
+
+\paragraph{Boxplots.}
+A Figura~\ref{fig:box-part1} compara os dois clientes na mesma escala.
+As caixas do throughput não se sobrepõem, e a do \texttt{client13} é quase uma linha, com alguns valores extremos abaixo (o menor, 133,0~Mbps, num teste com RTT de 117~ms).
+No RTT de download, a caixa do \texttt{client10} vai de cerca de 10 a 220~ms, refletindo os dois modos, enquanto a do \texttt{client13} fica toda abaixo de 16~ms.
+Na perda, a caixa do \texttt{client10} fica junto de zero, com muitos valores extremos acima, e a do \texttt{client13} fica inteira acima do terceiro quartil do \texttt{client10}.
+A Figura~\ref{fig:box-part2} faz a mesma comparação para os dois servidores da segunda parte: o \texttt{server02} tem throughput maior e RTT concentrado perto de 11~ms; o \texttt{server04} tem throughput abaixo de 200~Mbps e RTT concentrado perto de 118~ms, com dois grupos de valores extremos: 86 testes abaixo de 50~ms e, acima de 200~ms, principalmente os testes de \texttt{client10} e \texttt{client12}, os clientes mais distantes.
+
+\paragraph{Scatter plot.}
+Escolhemos o par RTT de download $\times$ throughput de download porque a vazão de uma conexão TCP é limitada pela janela dividida pelo RTT: espera-se que testes com RTT maior tenham throughput menor.
+A EDA por servidor já sugeria essa relação entre grupos (servidores distantes com um terço do throughput dos próximos); o scatter (Figura~\ref{fig:scatter}) a examina teste a teste, dentro de cada cliente.
+No \texttt{client10}, os testes formam dois aglomerados: RTT de 5 a 20~ms com throughput de até 425~Mbps, e RTT de 216 a 260~ms com throughput abaixo de 86~Mbps.
+No \texttt{client13}, quase todos os pontos estão no teto de 600~Mbps com RTT abaixo de 25~ms, e os dois testes com RTT alto (79,6 e 117~ms) são justamente os de menor throughput (305,1 e 133,0~Mbps).
+A correlação de postos (Spearman) entre RTT e throughput é de $-0{,}59$ no \texttt{client10} e $-0{,}53$ no \texttt{client13}: a relação é decrescente, mas não linear, e no \texttt{client10} ela vem principalmente da separação entre os dois aglomerados.
+O RTT está em escala logarítmica, porque vai de 5 a 260~ms.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{eda_hist_download_mbps}
+  \caption{Histogramas do throughput de download dos clientes da primeira parte.}
+  \label{fig:hist-download_mbps}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{eda_hist_upload_mbps}
+  \caption{Histogramas do throughput de upload dos clientes da primeira parte.}
+  \label{fig:hist-upload_mbps}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{eda_hist_rtt_download_ms}
+  \caption{Histogramas do RTT de download dos clientes da primeira parte.}
+  \label{fig:hist-rtt_download_ms}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{eda_hist_rtt_upload_ms}
+  \caption{Histogramas do RTT de upload dos clientes da primeira parte.}
+  \label{fig:hist-rtt_upload_ms}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{eda_hist_loss_fraction}
+  \caption{Histogramas da fração de perda dos clientes da primeira parte.}
+  \label{fig:hist-loss_fraction}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{eda_box_part1}
+  \caption{Boxplots das cinco variáveis para os clientes da primeira parte, \texttt{client10} (azul) e \texttt{client13} (laranja), na mesma escala em cada painel. Bigodes até 1,5 vez o intervalo interquartil; pontos são valores além deles.}
+  \label{fig:box-part1}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{eda_box_part2}
+  \caption{Boxplots das cinco variáveis para os servidores da segunda parte, \texttt{server02} (azul) e \texttt{server04} (laranja).}
+  \label{fig:box-part2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{eda_scatter_rtt_download}
+  \caption{RTT de download (escala logarítmica) $\times$ throughput de download, um ponto por teste, para os clientes da primeira parte.}
+  \label{fig:scatter}
+\end{figure}
+
 
 \subsection{Modelos paramétricos candidatos}
 \afazer{modelo de cada uma das cinco variáveis, justificado pelos gráficos (issue \#7)}

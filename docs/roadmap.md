@@ -22,6 +22,25 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #6 — Gerar e comentar histogramas, boxplots e scatter dos grupos selecionados (PR #PRNUM, 2026-12-09)
+
+**O que foi feito.** `src/ndt/plots.py` e a etapa `plots_step` geram, em PDF vetorial (`outputs/figures/`): `eda_hist_<variavel>.pdf` (dois painéis, client10 e client13), `eda_box_part1.pdf` e `eda_box_part2.pdf` (cinco variáveis, dois grupos na mesma escala) e `eda_scatter_rtt_download.pdf`. Texto e figuras na Seção 3.3 (`report/secoes/eda.tex`). Teste de fumaça em `tests/test_pipeline.py` confere que as 8 figuras são criadas.
+
+**Resultados** (para a #7 e as limitações).
+- Throughput com **teto** nos dois clientes e cauda à esquerda: client13 com 99,1% do download entre 580 e 601,3 Mbps; upload máximo de 46,5 (client10) e 302,9 Mbps (client13). Nada da cauda direita da Gamma.
+- client10 **bimodal** em throughput e RTT, pela mistura de servidores: RTT < 100 ms → download mediano 400,3 Mbps (máx. 425); RTT > 100 ms (34,9% dos testes; server04–06 e parte do server07) → 78,5 Mbps. RTT: 5–20 ms × 216–260 ms.
+- client13: RTT de download entre 7 e 16 ms, em "pente" (87,1% múltiplos de 1 ms); RTT de upload com três modos por bloco de servidores (8,7 / 10,1 / 15,0 ms).
+- Perda: client10 com 33,0% de zeros e 68,4% abaixo de 0,003, cauda até ≈ 0,12; client13 sem zeros, 99% entre 0,025 e 0,075.
+- server04: RTT concentrado perto de 118 ms, com 86 testes abaixo de 50 ms e os testes de client10/client12 acima de 200 ms.
+- Scatter RTT × download: Spearman −0,59 (client10) e −0,53 (client13); relação decrescente e não linear.
+
+**Decisões.**
+- Cores fixas por grupo: primeiro grupo azul `#257de0`, segundo laranja `#f47230`, em todas as figuras. Rótulos e unidades em português.
+- Histogramas com 40 classes e eixo $x$ entre os quantis 0,5% e 99,5% de cada grupo; o título informa quantos valores ficaram fora (todos aparecem nos boxplots). Contagens, não densidade (a densidade ajustada entra na #8–#10).
+- Scatter: RTT de download × throughput de download, justificado pela relação vazão TCP ≈ janela/RTT; RTT em escala log.
+
+**Ressalvas.** Os modelos sugeridos pelo enunciado (Gamma para throughput, Normal para RTT) não descrevem bem dados bimodais ou com teto; isso deve ser registrado na #7 e discutido nas limitações. A Binomial com $p$ constante parece mais plausível para o client13 do que para o client10 (excesso de zeros e cauda longa).
+
 ### #5 — Selecionar e justificar os grupos para modelagem e para o LRT (PR #30, 2026-12-09)
 
 **O que foi feito.** Grupos definidos em `src/ndt/groups.py` (`PART1`, `PART2`, com `Group.select(df)`), único ponto usado pelas etapas seguintes. A etapa `groups_step` grava `outputs/tables/groups_sizes.{csv,tex}`. Justificativa escrita no relatório (Seção 3.2, `report/secoes/eda.tex`) e referenciada na Parte II (`lrt.tex`).
