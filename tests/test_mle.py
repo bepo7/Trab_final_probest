@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from ndt.mle import gamma_mle
+from ndt.mle import gamma_mle, normal_mle
 
 
 @pytest.mark.parametrize(("k", "beta"), [(0.7, 0.05), (2.5, 0.01), (400.0, 0.7)])
@@ -36,3 +36,19 @@ def test_gamma_mle_rejects_invalid_data() -> None:
         gamma_mle(np.array([1.0, 1.0, 1.0]))
     with pytest.raises(ValueError):
         gamma_mle(np.array([1.0, -2.0]))
+
+
+def test_normal_mle_uses_divisor_n() -> None:
+    r = np.array([4.1, 5.3, 3.8, 4.9, 5.4])  # Example 6.2 of the course notes
+    fit = normal_mle(r)
+    assert fit.mu == pytest.approx(4.7)
+    assert fit.sigma2 == pytest.approx(0.412)
+    assert fit.sigma2 == pytest.approx(np.var(r, ddof=0))
+    assert fit.sigma2 != pytest.approx(np.var(r, ddof=1))
+
+
+def test_normal_mle_recovers_known_parameters() -> None:
+    r = stats.norm.rvs(87.0, 25.0, size=100_000, random_state=5)
+    fit = normal_mle(r)
+    assert fit.mu == pytest.approx(87.0, abs=0.3)
+    assert fit.sigma2 == pytest.approx(625.0, rel=0.02)

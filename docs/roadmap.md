@@ -22,6 +22,33 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #9 — Ajustar Normal por MLE ao RTT e diagnosticar o ajuste (PR #34, 2026-12-09)
+
+**O que foi feito.** `ndt.mle.normal_mle` ($\hat\mu=\bar r$, $\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$, divisor $n$) e a etapa `normal_mle_step`, nos quatro grupos e nas duas direções: `outputs/tables/mle_normal.{csv,tex}` e `outputs/figures/mle_normal_<grupo>.pdf` (mesmos diagnósticos da #8). Texto no parágrafo "Normal (RTT)" da Seção 4.1.4.
+
+**Resultados** (`mle_normal.csv`; ms e ms²).
+
+| Grupo | RTT | $n$ | $\hat\mu$ | $\hat\sigma^2$ | $\hat\sigma$ | $P(R<0)$ |
+|---|---|---|---|---|---|---|
+| client10 | down | 664 | 87,20 | 10 680,2 | 103,35 | 0,199 |
+| client10 | up | 664 | 67,73 | 8 774,7 | 93,67 | 0,235 |
+| client13 | down | 644 | 11,75 | 31,94 | 5,65 | 0,019 |
+| client13 | up | 644 | 12,99 | 24,91 | 4,99 | 0,005 |
+| server02 | down | 574 | 11,42 | 6,45 | 2,54 | ≈ 0 |
+| server02 | up | 575 | 13,06 | 18,43 | 4,29 | 0,001 |
+| server04 | down | 578 | 127,81 | 4 431,2 | 66,57 | 0,027 |
+| server04 | up | 579 | 129,12 | 4 588,2 | 67,74 | 0,028 |
+
+- server02: único grupo com um só regime e melhor ajuste; assimétrico à direita (mínimo 7,0 ms; $q_{0,99}$ up obs. 24,7 × mod. 23,0).
+- client10: dois aglomerados (5–25 e 215–260 ms), QQ com dois patamares; $q_{0,01}$ ajustado −153,2 ms.
+- server04: três aglomerados — ≈ 10 ms (todos os testes de client11 e client13), ≈ 118 ms (maioria), 215–245 ms (client10 e client12).
+- client13: valores discretos (resolução 1 ms), upload com três modos por bloco de servidores; testes de 80 e 117 ms inflam $\hat\sigma$.
+
+**Decisões.**
+- Estes $\hat\sigma^2$ (divisor $n$) são a variância conhecida da Normal–Normal (#12) e do LRT (#18). Para o LRT, a #18 decide se usa um $\sigma^2$ conjunto dos dois servidores (eles diferem muito: 6,45 × 4 431 ms² no download).
+
+**Ressalvas.** A Normal funciona como modelo para $\mu$ (só $\bar r$ e $\hat\sigma^2$ entram nas inferências), mas probabilidades de RTTs individuais, como a preditiva da #12, herdam a massa negativa e a mistura de regimes.
+
 ### #8 — Ajustar Gamma por MLE ao throughput e diagnosticar o ajuste (PR #33, 2026-12-09)
 
 **O que foi feito.** `ndt.mle.gamma_mle` (raiz de $\log k-\psi(k)=\log\bar y-\overline{\log y}$ por Brent, com intervalo inicial em torno da aproximação de Minka; $\hat\beta=\hat k/\bar y$) e `GammaFit.dist()` (SciPy com `scale = 1/β`). A etapa `gamma_mle_step` ajusta download e upload nos quatro grupos (Partes 1 e 2), grava `outputs/tables/mle_gamma.{csv,tex}` e `outputs/figures/mle_gamma_<grupo>.pdf` (histograma em densidade + pdf ajustada; QQ plot). `plots.fit_diagnostics` é genérico e será reusado na #9. Texto na Seção 4.1.4 do relatório.

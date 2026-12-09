@@ -115,3 +115,83 @@ def gamma_latex(table: pd.DataFrame) -> str:
         lines.append(" & ".join(cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", ""]
     return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class NormalFit:
+    mu: float
+    sigma2: float  # MLE variance, divisor n
+    n: int
+
+    def dist(self) -> stats.rv_continuous:
+        return stats.norm(self.mu, np.sqrt(self.sigma2))
+
+    def loglik(self, r: np.ndarray) -> float:
+        return float(np.sum(self.dist().logpdf(r)))
+
+
+def normal_mle(r: np.ndarray) -> NormalFit:
+    """MLE of Normal(mu, sigma^2): mu = mean r, sigma^2 = (1/n) sum (r_i - mean r)^2 (divisor n, not n - 1)."""
+    r = np.asarray(r, dtype=float)
+    if len(r) < 2:
+        raise ValueError("Normal MLE needs at least two values")
+    mu = r.mean()
+    return NormalFit(mu=mu, sigma2=float(np.sum((r - mu) ** 2) / len(r)), n=len(r))
+
+
+def normal_table(fits: dict[tuple[str, str], tuple[NormalFit, np.ndarray]]) -> pd.DataFrame:
+    """One row per (group, variable): estimates, fitted mass below zero and observed vs fitted tails."""
+    rows = []
+    for (group, variable), (fit, r) in fits.items():
+        d = fit.dist()
+        rows.append(
+            {
+                "grupo": group,
+                "variavel": variable,
+                "n": fit.n,
+                "mu_ms": fit.mu,
+                "sigma2_ms2": fit.sigma2,
+                "sigma_ms": np.sqrt(fit.sigma2),
+                "massa_abaixo_de_zero": d.cdf(0),
+                "q0.01_obs": np.quantile(r, 0.01),
+                "q0.01_modelo": d.ppf(0.01),
+                "q0.99_obs": np.quantile(r, 0.99),
+                "q0.99_modelo": d.ppf(0.99),
+            }
+        )
+    return pd.DataFrame(rows).set_index(["grupo", "variavel"])
+
+
+def normal_latex(table: pd.DataFrame) -> str:
+    def num(value: float, decimals: int) -> str:
+        return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}").replace("-", "$-$")
+
+    labels = {"rtt_download_ms": "Download", "rtt_upload_ms": "Upload"}
+    lines = [
+        "\\begin{tabular}{llrrrrrrrrr}",
+        "\\toprule",
+        " & & & & & & & \\multicolumn{2}{c}{$q_{0{,}01}$ (ms)} & \\multicolumn{2}{c}{$q_{0{,}99}$ (ms)} \\\\",
+        "\\cmidrule(lr){8-9}\\cmidrule(lr){10-11}",
+        "Grupo & RTT & $n$ & $\\hat\\mu$ (ms) & $\\hat\\sigma^2$ (ms$^2$) & $\\hat\\sigma$ (ms) & $P(R<0)$"
+        " & Obs. & Mod. & Obs. & Mod. \\\\",
+        "\\midrule",
+    ]
+    previous = None
+    for (group, variable), row in table.iterrows():
+        if previous is not None and group != previous:
+            lines.append("\\midrule")
+        label = f"\\texttt{{{group}}}" if group != previous else ""
+        previous = group
+        cells = [
+            label,
+            labels[variable],
+            str(int(row["n"])),
+            num(row["mu_ms"], 2),
+            num(row["sigma2_ms2"], 2),
+            num(row["sigma_ms"], 2),
+            num(row["massa_abaixo_de_zero"], 3),
+            *(num(row[c], 1) for c in ["q0.01_obs", "q0.01_modelo", "q0.99_obs", "q0.99_modelo"]),
+        ]
+        lines.append(" & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", ""]
+    return "\n".join(lines)

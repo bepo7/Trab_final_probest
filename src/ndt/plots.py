@@ -144,7 +144,7 @@ def fit_diagnostics(
         ax_hist.set_xlabel(axis_label(variable))
         ax_hist.set_ylabel("Densidade")
         ax_hist.grid(axis="x", visible=False)
-        ax_hist.legend(frameon=False, loc="upper left")
+        ax_hist.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
 
         probs = (np.arange(1, len(x) + 1) - 0.5) / len(x)
         theoretical = dist.ppf(probs)
