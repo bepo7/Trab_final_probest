@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #11 — Dividir os dados em treino e teste de forma reprodutível (PR #PRNUM, 2026-12-09)
+### #11 — Dividir os dados em treino e teste de forma reprodutível (PR #36, 2026-12-09)
 
 **O que foi feito.** `src/ndt/split.py`: `chronological_split` ordena pelo horário (ordenação estável) e põe os `round(0.7 n)` testes mais antigos no treino; `split_group(df, group)` aplica a um grupo. A etapa `split_step` grava `outputs/tables/split_sizes.{csv,tex}` e `split_means.csv` (média e dp de cada variável no treino e no teste). Texto e tabela no parágrafo "Divisão em treino e teste" da Seção 4.2.
 
