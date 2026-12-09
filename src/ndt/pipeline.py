@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import eda  # noqa: E402
+from ndt import eda, groups  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,8 +86,15 @@ def descriptive_step(ctx: Context) -> None:
         ctx.save_latex(eda.to_latex(table, variable), f"eda_stats_{variable}")
 
 
+def groups_step(ctx: Context) -> None:
+    """Sample sizes of the groups chosen for Part 1 and Part 2 (#5)."""
+    table = groups.sizes(ctx.data)
+    ctx.save_table(table, "groups_sizes")
+    ctx.save_latex(groups.sizes_latex(table), "groups_sizes")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
-STEPS: list[Step] = [dataset_step, descriptive_step]
+STEPS: list[Step] = [dataset_step, descriptive_step, groups_step]
 
 
 def reset_outputs(outputs: Path) -> None:

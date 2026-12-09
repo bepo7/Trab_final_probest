@@ -12,7 +12,8 @@ em que $\ell_0$ e $\ell_1$ são as log-verossimilhanças sob $H_0$ e $H_1$, cada
 O modelo completo tem dois parâmetros livres e o restrito, um; pelo teorema de Wilks, $W\approx\chi^2_1$ sob $H_0$ para amostras grandes.
 Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$, e o p-valor é $P(\chi^2_1\ge W_{\text{obs}})$.
 
-\afazer{grupos escolhidos e justificativa pela EDA (issue \#5)}
+Os grupos são os servidores $A=\texttt{server02}$ e $B=\texttt{server04}$, um próximo e um distante dos clientes.
+No download, $n_A=574$ e $n_B=578$; os tamanhos de cada variável estão na Tabela~\ref{tab:grupos}, e a justificativa da escolha, com base na EDA, na Seção~\ref{sec:eda-grupos}.
 
 % ---------------------------------------------------------------------------
 \subsection{LRT Gamma para o throughput}

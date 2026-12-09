@@ -85,7 +85,33 @@ Os clientes têm entre 458 e 664 testes, tamanhos próximos, de modo que as comp
 \end{table}
 
 \subsection{Grupos selecionados}
-\afazer{escolha e justificativa dos dois clientes ou do cliente e servidor (issue \#5)}
+\label{sec:eda-grupos}
+
+\paragraph{Primeira parte: \texttt{client10} e \texttt{client13}.}
+Para os gráficos, o MLE e a inferência bayesiana, escolhemos dois clientes com comportamentos opostos nas cinco variáveis (Tabelas~\ref{tab:eda-download_mbps}--\ref{tab:eda-loss_fraction}):
+\begin{itemize}
+  \item \textbf{Throughput}: o \texttt{client13} tem download médio de 593,9~Mbps com desvio padrão de 22~Mbps, e o \texttt{client10}, 231,8~Mbps com desvio de 166~Mbps. No upload, 294,8~Mbps contra 37,3~Mbps.
+  \item \textbf{RTT}: o \texttt{client13} tem o menor RTT médio de download (11,7~ms, $q_{0{,}99}=20{,}2$~ms), e o \texttt{client10}, o maior (87,2~ms, $q_{0{,}99}=246$~ms).
+  \item \textbf{Perda}: o \texttt{client13} tem perda acima de 0,01 em 99,5\% dos testes (mediana de 0,056), enquanto o \texttt{client10} tem mediana de 0,0001, mas cauda longa ($q_{0{,}99}=0{,}109$).
+\end{itemize}
+São também os dois clientes com mais testes (664 e 644), e a composição de servidores é quase igual nos dois (51,7\% e 50,5\% dos testes com o \texttt{server07}; o restante dividido entre os outros seis servidores, com 45 a 59 testes cada), de modo que as diferenças entre eles não vêm da escolha dos servidores.
+O par tem ainda formas de distribuição bem diferentes, o que permite discutir o ajuste dos modelos em dois cenários: o \texttt{client13} concentrado em torno de um valor (enlace com taxa limitada) e o \texttt{client10} disperso e assimétrico.
+
+\paragraph{Segunda parte: \texttt{server02} e \texttt{server04}.}
+Para os testes de razão de verossimilhança, escolhemos dois servidores, um de cada bloco identificado na Seção~\ref{sec:eda-estatisticas}: o \texttt{server02}, próximo dos clientes (RTT de download mediano de 11~ms e throughput de download médio de 637,1~Mbps), e o \texttt{server04}, distante (118,4~ms e 196,9~Mbps).
+Em cada bloco, são os servidores com mais testes (576 e 579).
+Comparar servidores, e não clientes, isola melhor o efeito do grupo: cada um dos dois servidores foi testado pelos 13 clientes em quantidades parecidas (32 a 65 testes por cliente no \texttt{server02}, 28 a 59 no \texttt{server04}), enquanto as estatísticas de cada cliente são dominadas pelo \texttt{server07}.
+O \texttt{server07} foi deixado de fora por misturar os dois regimes de RTT (Seção~\ref{sec:eda-estatisticas}).
+
+A Tabela~\ref{tab:grupos} mostra o tamanho de amostra de cada grupo; os testes com falha em uma direção ficam fora só das variáveis afetadas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Número de observações válidas por variável nos grupos selecionados.}
+  \label{tab:grupos}
+  \small
+  \input{../outputs/tables/groups_sizes.tex}
+\end{table}
 
 \subsection{Gráficos exploratórios}
 \afazer{histogramas, boxplots e scatter plot, com comentários (issue \#6)}

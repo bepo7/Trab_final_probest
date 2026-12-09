@@ -41,6 +41,7 @@ tectonic -X compile report/main.tex
 
 ## Rules from the assignment
 
+- Groups for Part 1 (plots, MLE, Bayes) and Part 2 (LRTs) come only from `ndt.groups.PART1` / `PART2`.
 - Load data only with `ndt.data.load` (or use `ctx.data` in a pipeline step). Working units: throughput in Mbps, RTT in ms, loss as a fraction in [0, 1]. Failed-direction sentinels are NaN: drop NaN per variable, never whole rows.
 - Gamma uses shape `k` and **rate** `β` (SciPy uses `scale = 1/β`).
 - Normal MLE variance divides by `n`, not `n−1`.
