@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #24 — Criar esqueleto do relatório e escrever derivações e especificação dos modelos (PR #PRNUM, 2026-12-09)
+### #24 — Criar esqueleto do relatório e escrever derivações e especificação dos modelos (PR #28, 2026-12-09)
 
 **O que foi feito.** Relatório LaTeX em `report/main.tex`, compilado com `tectonic -X compile report/main.tex` (gera `report/main.pdf`, ignorado pelo git). Duas partes, seguindo as duas estruturas do enunciado: Parte I (Introdução, Descrição do Dataset, EDA, Modelagem e Inferência, Discussão e Conclusão, Uso de IA e link) e Parte II (Teste de Hipótese, Discussão e Conclusão, Uso de IA e link). Cada seção é um arquivo em `report/secoes/`; o que falta está marcado com `\afazer{...}`, em vermelho, citando a issue responsável. A seção do dataset (#2) já está incluída. Escritos por completo: derivações MLE (`modelagem.tex`), especificação dos três modelos bayesianos (`modelagem.tex`) e itens 1–3 dos dois LRTs (`lrt.tex`).
 
