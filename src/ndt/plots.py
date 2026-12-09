@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ndt.bayes import NormalNormal
+from ndt.bayes import BetaBinomial, NormalNormal
 from ndt.data import VARIABLES
 from ndt.eda import INFO
 from ndt.groups import Group
@@ -238,4 +238,25 @@ def bayes_normal(fits: dict[str, NormalNormal], tests: dict[str, np.ndarray], ti
         ax_pred.set_ylabel("Densidade")
         ax_pred.grid(axis="x", visible=False)
         ax_pred.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
+    return fig
+
+
+def bayes_beta(fits: dict[str, BetaBinomial], tests: dict[str, np.ndarray], colors: tuple[str, ...]) -> plt.Figure:
+    """One panel per group: relative frequency of the test loss counts against the Beta-Binomial predictive pmf."""
+    fig, axes = plt.subplots(1, len(fits), figsize=(WIDTH, 2.4), layout="constrained", squeeze=False)
+    for (group, fit), ax, color in zip(fits.items(), axes[0], colors, strict=True):
+        x = tests[group]
+        predictive = fit.predictive()
+        top = int(max(np.quantile(x, 1 - TRIM), predictive.ppf(0.9999)))
+        values = np.arange(0, top + 1)
+        freq = np.bincount(x[x <= top], minlength=top + 1) / len(x)
+        ax.bar(values, freq, width=0.9, color=color, linewidth=0, label="teste")
+        ax.plot(values, predictive.pmf(values), color=TEXT, linewidth=1.3, label="preditiva")
+        outside = int(np.sum(x > top))
+        note = f"; {outside} fora do eixo" if outside else ""
+        ax.set_title(f"{group}: teste ($n={len(x)}${note})", color=TEXT)
+        ax.set_xlabel(f"Pacotes perdidos em $n_t={fit.n_star}$")
+        ax.set_ylabel("Probabilidade")
+        ax.grid(axis="x", visible=False)
+        ax.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
     return fig

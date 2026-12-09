@@ -184,6 +184,19 @@ def bayes_normal_step(ctx: Context) -> None:
     ctx.save_latex(bayes.normal_latex(table), "bayes_normal")
 
 
+def bayes_beta_step(ctx: Context) -> None:
+    """Beta-Binomial inference of the loss probability (#13): posterior on the training counts, predictive vs test."""
+    fits, tests = {}, {}
+    for group in groups.PART1:
+        train, test = split.split_group(ctx.data, group)
+        fits[group.name] = bayes.beta_binomial(models.loss_counts(train["loss_fraction"]), models.N_PACKETS)
+        tests[group.name] = models.loss_counts(test["loss_fraction"])
+    ctx.save_figure(plots.bayes_beta(fits, tests, plots.COLORS), "bayes_beta")
+    table = bayes.beta_table({name: (fits[name], tests[name]) for name in fits})
+    ctx.save_table(table, "bayes_beta")
+    ctx.save_latex(bayes.beta_latex(table), "bayes_beta")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -196,6 +209,7 @@ STEPS: list[Step] = [
     binomial_mle_step,
     split_step,
     bayes_normal_step,
+    bayes_beta_step,
 ]
 
 

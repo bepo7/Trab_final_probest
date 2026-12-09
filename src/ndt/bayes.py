@@ -20,6 +20,11 @@ from ndt import mle
 RTT_PRIOR_MEAN = 100.0
 RTT_PRIOR_VAR = 100.0**2
 
+# Beta-Binomial prior for the loss probability: Beta(1, 1), uniform on [0, 1]. Non-informative: every loss
+# probability is equally likely a priori, and it weighs as 2 packets against hundreds of thousands of packets.
+LOSS_PRIOR_A = 1.0
+LOSS_PRIOR_B = 1.0
+
 
 @dataclass(frozen=True)
 class NormalNormal:
@@ -136,6 +141,138 @@ def normal_latex(table: pd.DataFrame) -> str:
             _num(row["pred_var_ms2"], 2),
             _num(row["teste_media_ms"], 2),
             _num(row["teste_var_ms2"], 2),
+        ]
+        lines.append(" & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", ""]
+    return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class BetaBinomial:
+    """Posterior Beta(a_n, b_n) of the loss probability from loss counts out of n_t packets per test."""
+
+    a0: float
+    b0: float
+    x_tot: int
+    n_tot: int
+    n_tests: int
+    n_star: int  # packets in a new test, the same n_t used to build the counts
+
+    @property
+    def a_n(self) -> float:
+        """Eq. (10): a_n = a_0 + x_tot."""
+        return self.a0 + self.x_tot
+
+    @property
+    def b_n(self) -> float:
+        """Eq. (11): b_n = b_0 + (n_tot - x_tot)."""
+        return self.b0 + self.n_tot - self.x_tot
+
+    @property
+    def posterior_mean(self) -> float:
+        """E[p | D] = a_n / (a_n + b_n), also the predictive loss fraction, eq. (15)."""
+        return self.a_n / (self.a_n + self.b_n)
+
+    @property
+    def predictive_mean(self) -> float:
+        """Eq. (13): E[X_new | D] = n_* a_n / (a_n + b_n)."""
+        return self.n_star * self.posterior_mean
+
+    @property
+    def predictive_var(self) -> float:
+        """Eq. (14): Var[X_new | D] = n_* a_n b_n (a_n + b_n + n_*) / ((a_n + b_n)^2 (a_n + b_n + 1))."""
+        a, b, n = self.a_n, self.b_n, self.n_star
+        return n * a * b * (a + b + n) / ((a + b) ** 2 * (a + b + 1))
+
+    def posterior(self) -> stats.rv_continuous:
+        return stats.beta(self.a_n, self.b_n)
+
+    def predictive(self) -> stats.rv_discrete:
+        """Eq. (12): Beta-Binomial(n_*, a_n, b_n)."""
+        return stats.betabinom(self.n_star, self.a_n, self.b_n)
+
+
+def beta_binomial(
+    counts: np.ndarray, n_packets: int, a0: float = LOSS_PRIOR_A, b0: float = LOSS_PRIOR_B
+) -> BetaBinomial:
+    """Posterior from loss counts ``x_t`` out of ``n_packets`` each (n_tot = n_packets * number of tests)."""
+    counts = np.asarray(counts, dtype=int)
+    return BetaBinomial(
+        a0=a0,
+        b0=b0,
+        x_tot=int(counts.sum()),
+        n_tot=n_packets * len(counts),
+        n_tests=len(counts),
+        n_star=n_packets,
+    )
+
+
+def beta_table(fits: dict[str, tuple[BetaBinomial, np.ndarray]]) -> pd.DataFrame:
+    """One row per group: posterior, predictive mean and variance of the counts, and the test counts.
+
+    The test variance divides by n, like the other variances compared with a model. ``cobertura_95`` is the
+    share of test counts inside the central 95% predictive interval.
+    """
+    rows = []
+    for group, (fit, test) in fits.items():
+        predictive = fit.predictive()
+        lo, hi = predictive.ppf(0.025), predictive.ppf(0.975)
+        rows.append(
+            {
+                "grupo": group,
+                "n_t": fit.n_star,
+                "n_treino": fit.n_tests,
+                "n_tot": fit.n_tot,
+                "x_tot": fit.x_tot,
+                "a0": fit.a0,
+                "b0": fit.b0,
+                "a_n": fit.a_n,
+                "b_n": fit.b_n,
+                "media_posterior_p": fit.posterior_mean,
+                "dp_posterior_p": fit.posterior().std(),
+                "pred_media_x": fit.predictive_mean,
+                "pred_var_x": fit.predictive_var,
+                "pred_media_fracao": fit.posterior_mean,
+                "n_teste": len(test),
+                "teste_media_x": test.mean(),
+                "teste_var_x": test.var(),
+                "teste_media_fracao": test.mean() / fit.n_star,
+                "razao_var": test.var() / fit.predictive_var,
+                "pred_prob_zero": predictive.pmf(0),
+                "teste_fracao_zero": np.mean(test == 0),
+                "pred_ic95_inf": lo,
+                "pred_ic95_sup": hi,
+                "cobertura_95": np.mean((test >= lo) & (test <= hi)),
+            }
+        )
+    return pd.DataFrame(rows).set_index("grupo")
+
+
+def beta_latex(table: pd.DataFrame) -> str:
+    lines = [
+        "\\begin{tabular}{lrrrrrrrrrr}",
+        "\\toprule",
+        " & \\multicolumn{2}{c}{Treino} & \\multicolumn{3}{c}{\\emph{Posterior}}"
+        " & \\multicolumn{2}{c}{Preditiva} & \\multicolumn{3}{c}{Teste} \\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-6}\\cmidrule(lr){7-8}\\cmidrule(lr){9-11}",
+        "Grupo & $n_{\\text{tot}}$ & $x_{\\text{tot}}$ & $a_n$ & $b_n$ & $\\mathbb E[p\\mid D]$"
+        " & $\\mathbb E[X_{\\text{novo}}\\mid D]$ & $\\mathrm{Var}[X_{\\text{novo}}\\mid D]$"
+        " & $n$ & Média & Var. \\\\",
+        "\\midrule",
+    ]
+    for group, row in table.iterrows():
+        cells = [
+            f"\\texttt{{{group}}}",
+            _num(row["n_tot"], 0),
+            _num(row["x_tot"], 0),
+            _num(row["a_n"], 0),
+            _num(row["b_n"], 0),
+            _num(row["media_posterior_p"], 5),
+            _num(row["pred_media_x"], 2),
+            _num(row["pred_var_x"], 2),
+            str(int(row["n_teste"])),
+            _num(row["teste_media_x"], 2),
+            _num(row["teste_var_x"], 2),
         ]
         lines.append(" & ".join(cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", ""]

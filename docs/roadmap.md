@@ -22,6 +22,25 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #13 — Inferência Beta–Binomial para a fração de perda com preditiva vs teste (PR #PR, 2026-12-09)
+
+**O que foi feito.** Em `src/ndt/bayes.py`: `BetaBinomial` (`a_n`, `b_n`, `posterior_mean`, `predictive_mean`, `predictive_var` pelas fórmulas do enunciado, `posterior()`, `predictive()` = `scipy.stats.betabinom`) e `beta_binomial(counts, n_packets, a0, b0)`. A etapa `bayes_beta_step` usa as contagens `models.loss_counts` do treino de `split.split_group` e compara com as do teste. Figura `plots.bayes_beta`: pmf preditiva sobre a frequência das contagens do teste. Texto em "Beta–Binomial para a fração de perda" (Seção 4.2.2): $n_t$, $n_{\text{tot}}$, *prior*, tabela, figura e qualidade da previsão. Testes: média e variância preditivas conferem com `scipy.stats.betabinom` e com simulação (semente fixa, 400 mil sorteios).
+
+**Fórmulas.** $a_n=a_0+x_{\text{tot}}$, $b_n=b_0+(n_{\text{tot}}-x_{\text{tot}})$, $\mathbb E[p\mid D]=\frac{a_n}{a_n+b_n}$, $\mathbb E[X_{\text{novo}}\mid D]=n_\star\frac{a_n}{a_n+b_n}$, $\mathrm{Var}[X_{\text{novo}}\mid D]=n_\star\frac{a_nb_n(a_n+b_n+n_\star)}{(a_n+b_n)^2(a_n+b_n+1)}$.
+
+**Resultados.** `outputs/tables/bayes_beta.{csv,tex}`, `outputs/figures/bayes_beta.pdf`.
+
+| Grupo | $n_{\text{tot}}$ | $x_{\text{tot}}$ | $a_n$ | $b_n$ | $\mathbb E[p\mid D]$ | $\mathbb E[X]$ | Var$[X]$ | Média teste | Var. teste |
+|---|---|---|---|---|---|---|---|---|---|
+| client10 | 465000 | 6130 | 6131 | 458871 | 0,013185 | 13,18 | 13,04 | 18,52 | 1023,67 |
+| client13 | 451000 | 23980 | 23981 | 427021 | 0,053173 | 53,17 | 50,46 | 53,82 | 153,84 |
+
+Razão var. teste / preditiva: 78,5 e 3,0. Cobertura do intervalo preditivo de 95%: 8,0% (`client10`, [7, 21]) e 77,2% (`client13`, [40, 67]). Zeros no teste do `client10`: 55,8%, contra $P(X=0)=1{,}7\times10^{-6}$. DP da *posterior* de $p$ no `client10`: 0,00017; a média do teste fica a ~32 DPs.
+
+**Decisões.** *Prior* uniforme Beta(1, 1), não informativa (equivale a 2 pacotes). $n_\star=n_t=1000$ (um teste). Variância do teste com divisor $n$.
+
+**Ressalvas.** Com $a_n+b_n\sim 4{,}5\times10^5$, a variância preditiva é praticamente a Binomial: a *prior* conjugada só modela incerteza sobre um $p$ comum, não a variação de $p$ entre testes (sobredispersão da #10). A *posterior* é estreita demais para acompanhar a mudança de nível do `client10` no fim de agosto. Na #16, a *prior* só terá efeito visível se for da ordem de $a_0+b_0\sim10^5$.
+
 ### #12 — Inferência Normal–Normal para o RTT com preditiva vs teste (PR #37, 2026-12-09)
 
 **O que foi feito.** Novo módulo `src/ndt/bayes.py` (os modelos das #13 e #14 entram nele): `NormalNormal` com `tau_n2`, `mu_n`, `prior_weight`, `prior()`, `posterior()`, `predictive()`; `normal_normal(r, mu0, tau0_2, sigma2=None)` usa por padrão $\hat\sigma^2_{\text{MLE}}$ de `r`. A etapa `bayes_normal_step` aplica ao RTT de download e upload de `client10` e `client13` com o treino de `split.split_group` e compara com o teste. Gráfico `plots.bayes_normal`: à esquerda, *prior* e *posterior* de $\mu$ com a média de treino e a do teste; à direita, preditiva sobre o histograma do teste. Texto em "Normal–Normal para o RTT" (Seção 4.2.1): variância conhecida, *prior*, tabela, figuras e qualidade da previsão. Teste: a *posterior* conjugada confere com a *posterior* por grade (prior × likelihood normalizado) em média, variância e densidade.
