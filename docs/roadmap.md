@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #4 — Gerar tabelas de estatísticas descritivas por cliente e por servidor (PR #PRNUM, 2026-12-09)
+### #4 — Gerar tabelas de estatísticas descritivas por cliente e por servidor (PR #29, 2026-12-09)
 
 **O que foi feito.** `ndt.eda.stats_table` calcula, para cada variável, $n$, média, mediana, variância, desvio padrão e cinco quantis, por cliente, por servidor e no total. A etapa `descriptive_step` grava `outputs/tables/eda_stats_<variavel>.csv` (unidade no nome de cada coluna) e `.tex` (booktabs, vírgula decimal), que o relatório inclui com `\input` na Seção 3.1 (`report/secoes/eda.tex`), junto com a justificativa dos quantis e os comentários.
 
