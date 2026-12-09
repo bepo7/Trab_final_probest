@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #1 — Montar pipeline reprodutível que grava figuras e tabelas (PR #PRNUM, 2026-12-09)
+### #1 — Montar pipeline reprodutível que grava figuras e tabelas (PR #26, 2026-12-09)
 
 **O que foi feito.** `uv run ndt-pipeline` (módulo `src/ndt/pipeline.py`) lê `data/raw/ndt_tests_corrigido.csv`, apaga e recria `outputs/` e executa em ordem as etapas registradas em `STEPS`. Por enquanto a lista está vazia: cada issue seguinte (EDA, MLE, Bayes, LRT) acrescenta sua função. Se o CSV não existir, o comando termina com código 1 e mensagem dizendo onde o arquivo deveria estar.
 
