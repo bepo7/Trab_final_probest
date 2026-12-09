@@ -206,4 +206,58 @@ O RTT está em escala logarítmica, porque vai de 5 a 260~ms.
 
 
 \subsection{Modelos paramétricos candidatos}
-\afazer{modelo de cada uma das cinco variáveis, justificado pelos gráficos (issue \#7)}
+\label{sec:eda-modelos}
+
+A Tabela~\ref{tab:modelos} resume o modelo candidato de cada variável.
+Adotamos os modelos sugeridos na Seção~4 do enunciado: além de respeitarem o suporte de cada variável, são eles que tornam conjugadas as \emph{priors} da inferência bayesiana e que definem os testes de razão de verossimilhança da segunda parte.
+Os gráficos mostram, porém, que os dados se afastam desses modelos de formas que precisam ser registradas.
+Para medir esse afastamento, a Tabela~\ref{tab:evidencia} compara a assimetria amostral com a que cada modelo implica quando ajustado pelos momentos da amostra (na Gamma, $2\,\mathrm{CV}$, com $\mathrm{CV}$ o coeficiente de variação; na Normal, zero; na Binomial, $(1-2p)/\sqrt{n_t p(1-p)}$), e traz verificações específicas de cada modelo.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Modelos candidatos.}
+  \label{tab:modelos}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
+    \toprule
+    Variável & Modelo & Parâmetros & Justificativa \\
+    \midrule
+    Throughput de download e de upload (Mbps) & $y_i\sim\text{Gamma}(k,\beta)$ & $k>0$ (\emph{shape}), $\beta>0$ (\emph{rate}) & Variável contínua e estritamente positiva, com forma flexível: $k$ pequeno dá assimetria forte e $k$ grande aproxima uma distribuição concentrada. Modelo das Seções~4.3 e 6.1 do enunciado. \\
+    \addlinespace
+    RTT de download e de upload (ms) & $r_i\sim\mathcal N(\mu,\sigma^2)$ & $\mu\in\mathbb R$, $\sigma^2>0$ & O objetivo das inferências é o RTT médio $\mu$; com mais de 570 testes por grupo, a média amostral é aproximadamente Normal pelo Teorema Central do Limite, mesmo que cada medição não seja. Modelo das Seções~4.1 e 6.2. \\
+    \addlinespace
+    Fração de perda & $X_t\sim\text{Binomial}(n_t,p)$, com $x_t=\operatorname{round}(n_t\,p_t)$ & $p\in[0,1]$; $n_t=1000$ fixo & A perda é uma proporção de pacotes; com um número fixo de pacotes por teste, a contagem de perdas é Binomial. Modelo da Seção~4.2. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Evidência sobre os modelos candidatos nos grupos selecionados: assimetria amostral e a implicada pelo modelo; massa da Normal ajustada abaixo de zero; fração de contagens de perda nulas e índice de dispersão $\mathrm{Var}(x_t)/[n_t\hat p(1-\hat p)]$, igual a 1 sob a Binomial.}
+  \label{tab:evidencia}
+  \footnotesize
+  \input{../outputs/tables/models_evidence.tex}
+\end{table}
+
+\paragraph{Throughput: Gamma.}
+Na Gamma, a assimetria é sempre positiva e igual a $2\,\mathrm{CV}$.
+Nos dois clientes, o throughput tem teto e cauda à esquerda (Figuras~\ref{fig:hist-download_mbps} e~\ref{fig:hist-upload_mbps}), e a assimetria amostral é nula ou negativa: no download, $-0{,}01$ no \texttt{client10} contra $1{,}43$ implicada pela Gamma, e $-17{,}84$ no \texttt{client13} contra $0{,}07$ (no \texttt{client13}, o valor negativo extremo vem de poucos testes muito abaixo do teto).
+Além disso, o download do \texttt{client10} é bimodal, o que nenhuma Gamma reproduz.
+Esperamos, portanto, que a Gamma ajustada acerte a média, mas não a forma, nesses dois clientes.
+Nos servidores da segunda parte a situação é melhor: no \texttt{server04}, a assimetria do download ($1{,}96$) está próxima da implicada pela Gamma ($1{,}80$).
+
+\paragraph{RTT: Normal.}
+O RTT não tem o formato de sino da Normal: é bimodal no \texttt{client10} e tem cauda à direita (assimetria $0{,}66$ e $1{,}19$) e, no \texttt{client13}, concentra-se entre 7 e 16~ms com poucos valores extremos (assimetria acima de 9).
+No \texttt{client10}, a Normal ajustada põe cerca de 20\% da massa em valores negativos, impossíveis para um RTT.
+Mantemos a Normal porque o que se estima é a média $\mu$, e as fórmulas da \emph{posterior} Normal--Normal e do LRT dependem dos dados só pela média amostral, que, com $n$ entre 574 e 664, é aproximadamente Normal.
+As previsões de um RTT individual, porém, devem ser lidas com cautela.
+
+\paragraph{Perda: Binomial e o valor de $n_t$.}
+Como o dataset traz a fração de perda e não o número de pacotes, fixamos $n_t=1000$ pacotes por teste, a sugestão do enunciado, e convertemos cada fração em contagem por $x_t=\operatorname{round}(n_t\,p_t)$.
+O valor de $n_t$ quase não muda a estimativa de $p$: no \texttt{client10}, $\hat p=x_{\text{tot}}/n_{\text{tot}}$ é 0,01478 com $n_t=1000$ e 0,01481 com $n_t=10\,000$, pois os dois são praticamente a média das frações.
+O que $n_t$ muda é a variância que a Binomial atribui a cada teste, $n_t p(1-p)$.
+A variância observada das contagens cresce com $n_t^2$, e a da Binomial só com $n_t$, de modo que o índice de dispersão é proporcional a $n_t$: com $n_t=1000$, ele vale 56,8 no \texttt{client10} e 2,9 no \texttt{client13}; com $n_t=10\,000$, valeria 567 e 29.
+Um $n_t$ mais próximo do número real de pacotes de um teste NDT (dezenas de milhares ou mais) deixaria a Binomial ainda mais inadequada, e não há no dataset informação para estimá-lo; por isso, mantivemos o valor sugerido.
+O arredondamento também tem custo: frações abaixo de 0,0005 viram zero, e a fração de contagens nulas no \texttt{client10} sobe de 33,0\% (perda exatamente nula) para 61,4\%.
+Mesmo com $n_t=1000$, as contagens do \texttt{client10} são muito mais dispersas do que a Binomial prevê: a perda varia de teste para teste, e não segue uma única probabilidade $p$ comum a todos.
+No \texttt{client13}, com perda quase constante, a Binomial fica mais perto dos dados (índice 2,9), embora ainda com excesso de dispersão.

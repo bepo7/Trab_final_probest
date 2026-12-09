@@ -22,6 +22,24 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #7 — Definir e justificar o modelo candidato de cada variável (PR #32, 2026-12-09)
+
+**O que foi feito.** `src/ndt/models.py` fixa os modelos (`MODELS`), o número de pacotes `N_PACKETS = 1000` e a conversão `loss_counts` ($x_t=\operatorname{round}(n_t p_t)$, metades para cima, NaN descartado). A etapa `models_step` grava `outputs/tables/models_evidence.{csv,tex}` com evidência para os quatro grupos. Seção 3.4 do relatório: tabela variável → modelo → parâmetros → justificativa, tabela de evidência e discussão; a Seção 4.1.2 passou a citar $n_t=1000$.
+
+**Fórmulas.** Assimetria implicada: Gamma $2\,\mathrm{CV}$; Normal 0; Binomial $(1-2p)/\sqrt{n_t p(1-p)}$. Índice de dispersão $D=\mathrm{Var}(x_t)/[n_t\hat p(1-\hat p)]$ (1 sob a Binomial). Como $x_t\approx n_t p_t$, $\mathrm{Var}(x_t)\propto n_t^2$ e $D\propto n_t$.
+
+**Resultados** (`models_evidence.csv`).
+- Throughput (Gamma): assimetria obs. × Gamma — client10 down $-0{,}01$ × $1{,}43$, up $-1{,}44$ × $0{,}50$; client13 down $-17{,}84$ × $0{,}07$, up $-8{,}80$ × $0{,}11$; server02 down $-0{,}98$ × $0{,}87$; **server04 down $1{,}96$ × $1{,}80$** (bom).
+- RTT (Normal): client10 assimetria $0{,}66$/$1{,}19$ e massa abaixo de zero $0{,}199$/$0{,}235$; client13 assimetria $12{,}75$/$9{,}37$ (poucos extremos); server04 quase simétrico ($-0{,}02$/$0{,}06$), massa < 0 de 2,7%.
+- Perda (Binomial, $n_t=1000$): $\hat p$ client10 0,01478, client13 0,05336, server02 0,01987, server04 0,01943. $D$ = 56,8 / 2,9 / 41,7 / 82,7. Zeros após arredondar: 61,4% (client10; 33,0% de perda exatamente nula), 0,3% (client13). Com $n_t=10\,000$: $\hat p$ do client10 0,01481 e $D$ = 567.
+
+**Decisões.**
+- Modelos do enunciado mantidos (Gamma shape/rate, Normal, Binomial), porque as priors conjugadas e os LRTs dependem deles; os desvios entram nas limitações.
+- **$n_t = 1000$** (sugestão do enunciado): $\hat p$ é insensível a $n_t$, mas $D\propto n_t$, então um $n_t$ "realista" (≥ $10^4$ pacotes por teste NDT) só pioraria a adequação; não há no dataset informação para estimar o número real de pacotes.
+- Justificativa da Normal: inferência é sobre $\mu$, e posterior Normal–Normal e LRT dependem dos dados só por $\bar r$, aproximadamente Normal pelo TCL ($n \ge 574$).
+
+**Ressalvas.** Gamma não reproduz tetos nem bimodalidade (client10/client13): esperar bom ajuste da média e ruim da forma nos QQ plots (#8). Normal põe ≈ 20% de massa em RTT negativo no client10 (#9, preditiva da #12). Binomial muito sobredispersa no client10 (#10, #13): a preditiva Beta–Binomial vai subestimar a variância das contagens de teste.
+
 ### #6 — Gerar e comentar histogramas, boxplots e scatter dos grupos selecionados (PR #31, 2026-12-09)
 
 **O que foi feito.** `src/ndt/plots.py` e a etapa `plots_step` geram, em PDF vetorial (`outputs/figures/`): `eda_hist_<variavel>.pdf` (dois painéis, client10 e client13), `eda_box_part1.pdf` e `eda_box_part2.pdf` (cinco variáveis, dois grupos na mesma escala) e `eda_scatter_rtt_download.pdf`. Texto e figuras na Seção 3.3 (`report/secoes/eda.tex`). Teste de fumaça em `tests/test_pipeline.py` confere que as 8 figuras são criadas.

@@ -40,7 +40,7 @@ O estimador da variância divide por $n$, e não por $n-1$; é viesado ($\mathbb
 \label{sec:mle-binomial}
 
 Seguindo a Seção~4.2 do enunciado, cada teste $t=1,\dots,n$ é tratado como $n_t$ pacotes transmitidos, dos quais $x_t$ foram perdidos, com $X_t\mid p\sim\text{Binomial}(n_t,p)$.
-A contagem $x_t$ é obtida da fração de perda observada no teste com um número fixo de pacotes $n_t$, cujo valor é definido na Seção~\ref{sec:mle-resultados}.
+A contagem é obtida da fração de perda $p_t$ observada no teste por $x_t=\operatorname{round}(n_t\,p_t)$, com $n_t=1000$ pacotes para todos os testes (Seção~\ref{sec:eda-modelos}).
 Com $x_{\text{tot}}=\sum_t x_t$ e $n_{\text{tot}}=\sum_t n_t$,
 \[
   \ell(p)=\sum_{t=1}^{n}\left[\log\binom{n_t}{x_t}+x_t\log p+(n_t-x_t)\log(1-p)\right]
