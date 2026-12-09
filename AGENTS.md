@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Final project for COE241/COS868 (2026.2): descriptive statistics, MLE, conjugate Bayesian inference and LRTs on M-Lab NDT measurements. Deliverable: one PDF report named `NomeSobrenome_NomeSobrenome.pdf`, with a link to this repo. **Deadline: 2026-12-20 23:59.**
+Final project for COE241/COS868 (2026.2): descriptive statistics, MLE, conjugate Bayesian inference and LRTs on M-Lab NDT measurements. Deliverable: one PDF report named `BernardoPozzato_DanielReboucas.pdf` (authors: Bernardo Pozzato and Daniel Rebouças), with a link to this repo. **Deadline: 2026-12-20 23:59.**
 
 The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription of the assignment. Do only what it asks; if something is not in it, ask before adding it.
 
@@ -8,7 +8,7 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 
 - `docs/` assignment (`enunciado.md`, original PDF), progress log (`roadmap.md`)
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
-- `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`)
+- `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_latex` / `ctx.save_figure`; the report `\input`s the `.tex` tables from `outputs/tables/`)
 - `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
 - `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Numbers are typed in from `outputs/tables/`, no generated macros; figures come from `outputs/figures/` via `\graphicspath`
 - `tests/` pytest
