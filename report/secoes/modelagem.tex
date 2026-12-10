@@ -535,6 +535,27 @@ Ela tem o sinal esperado, com a estimativa puxada em direção à média da \emp
 O peso é maior no \texttt{client10} que no \texttt{client13} para o RTT porque, com $\sigma^2$ mais de 300 vezes maior, cada teste informa menos sobre $\mu$.
 Nessas condições, a \emph{prior} quase não importa, e as duas abordagens dão a mesma estimativa pontual; a diferença está na interpretação e no que vem junto: a \emph{posterior} dá uma distribuição para o parâmetro e, a partir dela, a preditiva.
 
+\paragraph{Sensibilidade à prior.}
+Para ver a partir de quando a \emph{prior} passa a importar, refizemos as \emph{posteriors} mantendo o centro de cada \emph{prior} ($\mu_0=100$~ms, $p_0=a_0/(a_0+b_0)=1/2$ e $\beta_0=a_0/b_0=0{,}01$~Mbps$^{-1}$) e aumentando a sua força $n_0$, medida em testes equivalentes:
+$\tau_0^2=\sigma^2/n_0$ na Normal, $a_0+b_0=n_0\,n_t$ na Beta, e $a_0=n_0k$, $b_0=n_0k/\beta_0$ na Gamma ($n_0$ testes com média $k/\beta_0$).
+Na Normal e na Beta, o peso da \emph{prior} fica exatamente $w=n_0/(n_0+n)$.
+A Figura~\ref{fig:prior-sensibilidade} mostra a média da \emph{posterior} em função de $n_0$, para o RTT de download, a perda e o $\beta$ do download.
+As \emph{priors} usadas nas seções anteriores equivalem a $n_0$ de 0,002 a 1,1 testes (os pontos na figura), contra cerca de 450 testes de treino.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{prior_sensitivity}
+  \caption{Média da \emph{posterior} em função da força da \emph{prior} $n_0$ (em testes equivalentes, escala log), com o centro da \emph{prior} fixo: Normal (RTT de download), Beta--Binomial (perda) e Gamma--Gamma ($\beta$ do download). Linha tracejada: MLE do treino; pontilhada: média da \emph{prior}; linha vertical cinza: número de testes de treino; ponto: \emph{prior} usada nas Seções~\ref{sec:bayes-normal}--\ref{sec:bayes-gamma}.}
+  \label{fig:prior-sensibilidade}
+\end{figure}
+
+Na Normal e na Beta, a média da \emph{posterior} só sai do MLE quando a \emph{prior} vale dezenas de testes: com $n_0=10$, ela percorre cerca de 2\% do caminho até a média da \emph{prior}; com $n_0=100$, cerca de 18\% (no \texttt{client13}, $\mu_n$ vai de 11,70 para 27,73~ms); com $n_0=n$, metade; e com $n_0=10\,000$, cerca de 96\%.
+Na Gamma do \texttt{client10}, o comportamento é parecido (11\% com $n_0=100$).
+Na Gamma do \texttt{client13}, a \emph{prior} pesa muito mais por teste equivalente: com $n_0=10$, a média da \emph{posterior} já percorreu 53\% do caminho, e com $n_0=100$, 92\%.
+Isso acontece porque o peso é $w=b_0/(b_0+\sum_i y_i)$, e cada teste equivalente soma $k/\beta_0$ ao $b_0$: com $\hat k=307{,}4$, a \emph{prior} centrada em $\beta_0=0{,}01$~Mbps$^{-1}$ descreve testes de cerca de 30\,000~Mbps, 50 vezes o throughput real do cliente.
+Uma \emph{prior} mal centrada pesa mais quanto mais longe dos dados ela está; com a \emph{prior} vaga usada ($n_0=0{,}003$), esse efeito continua desprezível.
+Em resumo, com o volume de dados deste trabalho, só uma \emph{prior} que valha da ordem de centenas de testes mudaria as conclusões.
+
 \paragraph{Treino contra o período completo.}
 As diferenças em relação ao MLE com todos os testes são bem maiores que as causadas pela \emph{prior}, e vêm dos dados, não do método.
 No \texttt{client10}, a perda média do treino (0,01318) é 10,8\% menor que a do mês inteiro (0,01478), porque a perda subiu no período de teste (Seção~\ref{sec:bayes-divisao}).
