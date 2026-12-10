@@ -117,7 +117,6 @@ Mantivemos esses testes, pois nada indica erro de medição.
 
 A Normal só se ajusta bem a um grupo com um único regime de RTT.
 É o caso do \texttt{server02}, com $\hat\mu=11{,}42$~ms, $\hat\sigma=2{,}54$~ms e massa negativa desprezível no download.
-Mesmo nele os dados são assimétricos à direita: os dois quantis observados ficam acima dos ajustados ($q_{0{,}01}$ de 8,0 contra 5,5~ms e $q_{0{,}99}$ de 18,7 contra 17,3~ms no download; Tabela~\ref{tab:mle-normal}), pois o RTT tem um mínimo físico e uma cauda longa para cima.
 Nos outros grupos o RTT mistura regimes, e a Normal fica entre eles.
 No \texttt{client10}, com aglomerados em 5--25 e 215--260~ms, a Normal ajustada tem média de 87,2~ms, um RTT que quase nenhum teste tem, e põe 19,9\% da massa abaixo de zero; o QQ plot tem um patamar por aglomerado (Figura~\ref{fig:mle-normal-client10}).
 No \texttt{client13}, dois testes de 80 e 117~ms aumentam $\hat\sigma$ e aparecem isolados no QQ plot (Figura~\ref{fig:mle-normal-client13}).
