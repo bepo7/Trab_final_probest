@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from ndt.bayes import normal_normal, normal_table
+from ndt.bayes import beta_binomial, beta_table, normal_normal, normal_table
 
 
 @pytest.fixture
@@ -58,3 +58,36 @@ def test_coverage_of_a_well_specified_model_is_near_95() -> None:
     fit = normal_normal(rng.normal(0.0, 1.0, size=2000))
     table = normal_table({("g", "rtt_download_ms"): (fit, rng.normal(0.0, 1.0, size=4000))})
     assert table["cobertura_95"].iloc[0] == pytest.approx(0.95, abs=0.015)
+
+
+@pytest.fixture
+def counts() -> np.ndarray:
+    return np.random.default_rng(20261220).binomial(1000, 0.02, size=80)
+
+
+def test_beta_binomial_posterior_parameters(counts: np.ndarray) -> None:
+    fit = beta_binomial(counts, 1000, a0=2.0, b0=3.0)
+    assert fit.n_tot == 80_000
+    assert fit.a_n == 2.0 + counts.sum()
+    assert fit.b_n == 3.0 + 80_000 - counts.sum()
+    assert fit.posterior_mean == pytest.approx(fit.posterior().mean())
+
+
+def test_beta_binomial_predictive_matches_scipy_and_simulation(counts: np.ndarray) -> None:
+    fit = beta_binomial(counts, 1000)
+    reference = stats.betabinom(1000, fit.a_n, fit.b_n)
+    assert fit.predictive_mean == pytest.approx(reference.mean())
+    assert fit.predictive_var == pytest.approx(reference.var())
+    rng = np.random.default_rng(20261220)
+    p = rng.beta(fit.a_n, fit.b_n, size=400_000)
+    x = rng.binomial(fit.n_star, p)
+    assert x.mean() == pytest.approx(fit.predictive_mean, rel=5e-3)
+    assert x.var() == pytest.approx(fit.predictive_var, rel=2e-2)
+
+
+def test_beta_table_compares_with_test(counts: np.ndarray) -> None:
+    fit = beta_binomial(counts[:60], 1000)
+    row = beta_table({"g": (fit, counts[60:])}).loc["g"]
+    assert row["teste_var_x"] == pytest.approx(np.var(counts[60:]))
+    assert row["pred_media_fracao"] == pytest.approx(row["pred_media_x"] / 1000)
+    assert 0 <= row["cobertura_95"] <= 1

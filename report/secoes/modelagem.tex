@@ -375,7 +375,47 @@ para $k=0,1,\dots,n_\star$, que é a distribuição Beta--Binomial. Seus momento
 
 \paragraph{Estimador bayesiano.} $\mathbb E[p\mid D]=a_n/(a_n+b_n)$, a média da \emph{posterior} Beta.
 
-\afazer{valor de $n_t$ e $n_{\text{tot}}$, hiperparâmetros $a_0,b_0$ e sua justificativa, posterior, preditiva vs teste (issue \#13)}
+\paragraph{Contagens e prior.}
+Como na Seção~\ref{sec:mle-binomial}, cada teste conta como $n_t=1000$ pacotes, e a fração de perda vira a contagem $x_t=\operatorname{round}(1000\,p_t)$.
+O novo período previsto é um teste, com $n_\star=n_t=1000$ pacotes.
+No treino, o \texttt{client10} tem 465 testes, ou seja, $n_{\text{tot}}=465\,000$ pacotes e $x_{\text{tot}}=6130$ perdas; o \texttt{client13} tem 451 testes, $n_{\text{tot}}=451\,000$ e $x_{\text{tot}}=23\,980$.
+Usamos a \emph{prior} uniforme $p\sim\text{Beta}(1,1)$, não informativa: todas as probabilidades de perda em $[0,1]$ são igualmente plausíveis antes dos dados.
+Em $a_n=a_0+x_{\text{tot}}$ e $b_n=b_0+(n_{\text{tot}}-x_{\text{tot}})$, ela equivale a uma perda e um sucesso a mais, o que não pesa diante de centenas de milhares de pacotes.
+
+\paragraph{Resultados.}
+A Tabela~\ref{tab:bayes-beta} traz a \emph{posterior}, a média e a variância da preditiva para as contagens e a média e a variância das contagens do teste (com divisor $n$).
+A Figura~\ref{fig:bayes-beta} compara a pmf preditiva com a frequência das contagens do teste.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Beta--Binomial para a perda, com $n_t=n_\star=1000$ pacotes por teste e \emph{prior} $\text{Beta}(1,1)$: totais do treino, \emph{posterior} $\text{Beta}(a_n,b_n)$, média e variância da preditiva para a contagem de perdas, e média e variância das contagens do teste.}
+  \label{tab:bayes-beta}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/bayes_beta.tex}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{bayes_beta}
+  \caption{Preditiva Beta--Binomial ($n_\star=1000$) contra a frequência relativa das contagens de perda no teste, para \texttt{client10} (azul) e \texttt{client13} (laranja).}
+  \label{fig:bayes-beta}
+\end{figure}
+
+\paragraph{Qualidade da previsão.}
+A fração de perda prevista é $\mathbb E[X_{\text{novo}}/n_\star\mid D]=\mathbb E[p\mid D]$: 0,01318 no \texttt{client10} e 0,05317 no \texttt{client13}.
+No \texttt{client13}, ela acerta a média do teste (0,05382, ou 53,82 perdas contra 53,17 previstas).
+No \texttt{client10}, a perda média do teste é 0,01852 (18,52 perdas contra 13,18), pois a perda aumentou no fim de agosto (Seção~\ref{sec:bayes-divisao}).
+A \emph{posterior} não admite essa mudança: seu desvio padrão é de 0,00017, e a média do teste fica a cerca de 32 desvios padrão de $\mathbb E[p\mid D]$.
+
+A variância é onde a previsão mais falha.
+A variância preditiva das contagens é 13,04 no \texttt{client10} e 50,46 no \texttt{client13}, quase igual à variância Binomial $n_\star\hat p(1-\hat p)$, porque, com $a_n+b_n$ na casa das centenas de milhares, o fator $(a_n+b_n+n_\star)/(a_n+b_n+1)$ é praticamente 1, e a incerteza sobre $p$ quase não soma.
+As variâncias observadas no teste são 1023,67 e 153,84, isto é, 78,5 e 3,0 vezes as preditivas.
+É o excesso de dispersão já visto no MLE (Seção~\ref{sec:mle-binomial}): a \emph{likelihood} supõe o mesmo $p$ em todos os testes, e a \emph{prior} conjugada só representa a incerteza sobre esse $p$ comum, não a variação de $p$ de um teste para outro.
+Na Figura~\ref{fig:bayes-beta}, isso aparece com clareza no \texttt{client10}: a preditiva é um sino estreito em torno de 13 perdas, enquanto 55,8\% dos testes do período de teste não têm nenhuma perda (probabilidade preditiva de $1{,}7\times10^{-6}$) e os outros se espalham até mais de 130 perdas.
+O intervalo preditivo central de 95\% (de 7 a 21 perdas) contém só 8,0\% dos testes.
+No \texttt{client13}, o sino da preditiva está no lugar certo, mas é estreito demais: o intervalo de 95\% (de 40 a 67 perdas) contém 77,2\% dos testes.
+Portanto, a Beta--Binomial serve para estimar a perda média, mas subestima muito a incerteza sobre a perda de um teste individual.
 
 \subsubsection{Gamma--Gamma para o throughput}
 \label{sec:bayes-gamma}
