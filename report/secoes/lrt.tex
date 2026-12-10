@@ -1,7 +1,7 @@
 \section{Teste de Hipótese}
 \label{sec:lrt}
 
-Comparamos dois grupos $g\in\{A,B\}$ (clientes ou servidores) com o teste de razão de verossimilhança.
+Nesta seção, comparamos dois grupos $g\in\{A,B\}$ (clientes ou servidores) com o teste de razão de verossimilhança.
 Os dados $Y_{gi}$, $i=1,\dots,n_g$, são independentes entre si e entre os grupos; $n=n_A+n_B$, $S_g=\sum_{i=1}^{n_g}Y_{gi}$, $\bar Y_g=S_g/n_g$ e $\bar Y=(S_A+S_B)/n=(n_A\bar Y_A+n_B\bar Y_B)/n$ é a média conjunta.
 A estatística é
 \[
@@ -59,7 +59,7 @@ isto é,
 \[
   -2\log\Lambda=2k\left[n_A\log\!\left(\frac{\bar Y}{\bar Y_A}\right)+n_B\log\!\left(\frac{\bar Y}{\bar Y_B}\right)\right].
 \]
-A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as médias se afastam. No teste, $k$ é o $\hat k_{\text{MLE}}$ da Seção~\ref{sec:mle-gamma}.
+A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as médias se afastam.
 
 \subsubsection*{4. Aplicação}
 Aplicamos o teste ao throughput de download e ao de upload, com $A=\texttt{server02}$, $B=\texttt{server04}$ e $\alpha=0{,}05$, de modo que o valor crítico é $\chi^2_{1;0{,}95}=3{,}841$.

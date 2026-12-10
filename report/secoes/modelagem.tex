@@ -296,7 +296,7 @@ que existem para $a_n>1$ e $a_n>2$; aqui $a_n$ passa de 660 em todos os casos.
 
 Como no RTT, $k=\hat k_{\text{MLE}}$ foi reestimado só com o treino.
 No \texttt{client13}, isso muda bastante o valor, de 348,8 para 307,4 no download, pela sensibilidade de $\hat k$ a poucos testes lentos.
-A \emph{prior} é $\text{Gamma}(1,\ 100~\text{Mbps})$ em todos os casos, uma exponencial com $\mathbb E[\beta]=0{,}01$~Mbps$^{-1}$, que, com $k$ perto de 1, corresponde a um throughput médio da ordem de 100~Mbps.
+A \emph{prior} é $\text{Gamma}(1,\ 100~\text{Mbps})$ em todos os casos, uma exponencial com $\mathbb E[\beta]=0{,}01$~Mbps$^{-1}$ e desvio padrão igual à média.
 Ela equivale a somar 1 a $nk\ge660$ e 100~Mbps a somas de dezenas de milhares de Mbps, e quase não pesa.
 
 \begin{table}[htbp]
@@ -363,4 +363,3 @@ Com esse volume de dados, MLE e Bayes dão a mesma estimativa pontual; o que a a
 
 A \emph{prior} só passaria a importar se valesse dezenas de testes.
 Mantendo o centro de cada \emph{prior} e aumentando sua força até equivaler a $n_0$ testes, a média da \emph{posterior} percorre $n_0/(n_0+n)$ do caminho do MLE até a média da \emph{prior} na Normal e na Beta: cerca de 2\% com $n_0=10$ e 18\% com $n_0=100$.
-As \emph{priors} usadas equivalem a menos de 1,1 teste.

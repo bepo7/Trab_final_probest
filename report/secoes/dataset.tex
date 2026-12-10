@@ -1,6 +1,7 @@
 \section{Descrição do Dataset}
 \label{sec:dataset}
 
+Nesta seção, descrevemos os dados, o pré-processamento e o número de testes por cliente e por servidor.
 Os dados são 7087 testes do M-Lab NDT (\emph{Network Diagnostic Tool}) coletados de 1 a 30 de agosto de 2025, cada um entre um de 13 clientes (\texttt{client01} a \texttt{client13}) e um de 7 servidores (\texttt{server01} a \texttt{server07}).
 Cada teste traz a data e a hora, o throughput e o RTT de download e de upload e a fração de perda de pacotes.
 
@@ -18,7 +19,7 @@ Nenhuma linha foi descartada, e cada análise usa 7082 observações de download
 
 Os clientes têm entre 461 e 664 testes (Tabela~\ref{tab:contagens}).
 Entre os servidores há um forte desbalanceamento: o \texttt{server07} tem 3746 testes (52,9\%), e os outros seis, entre 536 e 579.
-O desbalanceamento se repete dentro de cada cliente, que fez entre 249 e 343 testes com o \texttt{server07} e entre 22 e 65 com cada um dos outros.
+O desbalanceamento se repete dentro de cada cliente, que fez cerca de metade dos testes com o \texttt{server07}.
 Por isso, as estatísticas de cada cliente refletem sobretudo os testes com o \texttt{server07}.
 
 \begin{table}[htbp]

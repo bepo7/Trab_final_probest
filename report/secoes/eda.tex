@@ -72,7 +72,7 @@ O \texttt{client11} e o \texttt{client13} têm RTT baixo com qualquer servidor, 
 
 Para os gráficos, o MLE e a inferência bayesiana, escolhemos o \texttt{client10} e o \texttt{client13}, que são opostos nas cinco variáveis.
 O \texttt{client13} tem throughput alto e estável, o menor RTT médio de download (11,7~ms) e perda alta em quase todo teste; o \texttt{client10} tem throughput baixo e disperso, o maior RTT médio (87,2~ms) e perda quase sempre nula, com cauda longa ($q_{0{,}99}=0{,}109$).
-São os dois clientes com mais testes (664 e 644) e têm quase a mesma proporção de testes com o \texttt{server07} (51,7\% e 50,5\%), então a diferença entre eles não vem dos servidores.
+São os dois clientes com mais testes (664 e 644) e fizeram cerca de metade dos testes com o \texttt{server07}, então a diferença entre eles não vem dos servidores.
 
 Para os testes de hipótese, escolhemos o \texttt{server02} e o \texttt{server04}, o servidor com mais testes em cada bloco (576 e 579).
 Comparar servidores separa melhor o efeito do grupo, pois cada um foi testado pelos 13 clientes em quantidades parecidas, enquanto as estatísticas de cada cliente são dominadas pelo \texttt{server07}.
@@ -178,7 +178,7 @@ Os gráficos mostram, porém, que os dados se afastam deles.
 \end{table}
 
 A Gamma é positiva e assimétrica à direita, com assimetria $2/\sqrt k$.
-Nos dois clientes, o throughput tem teto e assimetria nula ou negativa ($-0{,}01$ no download do \texttt{client10}, contra $1{,}43$ da Gamma ajustada), e o download do \texttt{client10} é bimodal.
+Nos dois clientes, o throughput tem teto e assimetria nula ou negativa, e o download do \texttt{client10} é bimodal.
 Esperamos que a Gamma acerte a média e erre a forma.
 
 A Normal tem suporte em toda a reta, e o RTT é positivo, bimodal no \texttt{client10} e com poucos valores extremos no \texttt{client13}.
@@ -191,5 +191,5 @@ No \texttt{client13}, a perda fica concentrada em torno de 0,055, mais perto do 
 Mantemos a Binomial porque é a \emph{likelihood} do par conjugado Beta--Binomial, e medimos o excesso de dispersão na Seção~\ref{sec:mle-resultados}.
 
 Como o dataset traz a fração de perda e não o número de pacotes, fixamos $n_t=1000$ pacotes por teste e usamos a contagem $x_t=\operatorname{round}(n_t\,p_t)$.
-O valor de $n_t$ quase não muda $\hat p$ (0,01478 com $n_t=1000$ e 0,01481 com $n_t=10\,000$ no \texttt{client10}), mas muda a variância que a Binomial atribui a cada teste.
+O valor de $n_t$ quase não muda $\hat p$, mas muda a variância que a Binomial atribui a cada teste.
 Um $n_t$ maior, mais perto do número real de pacotes de um teste NDT, deixaria a Binomial ainda mais longe dos dados, como mostra a Seção~\ref{sec:mle-resultados}.
