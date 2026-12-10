@@ -452,7 +452,56 @@ Como $a_n=a_0+nk$ e $n$ é grande, as duas condições valem com folga.
 
 \paragraph{Estimador bayesiano.} $\mathbb E[\beta\mid\mathbf y]=a_n/b_n$.
 
-\afazer{hiperparâmetros $a_0,b_0$ e sua justificativa, posterior, preditiva vs teste (issue \#14)}
+\paragraph{Shape conhecido.}
+Como no RTT, $k=\hat k_{\text{MLE}}$ é reestimado só com os dados de treino de cada cliente (Seção~\ref{sec:mle-gamma}), para a previsão não usar o período de teste.
+No \texttt{client10}, $\hat k$ muda pouco (1,419 no treino contra 1,301 com todos os dados, no download); no \texttt{client13}, $\hat k$ é muito sensível a poucos testes lentos, como visto na Seção~\ref{sec:mle-gamma}, e passa de 348,8 para 307,4 no download e de 173,1 para 132,5 no upload.
+
+\paragraph{Prior.}
+O throughput está em Mbps, então $\beta$ está em Mbps$^{-1}$ e o hiperparâmetro $b_0$, que é a taxa da \emph{prior} sobre $\beta$, está em Mbps.
+Usamos a mesma \emph{prior} fracamente informativa em todos os grupos e direções: $a_0=1$ e $b_0=100$~Mbps, isto é, uma exponencial com $\mathbb E[\beta]=a_0/b_0=0{,}01$~Mbps$^{-1}$.
+Com $k$ próximo de 1, isso corresponde a um throughput médio $k/\beta$ da ordem de 100~Mbps, mas a cauda longa da exponencial admite valores de $\beta$ muito diferentes.
+Em $a_n=a_0+nk$ e $b_n=b_0+\sum_i y_i$, a \emph{prior} vale como uma unidade de \emph{shape} e 100~Mbps de throughput somados, contra $nk\ge 660$ e somas de dezenas de milhares de Mbps no treino; logo, ela quase não pesa.
+
+\paragraph{Resultados.}
+A Tabela~\ref{tab:bayes-gamma} traz a \emph{posterior}, a média e a variância da preditiva e a média e a variância do teste (com divisor $n$).
+Em todos os casos $a_n$ passa de 660, então as condições $a_n>1$ e $a_n>2$ das Equações~(24) e~(25) valem com folga.
+As Figuras~\ref{fig:bayes-gamma-client10} e~\ref{fig:bayes-gamma-client13} mostram a densidade preditiva sobre o histograma do teste.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Gamma--Gamma para o throughput (Mbps), com \emph{prior} $\beta\sim\text{Gamma}(1,\ 100~\text{Mbps})$: $\hat k$ do treino, \emph{posterior} $\text{Gamma}(a_n,b_n)$ de $\beta$ (Mbps$^{-1}$), média e variância (Mbps$^2$) da preditiva Beta-prime e média e variância observadas no teste.}
+  \label{tab:bayes-gamma}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/bayes_gamma.tex}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{bayes_gamma_client10}
+  \caption{Preditiva Gamma--Gamma (Beta-prime escalada) sobre o histograma do throughput de download (esquerda) e upload (direita) do \texttt{client10} no período de teste.}
+  \label{fig:bayes-gamma-client10}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{bayes_gamma_client13}
+  \caption{Preditiva Gamma--Gamma sobre o histograma do throughput do \texttt{client13} no período de teste.}
+  \label{fig:bayes-gamma-client13}
+\end{figure}
+
+\paragraph{Qualidade da previsão.}
+No \texttt{client13} e no upload do \texttt{client10}, a média preditiva acerta: 594,3 contra 593,5~Mbps e 294,5 contra 295,9~Mbps no \texttt{client13}, e 37,6 contra 37,3~Mbps no upload do \texttt{client10}.
+No download do \texttt{client10}, a preditiva dá 246,7~Mbps e o teste tem 197,4~Mbps, um erro de 49,3~Mbps, pois o download caiu no fim de agosto (Seção~\ref{sec:bayes-divisao}).
+A \emph{posterior} de $\beta$ é concentrada demais para acompanhar essa mudança, como na perda.
+
+Ao contrário da perda, a variância preditiva é maior que a observada no teste: as razões entre a variância do teste e a preditiva são 0,63 e 0,53 no \texttt{client10} e 0,41 e 0,18 no \texttt{client13}.
+Por isso, o intervalo preditivo central de 95\% contém de 95\% a 99\% dos testes.
+A razão é a forma dos dados: o throughput de cada cliente tem um teto, o limite do plano contratado ou do enlace (o maior valor é cerca de 425~Mbps no download e 46,5~Mbps no upload do \texttt{client10}, e cerca de 601 e 303~Mbps no \texttt{client13}, no treino e no teste).
+A maioria dos testes fica logo abaixo desse teto, e a cauda se estende para a esquerda.
+A Gamma, por sua vez, tem cauda à direita, então a preditiva põe massa acima do teto, onde não há nenhum teste: no download do \texttt{client10}, o intervalo de 95\% vai até 787~Mbps; no \texttt{client13}, a preditiva é um sino quase simétrico em volta de um pico muito mais estreito (Figura~\ref{fig:bayes-gamma-client13}).
+No download do \texttt{client10}, a preditiva também não reproduz os dois grupos de testes, perto de 50 e de 420~Mbps (Figura~\ref{fig:bayes-gamma-client10}).
+Assim, a média preditiva é boa quando o período de teste se parece com o de treino, mas a distribuição preditiva tem a forma errada, e a incerteza que ela indica não corresponde à dos dados.
 
 \subsubsection{Comparação entre MLE e Bayes}
 \label{sec:mle-vs-bayes}

@@ -25,6 +25,12 @@ RTT_PRIOR_VAR = 100.0**2
 LOSS_PRIOR_A = 1.0
 LOSS_PRIOR_B = 1.0
 
+# Gamma-Gamma prior for the throughput rate beta (1/Mbps): Gamma(a_0 = 1, b_0 = 100 Mbps), an exponential with
+# mean 0.01/Mbps, i.e. a mean throughput k/beta around 100 Mbps for k near 1, with a long tail over beta.
+# It weighs as one unit of shape and 100 Mbps of throughput against n k and the sum of hundreds of tests.
+THROUGHPUT_PRIOR_A = 1.0
+THROUGHPUT_PRIOR_B = 100.0
+
 
 @dataclass(frozen=True)
 class NormalNormal:
@@ -273,6 +279,141 @@ def beta_latex(table: pd.DataFrame) -> str:
             str(int(row["n_teste"])),
             _num(row["teste_media_x"], 2),
             _num(row["teste_var_x"], 2),
+        ]
+        lines.append(" & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", ""]
+    return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class GammaGamma:
+    """Posterior Gamma(a_n, b_n) (rate b_n) of the rate beta of a Gamma likelihood with known shape k."""
+
+    a0: float
+    b0: float  # Mbps, the rate of the prior on beta (1/Mbps)
+    k: float
+    n: int
+    total: float  # sum of the training throughputs, Mbps
+    mean: float  # sample mean of the training data, Mbps
+
+    @property
+    def a_n(self) -> float:
+        """Eq. (20): a_n = a_0 + n k."""
+        return self.a0 + self.n * self.k
+
+    @property
+    def b_n(self) -> float:
+        """Eq. (21): b_n = b_0 + sum y_i."""
+        return self.b0 + self.total
+
+    @property
+    def posterior_mean(self) -> float:
+        """Eq. (22): E[beta | y] = a_n / b_n."""
+        return self.a_n / self.b_n
+
+    @property
+    def predictive_mean(self) -> float:
+        """Eq. (24): E[Y_new | y] = k b_n / (a_n - 1), for a_n > 1."""
+        if self.a_n <= 1:
+            raise ValueError("predictive mean needs a_n > 1")
+        return self.k * self.b_n / (self.a_n - 1)
+
+    @property
+    def predictive_var(self) -> float:
+        """Eq. (25): Var[Y_new | y] = k (k + a_n - 1) b_n^2 / ((a_n - 1)^2 (a_n - 2)), for a_n > 2."""
+        a, k = self.a_n, self.k
+        if a <= 2:
+            raise ValueError("predictive variance needs a_n > 2")
+        return k * (k + a - 1) * self.b_n**2 / ((a - 1) ** 2 * (a - 2))
+
+    def prior(self) -> stats.rv_continuous:
+        return stats.gamma(self.a0, scale=1 / self.b0)
+
+    def posterior(self) -> stats.rv_continuous:
+        return stats.gamma(self.a_n, scale=1 / self.b_n)
+
+    def predictive(self) -> stats.rv_continuous:
+        """Eq. (23): Beta-prime with shapes (k, a_n), scaled by b_n."""
+        return stats.betaprime(self.k, self.a_n, scale=self.b_n)
+
+
+def gamma_gamma(
+    y: np.ndarray, a0: float = THROUGHPUT_PRIOR_A, b0: float = THROUGHPUT_PRIOR_B, k: float | None = None
+) -> GammaGamma:
+    """Posterior of the rate of ``y``; ``k`` defaults to the Gamma MLE shape of ``y``."""
+    y = np.asarray(y, dtype=float)
+    if k is None:
+        k = mle.gamma_mle(y).k
+    return GammaGamma(a0=a0, b0=b0, k=k, n=len(y), total=float(y.sum()), mean=float(y.mean()))
+
+
+def gamma_table(fits: dict[tuple[str, str], tuple[GammaGamma, np.ndarray]]) -> pd.DataFrame:
+    """One row per (group, variable): posterior, predictive mean and variance, and the test mean and variance.
+
+    The test variance divides by n. ``cobertura_95`` is the share of test values inside the central 95%
+    predictive interval.
+    """
+    rows = []
+    for (group, variable), (fit, test) in fits.items():
+        lo, hi = fit.predictive().ppf([0.025, 0.975])
+        rows.append(
+            {
+                "grupo": group,
+                "variavel": variable,
+                "n_treino": fit.n,
+                "media_treino_mbps": fit.mean,
+                "k": fit.k,
+                "a0": fit.a0,
+                "b0_mbps": fit.b0,
+                "a_n": fit.a_n,
+                "b_n_mbps": fit.b_n,
+                "media_posterior_beta": fit.posterior_mean,
+                "dp_posterior_beta": fit.posterior().std(),
+                "pred_media_mbps": fit.predictive_mean,
+                "pred_var_mbps2": fit.predictive_var,
+                "n_teste": len(test),
+                "teste_media_mbps": test.mean(),
+                "teste_var_mbps2": test.var(),
+                "erro_media_mbps": test.mean() - fit.predictive_mean,
+                "razao_var": test.var() / fit.predictive_var,
+                "pred_ic95_inf": lo,
+                "pred_ic95_sup": hi,
+                "cobertura_95": np.mean((test >= lo) & (test <= hi)),
+            }
+        )
+    return pd.DataFrame(rows).set_index(["grupo", "variavel"])
+
+
+def gamma_latex(table: pd.DataFrame) -> str:
+    labels = {"download_mbps": "Download", "upload_mbps": "Upload"}
+    lines = [
+        "\\begin{tabular}{llrrrrrrrrr}",
+        "\\toprule",
+        " & & \\multicolumn{2}{c}{Treino} & \\multicolumn{3}{c}{\\emph{Posterior}}"
+        " & \\multicolumn{2}{c}{Preditiva} & \\multicolumn{2}{c}{Teste} \\\\",
+        "\\cmidrule(lr){3-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-9}\\cmidrule(lr){10-11}",
+        "Grupo & Direção & $n$ & $\\hat k$ & $a_n$ & $b_n$ & $\\mathbb E[\\beta\\mid\\mathbf y]$"
+        " & $\\mathbb E[Y_{\\text{novo}}\\mid\\mathbf y]$ & Var. & Média & Var. \\\\",
+        "\\midrule",
+    ]
+    previous = None
+    for (group, variable), row in table.iterrows():
+        if previous is not None and group != previous:
+            lines.append("\\midrule")
+        label = f"\\texttt{{{group}}}" if group != previous else ""
+        previous = group
+        cells = [
+            label,
+            labels[variable],
+            str(int(row["n_treino"])),
+            _num(row["k"], 3 if row["k"] < 100 else 1),
+            _num(row["a_n"], 1),
+            _num(row["b_n_mbps"], 0),
+            _num(row["media_posterior_beta"], 5),
+            _num(row["pred_media_mbps"], 1),
+            _num(row["pred_var_mbps2"], 0),
+            _num(row["teste_media_mbps"], 1),
+            _num(row["teste_var_mbps2"], 0),
         ]
         lines.append(" & ".join(cells) + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", ""]

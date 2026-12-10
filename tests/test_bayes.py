@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from ndt.bayes import beta_binomial, beta_table, normal_normal, normal_table
+from ndt.bayes import beta_binomial, beta_table, gamma_gamma, normal_normal, normal_table
+from ndt.mle import gamma_mle
 
 
 @pytest.fixture
@@ -91,3 +92,35 @@ def test_beta_table_compares_with_test(counts: np.ndarray) -> None:
     assert row["teste_var_x"] == pytest.approx(np.var(counts[60:]))
     assert row["pred_media_fracao"] == pytest.approx(row["pred_media_x"] / 1000)
     assert 0 <= row["cobertura_95"] <= 1
+
+
+@pytest.fixture
+def throughput() -> np.ndarray:
+    return np.random.default_rng(20261220).gamma(2.0, scale=1 / 0.01, size=120)
+
+
+def test_gamma_gamma_posterior_parameters(throughput: np.ndarray) -> None:
+    fit = gamma_gamma(throughput, a0=2.0, b0=50.0, k=2.0)
+    assert fit.a_n == 2.0 + 120 * 2.0
+    assert fit.b_n == pytest.approx(50.0 + throughput.sum())
+    assert fit.posterior_mean == pytest.approx(fit.posterior().mean())
+    assert gamma_gamma(throughput).k == pytest.approx(gamma_mle(throughput).k)
+
+
+def test_gamma_gamma_predictive_matches_scipy_and_simulation(throughput: np.ndarray) -> None:
+    fit = gamma_gamma(throughput)
+    reference = stats.betaprime(fit.k, fit.a_n, scale=fit.b_n)
+    assert fit.predictive_mean == pytest.approx(reference.mean())
+    assert fit.predictive_var == pytest.approx(reference.var())
+    rng = np.random.default_rng(20261220)
+    beta = rng.gamma(fit.a_n, scale=1 / fit.b_n, size=400_000)
+    y = rng.gamma(fit.k, scale=1 / beta)
+    assert y.mean() == pytest.approx(fit.predictive_mean, rel=1e-2)
+    assert y.var() == pytest.approx(fit.predictive_var, rel=3e-2)
+
+
+def test_gamma_predictive_moments_need_enough_shape() -> None:
+    fit = gamma_gamma(np.array([1.0, 2.0, 3.0]), a0=0.5, b0=1.0, k=0.2)  # a_n = 1.1
+    assert fit.predictive_mean > 0
+    with pytest.raises(ValueError):
+        _ = fit.predictive_var
