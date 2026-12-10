@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import bayes, compare, eda, groups, mle, models, plots, sensitivity, split  # noqa: E402
+from ndt import bayes, compare, eda, groups, lrt, mle, models, plots, sensitivity, split  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -228,6 +228,25 @@ def prior_sensitivity_step(ctx: Context) -> None:
     ctx.save_table(sensitivity.table(ctx.data, groups.PART1), "prior_sensitivity")
 
 
+def lrt_gamma_step(ctx: Context) -> None:
+    """Gamma LRT of equal throughput rates between the Part 2 servers (#17), download and upload.
+
+    The main k is the MLE of the pooled sample (the model under H0); k of each server alone is a robustness check.
+    """
+    group_a, group_b = groups.PART2
+    results = {}
+    for v in THROUGHPUT:
+        a = group_a.select(ctx.data)[v].dropna().to_numpy()
+        b = group_b.select(ctx.data)[v].dropna().to_numpy()
+        for choice, k in lrt.gamma_k_options(a, b).items():
+            results[(v, choice)] = lrt.gamma_lrt(a, b, k)
+    table = lrt.table(results)
+    ctx.save_table(table, "lrt_gamma")
+    names = {"conjunto": "conjunto", "A": f"\\texttt{{{group_a.name}}}", "B": f"\\texttt{{{group_b.name}}}"}
+    labels = {"download_mbps": "Download", "upload_mbps": "Upload"}
+    ctx.save_latex(lrt.latex(table, names, labels, "$k$"), "lrt_gamma")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -244,6 +263,7 @@ STEPS: list[Step] = [
     bayes_gamma_step,
     mle_vs_bayes_step,
     prior_sensitivity_step,
+    lrt_gamma_step,
 ]
 
 

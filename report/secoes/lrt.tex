@@ -63,7 +63,43 @@ isto é,
 A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as médias se afastam. No teste, $k$ é o $\hat k_{\text{MLE}}$ da Seção~\ref{sec:mle-gamma}.
 
 \paragraph{4. Aplicação.}
-\afazer{$\bar Y_A$, $\bar Y_B$, $\bar Y$, $k$, $W_{\text{obs}}$, $\chi^2_{1;0{,}95}$, p-valor e decisão (issue \#17)}
+Aplicamos o teste ao throughput de download, o exemplo do enunciado, e também ao de upload, com $A=\texttt{server02}$, $B=\texttt{server04}$ e $\alpha=0{,}05$, de modo que o valor crítico é $\chi^2_{1;0{,}95}=3{,}841$.
+
+\emph{Escolha de $k$.}
+O teste supõe um $k$ conhecido e comum aos dois servidores, mas os MLEs de cada um diferem (Tabela~\ref{tab:mle-gamma}: no download, $\hat k=2{,}570$ no \texttt{server02} e $1{,}890$ no \texttt{server04}).
+Usamos como valor principal o MLE de $k$ na amostra conjunta dos dois servidores, que é o modelo sob $H_0$ (uma única Gamma$(k,\beta)$ para todos os dados): $\hat k=1{,}360$ no download e $1{,}114$ no upload.
+Esse $k$ é menor que o de cada servidor, porque juntar dois grupos com médias diferentes aumenta a dispersão relativa; como $W$ é proporcional a $k$, essa escolha dá o menor $W$ e torna o teste conservador.
+Para mostrar que a decisão não depende disso, a Tabela~\ref{tab:lrt-gamma} traz também $W$ com o $\hat k$ de cada servidor.
+
+\begin{table}[htbp]
+  \centering
+  \caption{LRT Gamma para o throughput (Mbps), $A=\texttt{server02}$ e $B=\texttt{server04}$, com $k$ estimado por MLE na amostra conjunta (valor principal) ou em cada servidor. Valor crítico $\chi^2_{1;0{,}95}=3{,}841$.}
+  \label{tab:lrt-gamma}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../outputs/tables/lrt_gamma.tex}
+\end{table}
+
+\emph{Resultado.}
+No download, $n_A=574$, $n_B=578$, $\bar Y_A=637{,}1$~Mbps, $\bar Y_B=196{,}9$~Mbps e $\bar Y=416{,}2$~Mbps; com $k=1{,}360$,
+\[
+  W_{\text{obs}}=2\cdot1{,}360\left[574\log\frac{416{,}2}{637{,}1}+578\log\frac{416{,}2}{196{,}9}\right]=512{,}1 ,
+\]
+muito acima de 3,841, com p-valor de $2{,}2\times10^{-113}$: rejeitamos $H_0$.
+No upload, $\bar Y_A=441{,}4$~Mbps e $\bar Y_B=157{,}3$~Mbps dão $W_{\text{obs}}=328{,}4$ (p-valor $2{,}2\times10^{-73}$), e $H_0$ também é rejeitada.
+Com o $\hat k$ de cada servidor, $W$ vai de 338 a 968, e a decisão é a mesma nos seis casos.
+
+\emph{Interpretação.}
+Rejeitar $H_0$ significa que os dois servidores não têm a mesma taxa $\beta$ e, como $k$ é comum, não têm o mesmo throughput médio $k/\beta$: os testes com o \texttt{server02} atingem, em média, cerca de 3,2 vezes o download e 2,8 vezes o upload dos testes com o \texttt{server04}.
+Como os dois servidores foram testados pelos mesmos 13 clientes em proporções parecidas (Seção~\ref{sec:eda-grupos}), a diferença não vem do acesso dos clientes, e sim do caminho até o servidor.
+O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta, pois o emissor só aumenta a janela de envio a cada confirmação recebida, e cada confirmação demora um RTT para chegar; caminhos longos também atravessam mais enlaces que podem estar congestionados.
+Para quem usa o NDT, isso quer dizer que o throughput medido depende do servidor escolhido, e não só da conexão do cliente.
+
+\emph{Ressalvas.}
+A conclusão é robusta, mas o modelo é aproximado.
+O teste supõe o mesmo $k$ nos dois servidores, o que os MLEs separados não confirmam, e a Gamma não descreve bem o throughput, que tem teto e mistura de clientes com planos diferentes (Seção~\ref{sec:mle-gamma}).
+Também supõe testes independentes, o que é discutível para testes repetidos do mesmo cliente.
+Com $W$ pelo menos 85 vezes maior que o valor crítico, porém, nenhuma dessas aproximações mudaria a decisão.
 
 % ---------------------------------------------------------------------------
 \subsection{LRT Normal para o RTT}
