@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #14 — Inferência Gamma–Gamma para o throughput com preditiva vs teste (PR #PR, 2026-12-09)
+### #14 — Inferência Gamma–Gamma para o throughput com preditiva vs teste (PR #39, 2026-12-09)
 
 **O que foi feito.** Em `src/ndt/bayes.py`: `GammaGamma` (`a_n`, `b_n`, `posterior_mean`, `predictive_mean`, `predictive_var` pelas Eqs. (20)–(25), com erro se $a_n\le1$ ou $a_n\le2$; `predictive()` = `scipy.stats.betaprime(k, a_n, scale=b_n)`) e `gamma_gamma(y, a0, b0, k=None)`, com $k$ = MLE de `y` por padrão. A etapa `bayes_gamma_step` usa o treino de `split.split_group` e compara com o teste. Figuras `plots.bayes_gamma`: densidade preditiva sobre o histograma do teste. Texto em "Gamma–Gamma para o throughput" (Seção 4.2.3). Testes: média e variância preditivas conferem com a `betaprime` escalada e com simulação (β da *posterior*, depois y; semente fixa).
 
