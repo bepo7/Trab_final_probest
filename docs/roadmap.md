@@ -22,6 +22,18 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #15 — Comparar estimativas MLE e bayesianas (PR #40, 2026-12-10)
+
+**O que foi feito.** `src/ndt/compare.py`: `mle_vs_bayes(df, groups)` monta uma linha por parâmetro ($\mu$ do RTT, $p$ da perda, $\beta$ do throughput) com o MLE de todos os testes, o MLE do treino, a média da *posterior* (treino), as diferenças absoluta e relativa ao MLE do treino, a diferença relativa ao MLE de todos e o peso $w$ da *prior*. Etapa `mle_vs_bayes_step` → `outputs/tables/mle_vs_bayes.{csv,tex}`. Texto na Seção 4.2.4 "Comparação entre MLE e Bayes". Teste: a média da *posterior* é $w\cdot$(média da *prior*) $+ (1-w)\cdot$MLE do treino.
+
+**Fórmulas.** $\mu_n=w\mu_0+(1-w)\bar r$, $w=\tau_n^2/\tau_0^2$; $\mathbb E[p\mid D]=w\frac{a_0}{a_0+b_0}+(1-w)\frac{x_{\text{tot}}}{n_{\text{tot}}}$, $w=\frac{a_0+b_0}{a_n+b_n}$; $\mathbb E[\beta\mid\mathbf y]=w\frac{a_0}{b_0}+(1-w)\frac{k}{\bar y}$, $w=b_0/b_n$. MLE de $\beta$ com $k$ fixo: $k/\bar y$.
+
+**Resultados.** $w<0{,}6\%$ em todos os casos ($<10^{-5}$ no RTT do `client13` e na perda). Diferença relativa *posterior* × MLE do treino: no máximo 0,55% ($\beta$ do upload do `client10`), menor que 0,1% em 9 dos 10 parâmetros, sempre na direção da média da *prior*. Diferença relativa ao MLE de todos os testes: perda do `client10` −10,8%; $\beta$ do `client13` −11,9% (download) e −23,4% (upload), por causa da instabilidade de $\hat k$.
+
+**Decisões.** Comparação principal com o MLE **do treino** (isola o efeito da *prior*); o MLE de todos os testes (Seção 3.2) aparece ao lado e o texto deixa claro qual é qual.
+
+**Ressalvas.** Com *priors* vagas e ~450 testes, a *prior* não tem efeito prático; a #16 (sensibilidade, fora do enunciado) só mostraria algo com *priors* muito informativas.
+
 ### #14 — Inferência Gamma–Gamma para o throughput com preditiva vs teste (PR #39, 2026-12-09)
 
 **O que foi feito.** Em `src/ndt/bayes.py`: `GammaGamma` (`a_n`, `b_n`, `posterior_mean`, `predictive_mean`, `predictive_var` pelas Eqs. (20)–(25), com erro se $a_n\le1$ ou $a_n\le2$; `predictive()` = `scipy.stats.betaprime(k, a_n, scale=b_n)`) e `gamma_gamma(y, a0, b0, k=None)`, com $k$ = MLE de `y` por padrão. A etapa `bayes_gamma_step` usa o treino de `split.split_group` e compara com o teste. Figuras `plots.bayes_gamma`: densidade preditiva sobre o histograma do teste. Texto em "Gamma–Gamma para o throughput" (Seção 4.2.3). Testes: média e variância preditivas conferem com a `betaprime` escalada e com simulação (β da *posterior*, depois y; semente fixa).
