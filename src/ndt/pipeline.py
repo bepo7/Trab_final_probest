@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import bayes, compare, eda, groups, mle, models, plots, split  # noqa: E402
+from ndt import bayes, compare, eda, groups, mle, models, plots, sensitivity, split  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -221,6 +221,13 @@ def mle_vs_bayes_step(ctx: Context) -> None:
     ctx.save_latex(compare.latex(table), "mle_vs_bayes")
 
 
+def prior_sensitivity_step(ctx: Context) -> None:
+    """Posterior mean as the prior gets stronger, with the same centre (#16)."""
+    curves = sensitivity.curves(ctx.data, groups.PART1)
+    ctx.save_figure(plots.prior_sensitivity(curves, sensitivity.STRENGTHS, plots.COLORS), "prior_sensitivity")
+    ctx.save_table(sensitivity.table(ctx.data, groups.PART1), "prior_sensitivity")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -236,6 +243,7 @@ STEPS: list[Step] = [
     bayes_beta_step,
     bayes_gamma_step,
     mle_vs_bayes_step,
+    prior_sensitivity_step,
 ]
 
 

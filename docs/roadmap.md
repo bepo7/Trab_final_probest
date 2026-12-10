@@ -22,6 +22,16 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #16 — Sensibilidade à prior (PR #41, 2026-12-10)
+
+**O que foi feito.** Fora do enunciado, mas aprovado pelo usuário como complemento da discussão do "efeito da *prior*" (itens 3.3 e 5.5 do enunciado). `src/ndt/sensitivity.py`: mantém o centro de cada *prior* das #12–#14 e varia a força $n_0$ (testes equivalentes) de $10^{-3}$ a $10^4$; `curves` e `table` para RTT de download, perda e $\beta$ do download dos dois clientes. Etapa `prior_sensitivity_step` → `outputs/figures/prior_sensitivity.pdf` (3 modelos × 2 clientes) e `outputs/tables/prior_sensitivity.csv`. Parágrafo "Sensibilidade à prior" na Seção 4.2.4. Testes: peso $n_0/(n_0+n)$ na Normal e na Beta; curva Gamma vai do MLE à média da *prior*.
+
+**Fórmulas.** Normal: $\tau_0^2=\sigma^2/n_0$ ⇒ $w=\frac{n_0}{n_0+n}$. Beta: $a_0+b_0=n_0n_t$, $a_0=p_0(a_0+b_0)$ ⇒ $w=\frac{n_0}{n_0+n}$. Gamma: $a_0=n_0k$, $b_0=n_0k/\beta_0$ ⇒ $w=\frac{b_0}{b_0+\sum y_i}$.
+
+**Resultados.** *Priors* usadas equivalem a $n_0$ entre 0,002 e 1,1 testes. Fração do caminho MLE → média da *prior*: ~2% com $n_0=10$, ~18% com $n_0=100$, 50% com $n_0=n$, ~96% com $n_0=10^4$ (Normal e Beta); Gamma `client10`: 11% com $n_0=100$; Gamma `client13`: 53% com $n_0=10$ e 92% com $n_0=100$.
+
+**Ressalvas.** Na Gamma, cada teste equivalente pesa $k/\beta_0$ no $b_0$; com $\hat k=307$ no `client13`, a *prior* centrada em 0,01 Mbps$^{-1}$ descreve testes de ~30 000 Mbps, então pesa ~50× mais por teste. Mostra que uma *prior* mal centrada pesa mais quanto mais longe dos dados.
+
 ### #15 — Comparar estimativas MLE e bayesianas (PR #40, 2026-12-10)
 
 **O que foi feito.** `src/ndt/compare.py`: `mle_vs_bayes(df, groups)` monta uma linha por parâmetro ($\mu$ do RTT, $p$ da perda, $\beta$ do throughput) com o MLE de todos os testes, o MLE do treino, a média da *posterior* (treino), as diferenças absoluta e relativa ao MLE do treino, a diferença relativa ao MLE de todos e o peso $w$ da *prior*. Etapa `mle_vs_bayes_step` → `outputs/tables/mle_vs_bayes.{csv,tex}`. Texto na Seção 4.2.4 "Comparação entre MLE e Bayes". Teste: a média da *posterior* é $w\cdot$(média da *prior*) $+ (1-w)\cdot$MLE do treino.
