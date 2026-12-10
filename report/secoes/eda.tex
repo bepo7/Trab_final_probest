@@ -4,48 +4,33 @@
 \subsection{Estatísticas descritivas}
 \label{sec:eda-estatisticas}
 
-As Tabelas~\ref{tab:eda-download_mbps} a \ref{tab:eda-loss_fraction} trazem, para cada variável, o número de observações $n$, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$) e cinco quantis $q_\alpha$, por cliente, por servidor e no total.
-Os testes com falha em uma direção (Seção~\ref{sec:dataset}) ficam fora apenas das variáveis afetadas.
+As Tabelas~\ref{tab:eda-download_mbps} a~\ref{tab:eda-loss_fraction} trazem, para cada variável, por cliente, por servidor e no total, o número de observações $n$, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$) e cinco quantis $q_\alpha$.
 
-\paragraph{Escolha dos quantis.}
-Em desempenho de rede, o que o usuário percebe como problema está nas caudas: poucas medições muito ruins pesam mais na experiência do que a média.
-Por isso, os quantis olham para a cauda ruim de cada variável:
-\begin{itemize}
-  \item \textbf{Throughput}: cauda inferior, $q_{0{,}01}$, $q_{0{,}05}$ e $q_{0{,}10}$. Respondem a ``que taxa o enlace entrega em 95\% (ou 99\%) dos testes'', o que importa, por exemplo, para dimensionar \emph{streaming} ou transferências com prazo.
-  \item \textbf{RTT e perda}: cauda superior, $q_{0{,}90}$, $q_{0{,}95}$ e $q_{0{,}99}$. São os percentis usados em acordos de nível de serviço (p95, p99): uma aplicação interativa trava pelos piores RTTs e pelos picos de perda, não pelo valor típico.
-  \item Em todas as variáveis, os quartis $q_{0{,}25}$ e $q_{0{,}75}$ dão a dispersão central, que, junto com a comparação entre média e mediana, indica assimetria e bimodalidade.
-\end{itemize}
-Com cerca de 500 testes por grupo, $q_{0{,}99}$ e $q_{0{,}01}$ dependem de apenas 5 observações em cada ponta e devem ser lidos como indicação da cauda, não como estimativas precisas; para \texttt{server07} ($n\approx3745$) e para o total ($n\approx7085$) eles são bem mais estáveis.
+Os quantis olham para a cauda que prejudica o usuário.
+No throughput, que é ruim quando é baixo, usamos $q_{0{,}01}$, $q_{0{,}05}$ e $q_{0{,}10}$, a taxa que o enlace entrega em 99\%, 95\% e 90\% dos testes.
+No RTT e na perda, que são ruins quando são altos, usamos $q_{0{,}90}$, $q_{0{,}95}$ e $q_{0{,}99}$, os percentis usados em acordos de nível de serviço; uma aplicação interativa trava nos piores RTTs, não no típico.
+Os quartis $q_{0{,}25}$ e $q_{0{,}75}$ completam a descrição da dispersão em todas as variáveis.
+Com cerca de 500 testes por grupo, $q_{0{,}01}$ e $q_{0{,}99}$ dependem de umas 5 observações em cada ponta e indicam a cauda só de forma aproximada.
 
-\paragraph{Servidores.}
-Os servidores formam dois blocos nítidos.
-Os servidores \texttt{server01}--\texttt{server03} estão próximos dos clientes: RTT de download com mediana de 11~ms, desvio padrão de cerca de 2,5~ms e $q_{0{,}99}$ abaixo de 19~ms, e throughput de download médio de cerca de 640~Mbps.
-Os servidores \texttt{server04}--\texttt{server06} estão longe: mediana do RTT de download perto de 118~ms, $q_{0{,}90}$ acima de 223~ms, e throughput de download médio de cerca de 200~Mbps, um terço do bloco anterior.
-O comportamento se repete no upload (RTT mediano de 11~ms contra 119~ms; throughput médio de cerca de 440~Mbps contra 158~Mbps) e é consistente com a relação inversa entre RTT e vazão do TCP.
-Os servidores distantes também têm a perda mais concentrada nos extremos: mediana nula, mas $q_{0{,}99}$ entre 0,19 e 0,20, contra cerca de 0,11 nos próximos.
-O \texttt{server07}, com metade dos testes, mistura os dois regimes no download: mediana de RTT de 9~ms, mas $q_{0{,}90}=117$~ms e $q_{0{,}99}=230$~ms. No upload, ao contrário, é o servidor de RTT mais baixo (média de 7,6~ms, $q_{0{,}99}=19{,}7$~ms).
-Todos os servidores têm $n$ entre 536 e 579, exceto o \texttt{server07}, com 3744; as diferenças entre os blocos, de uma ordem de grandeza no RTT, são muito maiores do que a incerteza das médias com esses tamanhos de amostra.
+Os servidores formam dois blocos.
+Os \texttt{server01}--\texttt{server03} estão perto dos clientes: RTT de download mediano de 11~ms e throughput de download médio de cerca de 640~Mbps.
+Os \texttt{server04}--\texttt{server06} estão longe: RTT de download mediano perto de 118~ms e throughput médio de cerca de 200~Mbps.
+O padrão se repete no upload, e o throughput mais baixo nos servidores distantes é o esperado do TCP, cuja vazão cai quando o RTT cresce.
+Nos servidores distantes, a perda mediana é zero, mas o $q_{0{,}99}$ chega a 0,19--0,20, contra cerca de 0,11 nos próximos.
+O \texttt{server07} mistura os dois regimes no download (RTT mediano de 9~ms, mas $q_{0{,}90}=117$~ms).
 
-\paragraph{Clientes.}
-A maior parte dos clientes (\texttt{client01}--\texttt{client04}, \texttt{client06}, \texttt{client07} e \texttt{client09}) tem perfil parecido: throughput de download com média entre 584 e 650~Mbps e mediana entre 800 e 894~Mbps, RTT de download mediano entre 9,9 e 13~ms e perda mediana abaixo de 0,001 (exceto \texttt{client06}, com 0,007).
-Nesses clientes, a média abaixo da mediana e a distância entre $q_{0{,}25}\approx175$~Mbps e $q_{0{,}75}\approx900$~Mbps indicam uma distribuição bimodal, que reflete a mistura de servidores próximos e distantes.
-Os demais clientes se destacam:
-\begin{itemize}
-  \item \texttt{client13} é o mais estável: throughput de download de 593,9~Mbps com desvio padrão de apenas 22~Mbps ($q_{0{,}01}=581{,}6$~Mbps) e upload de 294,8~Mbps com desvio de 16,6~Mbps, o que sugere um enlace com taxa limitada pelo provedor. Ao mesmo tempo, tem perda alta e constante, com mediana de 0,056 e $q_{0{,}25}=0{,}044$.
-  \item \texttt{client11} e \texttt{client13} têm RTT baixo com qualquer servidor (médias de 12,9 e 11,7~ms no download, $q_{0{,}99}$ em torno de 20~ms), enquanto \texttt{client10} e \texttt{client12} têm o RTT mais alto (média em torno de 87~ms e $q_{0{,}99}$ acima de 240~ms no download).
-  \item \texttt{client10} tem o menor throughput: 231,8~Mbps de média no download e apenas 37,3~Mbps no upload, com desvio de 9,3~Mbps; \texttt{client12} também tem upload baixo (92,2~Mbps), mas a menor perda de todos (média de 0,0006).
-  \item \texttt{client05} e \texttt{client08} têm as maiores perdas (médias de 0,063 e 0,051; $q_{0{,}90}$ de 0,126 e 0,185) e mediana de download em torno de 100~Mbps.
-  \item \texttt{client09} tem o upload mais disperso, de $q_{0{,}01}=1{,}8$~Mbps a $q_{0{,}75}=897{,}6$~Mbps.
-\end{itemize}
-Os clientes têm entre 458 e 664 testes, tamanhos próximos, de modo que as comparações entre eles não são distorcidas pelo tamanho de amostra. Mas, como visto na Seção~\ref{sec:dataset}, entre 47\% e 56\% dos testes de cada cliente são com o \texttt{server07}, e as estatísticas por cliente refletem sobretudo esse servidor.
+A maioria dos clientes tem throughput de download bimodal, com $q_{0{,}25}$ perto de 175~Mbps e $q_{0{,}75}$ perto de 900~Mbps, reflexo da mistura de servidores próximos e distantes.
+Alguns clientes fogem desse padrão.
+O \texttt{client13} é o mais estável (download de 593,9~Mbps com desvio padrão de 22~Mbps), mas tem perda alta em quase todos os testes (mediana de 0,056).
+O \texttt{client10} tem o menor throughput (231,8~Mbps no download e 37,3~Mbps no upload) e, junto com o \texttt{client12}, o RTT mais alto (média perto de 87~ms no download).
+O \texttt{client11} e o \texttt{client13} têm RTT baixo com qualquer servidor, e o \texttt{client05} e o \texttt{client08} têm as maiores perdas (médias de 0,063 e 0,051).
 
 \begin{table}[p]
   \centering
   \caption{Throughput de download (Mbps) por cliente, por servidor e no total.}
   \label{tab:eda-download_mbps}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/eda_stats_download_mbps.tex}
+  \edatabela{eda_stats_download_mbps}{1}{decimal={Var.}{0}}{$q_{0,01}$}{$q_{0,05}$}{$q_{0,10}$}{$q_{0,25}$}{$q_{0,75}$}
 \end{table}
 
 \begin{table}[p]
@@ -53,8 +38,7 @@ Os clientes têm entre 458 e 664 testes, tamanhos próximos, de modo que as comp
   \caption{Throughput de upload (Mbps) por cliente, por servidor e no total.}
   \label{tab:eda-upload_mbps}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/eda_stats_upload_mbps.tex}
+  \edatabela{eda_stats_upload_mbps}{1}{decimal={Var.}{0}}{$q_{0,01}$}{$q_{0,05}$}{$q_{0,10}$}{$q_{0,25}$}{$q_{0,75}$}
 \end{table}
 
 \begin{table}[p]
@@ -62,8 +46,7 @@ Os clientes têm entre 458 e 664 testes, tamanhos próximos, de modo que as comp
   \caption{RTT de download (ms) por cliente, por servidor e no total.}
   \label{tab:eda-rtt_download_ms}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/eda_stats_rtt_download_ms.tex}
+  \edatabela{eda_stats_rtt_download_ms}{1}{decimal={Var.}{0}}{$q_{0,25}$}{$q_{0,75}$}{$q_{0,90}$}{$q_{0,95}$}{$q_{0,99}$}
 \end{table}
 
 \begin{table}[p]
@@ -71,193 +54,136 @@ Os clientes têm entre 458 e 664 testes, tamanhos próximos, de modo que as comp
   \caption{RTT de upload (ms) por cliente, por servidor e no total.}
   \label{tab:eda-rtt_upload_ms}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/eda_stats_rtt_upload_ms.tex}
+  \edatabela{eda_stats_rtt_upload_ms}{1}{decimal={Var.}{0}}{$q_{0,25}$}{$q_{0,75}$}{$q_{0,90}$}{$q_{0,95}$}{$q_{0,99}$}
 \end{table}
 
 \begin{table}[p]
   \centering
-  \caption{Fração de perda (fração em $[0,1]$) por cliente, por servidor e no total.}
+  \caption{Fração de perda por cliente, por servidor e no total.}
   \label{tab:eda-loss_fraction}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/eda_stats_loss_fraction.tex}
+  \edatabela{eda_stats_loss_fraction}{4}{cientifico={Var.}{1}}{$q_{0,25}$}{$q_{0,75}$}{$q_{0,90}$}{$q_{0,95}$}{$q_{0,99}$}
 \end{table}
 
 \subsection{Grupos selecionados}
 \label{sec:eda-grupos}
 
-\paragraph{Primeira parte: \texttt{client10} e \texttt{client13}.}
-Para os gráficos, o MLE e a inferência bayesiana, escolhemos dois clientes com comportamentos opostos nas cinco variáveis (Tabelas~\ref{tab:eda-download_mbps}--\ref{tab:eda-loss_fraction}):
-\begin{itemize}
-  \item \textbf{Throughput}: o \texttt{client13} tem download médio de 593,9~Mbps com desvio padrão de 22~Mbps, e o \texttt{client10}, 231,8~Mbps com desvio de 166~Mbps. No upload, 294,8~Mbps contra 37,3~Mbps.
-  \item \textbf{RTT}: o \texttt{client13} tem o menor RTT médio de download (11,7~ms, $q_{0{,}99}=20{,}2$~ms), e o \texttt{client10}, o maior (87,2~ms, $q_{0{,}99}=246$~ms).
-  \item \textbf{Perda}: o \texttt{client13} tem perda acima de 0,01 em 99,5\% dos testes (mediana de 0,056), enquanto o \texttt{client10} tem mediana de 0,0001, mas cauda longa ($q_{0{,}99}=0{,}109$).
-\end{itemize}
-São também os dois clientes com mais testes (664 e 644), e a composição de servidores é quase igual nos dois (51,7\% e 50,5\% dos testes com o \texttt{server07}; o restante dividido entre os outros seis servidores, com 45 a 59 testes cada), de modo que as diferenças entre eles não vêm da escolha dos servidores.
-O par tem ainda formas de distribuição bem diferentes, o que permite discutir o ajuste dos modelos em dois cenários: o \texttt{client13} concentrado em torno de um valor (enlace com taxa limitada) e o \texttt{client10} disperso e assimétrico.
+Para os gráficos, o MLE e a inferência bayesiana, escolhemos o \texttt{client10} e o \texttt{client13}, que são opostos nas cinco variáveis.
+O \texttt{client13} tem throughput alto e estável, o menor RTT médio de download (11,7~ms) e perda alta em quase todo teste; o \texttt{client10} tem throughput baixo e disperso, o maior RTT médio (87,2~ms) e perda quase sempre nula, com cauda longa ($q_{0{,}99}=0{,}109$).
+São os dois clientes com mais testes (664 e 644) e têm quase a mesma proporção de testes com o \texttt{server07} (51,7\% e 50,5\%), então a diferença entre eles não vem dos servidores.
 
-\paragraph{Segunda parte: \texttt{server02} e \texttt{server04}.}
-Para os testes de razão de verossimilhança, escolhemos dois servidores, um de cada bloco identificado na Seção~\ref{sec:eda-estatisticas}: o \texttt{server02}, próximo dos clientes (RTT de download mediano de 11~ms e throughput de download médio de 637,1~Mbps), e o \texttt{server04}, distante (118,4~ms e 196,9~Mbps).
-Em cada bloco, são os servidores com mais testes (576 e 579).
-Comparar servidores, e não clientes, isola melhor o efeito do grupo: cada um dos dois servidores foi testado pelos 13 clientes em quantidades parecidas (32 a 65 testes por cliente no \texttt{server02}, 28 a 59 no \texttt{server04}), enquanto as estatísticas de cada cliente são dominadas pelo \texttt{server07}.
-O \texttt{server07} foi deixado de fora por misturar os dois regimes de RTT (Seção~\ref{sec:eda-estatisticas}).
-
-A Tabela~\ref{tab:grupos} mostra o tamanho de amostra de cada grupo; os testes com falha em uma direção ficam fora só das variáveis afetadas.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Número de observações válidas por variável nos grupos selecionados.}
-  \label{tab:grupos}
-  \small
-  \input{../outputs/tables/groups_sizes.tex}
-\end{table}
+Para os testes de hipótese, escolhemos o \texttt{server02} e o \texttt{server04}, o servidor com mais testes em cada bloco (576 e 579).
+Comparar servidores separa melhor o efeito do grupo, pois cada um foi testado pelos 13 clientes em quantidades parecidas, enquanto as estatísticas de cada cliente são dominadas pelo \texttt{server07}.
 
 \subsection{Gráficos exploratórios}
 \label{sec:eda-graficos}
 
-As Figuras~\ref{fig:hist-download_mbps}--\ref{fig:hist-loss_fraction} mostram o histograma de cada variável para os dois clientes da primeira parte.
-Cada painel tem sua própria escala no eixo $x$, para que a forma de cada distribuição fique visível; a comparação na mesma escala é feita pelos boxplots (Figura~\ref{fig:box-part1}).
-Para que poucos valores extremos não comprimam o restante em uma ou duas barras, o eixo $x$ cobre do quantil 0,5\% ao 99,5\% de cada grupo, e o título do painel informa quantos valores ficaram de fora; todos esses valores aparecem nos boxplots.
+As Figuras~\ref{fig:hist-download_mbps} a~\ref{fig:hist-loss_fraction} mostram os histogramas dos dois clientes.
+O eixo $x$ vai do quantil 0,5\% ao 99,5\% de cada grupo, para que poucos valores extremos não comprimam o resto; esses valores aparecem nos boxplots (Figura~\ref{fig:box-part1}).
 
-\paragraph{Throughput.}
-No \texttt{client10}, o throughput de download é bimodal (Figura~\ref{fig:hist-download_mbps}): um pico junto a 400--425~Mbps e outro abaixo de 90~Mbps, com poucos testes entre eles.
-Os dois modos correspondem a servidores próximos e distantes: nos testes com RTT abaixo de 100~ms, a mediana é 400,3~Mbps e o máximo 425,0~Mbps; nos 34,9\% de testes com RTT acima de 100~ms (todos com \texttt{server04}--\texttt{server06} e parte dos com \texttt{server07}), a mediana é 78,5~Mbps.
-No \texttt{client13}, 99,1\% dos testes de download ficam entre 580 e 601,3~Mbps, com assimetria à esquerda: a distribuição encosta em um teto de cerca de 600~Mbps e se estende só para baixo.
-O upload repete o padrão de teto nos dois clientes (Figura~\ref{fig:hist-upload_mbps}): máximo de 46,5~Mbps no \texttt{client10} e de 302,9~Mbps no \texttt{client13}, com cauda à esquerda.
-Esses tetos sugerem planos de acesso com taxa contratada; nenhuma das distribuições tem a cauda longa à direita típica da Gamma.
+O throughput de download do \texttt{client10} é bimodal: um pico em 400--425~Mbps nos testes com servidores próximos e outro abaixo de 90~Mbps nos 34,9\% de testes com RTT acima de 100~ms.
+O \texttt{client13} tem 99,1\% dos testes de download entre 580 e 601,3~Mbps, encostados num teto de cerca de 600~Mbps.
+O upload repete o teto nos dois clientes (46,5 e 302,9~Mbps).
+Os tetos sugerem planos de acesso com taxa contratada, e as distribuições se estendem para a esquerda, não para a direita como uma Gamma.
 
-\paragraph{RTT.}
-O RTT do \texttt{client10} também é bimodal e com um intervalo vazio no meio (Figura~\ref{fig:hist-rtt_download_ms}): 98\% dos testes com servidores próximos ficam entre 5 e 20~ms, e os com servidores distantes, entre 216 e 260~ms.
-No \texttt{client13}, o RTT de download fica entre 7 e 16~ms, sem cauda relevante, mas aparece em ``pente'': 87,1\% dos valores são múltiplos exatos de 1~ms, a resolução da medição.
-O RTT de upload do \texttt{client13} (Figura~\ref{fig:hist-rtt_upload_ms}) tem três modos, que coincidem com os servidores: medianas de 8,7~ms com \texttt{server01}--\texttt{server03}, de cerca de 10,1~ms com \texttt{server04}--\texttt{server06} e de 15,0~ms com \texttt{server07}.
-Em nenhum dos dois clientes o RTT tem o formato de sino simétrico de uma Normal.
+O RTT do \texttt{client10} também é bimodal, entre 5 e 20~ms com servidores próximos e entre 216 e 260~ms com os distantes.
+O do \texttt{client13} fica entre 7 e 16~ms, quase todo em múltiplos de 1~ms, a resolução da medição.
+Nenhum dos dois tem o formato de sino de uma Normal.
 
-\paragraph{Perda.}
-A perda do \texttt{client10} (Figura~\ref{fig:hist-loss_fraction}) concentra-se em zero (33,0\% dos testes com perda nula e 68,4\% abaixo de 0,003), com uma cauda longa até cerca de 0,12.
-A do \texttt{client13} é bem diferente: quase não há zeros, e 99\% dos valores ficam entre 0,025 e 0,075, numa distribuição larga em torno de 0,055.
+A perda do \texttt{client10} é nula em 33,0\% dos testes e tem cauda até cerca de 0,12.
+A do \texttt{client13} quase nunca é nula e fica entre 0,025 e 0,075 em 99\% dos testes.
 
-\paragraph{Boxplots.}
-A Figura~\ref{fig:box-part1} compara os dois clientes na mesma escala.
-As caixas do throughput não se sobrepõem, e a do \texttt{client13} é quase uma linha, com alguns valores extremos abaixo (o menor, 133,0~Mbps, num teste com RTT de 117~ms).
-No RTT de download, a caixa do \texttt{client10} vai de cerca de 10 a 220~ms, refletindo os dois modos, enquanto a do \texttt{client13} fica toda abaixo de 16~ms.
-Na perda, a caixa do \texttt{client10} fica junto de zero, com muitos valores extremos acima, e a do \texttt{client13} fica inteira acima do terceiro quartil do \texttt{client10}.
-A Figura~\ref{fig:box-part2} faz a mesma comparação para os dois servidores da segunda parte: o \texttt{server02} tem throughput maior e RTT concentrado perto de 11~ms; o \texttt{server04} tem throughput abaixo de 200~Mbps e RTT concentrado perto de 118~ms, com dois grupos de valores extremos: 86 testes abaixo de 50~ms e, acima de 200~ms, principalmente os testes de \texttt{client10} e \texttt{client12}, os clientes mais distantes.
+Nos boxplots (Figura~\ref{fig:box-part1}), as caixas de throughput e RTT dos dois clientes não se sobrepõem.
+Nos servidores da segunda parte (Figura~\ref{fig:box-part2}), o \texttt{server02} tem throughput maior e RTT concentrado perto de 11~ms, e o \texttt{server04} tem RTT perto de 118~ms.
 
-\paragraph{Scatter plot.}
-Escolhemos o par RTT de download $\times$ throughput de download porque a vazão de uma conexão TCP é limitada pela janela dividida pelo RTT: espera-se que testes com RTT maior tenham throughput menor.
-A EDA por servidor já sugeria essa relação entre grupos (servidores distantes com um terço do throughput dos próximos); o scatter (Figura~\ref{fig:scatter}) a examina teste a teste, dentro de cada cliente.
-No \texttt{client10}, os testes formam dois aglomerados: RTT de 5 a 20~ms com throughput de até 425~Mbps, e RTT de 216 a 260~ms com throughput abaixo de 86~Mbps.
-No \texttt{client13}, quase todos os pontos estão no teto de 600~Mbps com RTT abaixo de 25~ms, e os dois testes com RTT alto (79,6 e 117~ms) são justamente os de menor throughput (305,1 e 133,0~Mbps).
-A correlação de postos (Spearman) entre RTT e throughput é de $-0{,}59$ no \texttt{client10} e $-0{,}53$ no \texttt{client13}: a relação é decrescente, mas não linear, e no \texttt{client10} ela vem principalmente da separação entre os dois aglomerados.
-O RTT está em escala logarítmica, porque vai de 5 a 260~ms.
+Para o scatter plot, escolhemos RTT de download contra throughput de download, porque a vazão do TCP é limitada pela janela de envio dividida pelo RTT (Figura~\ref{fig:scatter}).
+No \texttt{client10}, os pontos formam dois aglomerados, um de RTT baixo e throughput alto e outro de RTT alto e throughput abaixo de 86~Mbps.
+No \texttt{client13}, os dois testes com RTT alto (79,6 e 117~ms) são os de menor throughput (305,1 e 133,0~Mbps).
+A correlação de Spearman é $-0{,}59$ e $-0{,}53$.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_download_mbps}
-  \caption{Histogramas do throughput de download dos clientes da primeira parte.}
+  \caption{Histogramas do throughput de download.}
   \label{fig:hist-download_mbps}
 \end{figure}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_upload_mbps}
-  \caption{Histogramas do throughput de upload dos clientes da primeira parte.}
+  \caption{Histogramas do throughput de upload.}
   \label{fig:hist-upload_mbps}
 \end{figure}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_rtt_download_ms}
-  \caption{Histogramas do RTT de download dos clientes da primeira parte.}
+  \caption{Histogramas do RTT de download.}
   \label{fig:hist-rtt_download_ms}
 \end{figure}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_rtt_upload_ms}
-  \caption{Histogramas do RTT de upload dos clientes da primeira parte.}
+  \caption{Histogramas do RTT de upload.}
   \label{fig:hist-rtt_upload_ms}
 \end{figure}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_loss_fraction}
-  \caption{Histogramas da fração de perda dos clientes da primeira parte.}
+  \caption{Histogramas da fração de perda.}
   \label{fig:hist-loss_fraction}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{eda_box_part1}
-  \caption{Boxplots das cinco variáveis para os clientes da primeira parte, \texttt{client10} (azul) e \texttt{client13} (laranja), na mesma escala em cada painel. Bigodes até 1,5 vez o intervalo interquartil; pontos são valores além deles.}
+  \caption{Boxplots das cinco variáveis do \texttt{client10} (azul) e do \texttt{client13} (laranja). Bigodes até 1,5 vez o intervalo interquartil.}
   \label{fig:box-part1}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{eda_box_part2}
-  \caption{Boxplots das cinco variáveis para os servidores da segunda parte, \texttt{server02} (azul) e \texttt{server04} (laranja).}
+  \caption{Boxplots das cinco variáveis do \texttt{server02} (azul) e do \texttt{server04} (laranja).}
   \label{fig:box-part2}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.75\textwidth]{eda_scatter_rtt_download}
-  \caption{RTT de download (escala logarítmica) $\times$ throughput de download, um ponto por teste, para os clientes da primeira parte.}
+  \caption{RTT de download (escala logarítmica) e throughput de download, um ponto por teste.}
   \label{fig:scatter}
 \end{figure}
-
 
 \subsection{Modelos paramétricos candidatos}
 \label{sec:eda-modelos}
 
-A Tabela~\ref{tab:modelos} resume o modelo candidato de cada variável.
-Adotamos os modelos sugeridos na Seção~4 do enunciado: além de respeitarem o suporte de cada variável, são eles que tornam conjugadas as \emph{priors} da inferência bayesiana e que definem os testes de razão de verossimilhança da segunda parte.
-Os gráficos mostram, porém, que os dados se afastam desses modelos de formas que precisam ser registradas.
-Para medir esse afastamento, a Tabela~\ref{tab:evidencia} compara a assimetria amostral com a que cada modelo implica quando ajustado pelos momentos da amostra (na Gamma, $2\,\mathrm{CV}$, com $\mathrm{CV}$ o coeficiente de variação; na Normal, zero; na Binomial, $(1-2p)/\sqrt{n_t p(1-p)}$), e traz verificações específicas de cada modelo.
+Adotamos os modelos sugeridos pelo enunciado (Tabela~\ref{tab:modelos}).
+Eles respeitam o suporte de cada variável e são os que tornam as \emph{priors} conjugadas e definem os testes da segunda parte.
+Os gráficos mostram, porém, que os dados se afastam deles.
 
 \begin{table}[htbp]
   \centering
   \caption{Modelos candidatos.}
   \label{tab:modelos}
   \small
-  \begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
+  \begin{tabular}{llll}
     \toprule
-    Variável & Modelo & Parâmetros & Justificativa \\
+    Variável & Modelo & Parâmetros & Suporte \\
     \midrule
-    Throughput de download e de upload (Mbps) & $y_i\sim\text{Gamma}(k,\beta)$ & $k>0$ (\emph{shape}), $\beta>0$ (\emph{rate}) & Variável contínua e estritamente positiva, com forma flexível: $k$ pequeno dá assimetria forte e $k$ grande aproxima uma distribuição concentrada. Modelo das Seções~4.3 e 6.1 do enunciado. \\
-    \addlinespace
-    RTT de download e de upload (ms) & $r_i\sim\mathcal N(\mu,\sigma^2)$ & $\mu\in\mathbb R$, $\sigma^2>0$ & O objetivo das inferências é o RTT médio $\mu$; com mais de 570 testes por grupo, a média amostral é aproximadamente Normal pelo Teorema Central do Limite, mesmo que cada medição não seja. Modelo das Seções~4.1 e 6.2. \\
-    \addlinespace
-    Fração de perda & $X_t\sim\text{Binomial}(n_t,p)$, com $x_t=\operatorname{round}(n_t\,p_t)$ & $p\in[0,1]$; $n_t=1000$ fixo & A perda é uma proporção de pacotes; com um número fixo de pacotes por teste, a contagem de perdas é Binomial. Modelo da Seção~4.2. \\
+    Throughput (Mbps) & $\text{Gamma}(k,\beta)$ & $k>0$ (\emph{shape}), $\beta>0$ (\emph{rate}) & $y>0$ \\
+    RTT (ms) & $\mathcal N(\mu,\sigma^2)$ & $\mu\in\mathbb R$, $\sigma^2>0$ & $r\in\mathbb R$ \\
+    Perda (contagem em $n_t$ pacotes) & $\text{Binomial}(n_t,p)$ & $p\in[0,1]$, $n_t=1000$ & $x\in\{0,\dots,n_t\}$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
-  \centering
-  \caption{Evidência sobre os modelos candidatos nos grupos selecionados: assimetria amostral e a implicada pelo modelo; massa da Normal ajustada abaixo de zero; fração de contagens de perda nulas e índice de dispersão $\mathrm{Var}(x_t)/[n_t\hat p(1-\hat p)]$, igual a 1 sob a Binomial.}
-  \label{tab:evidencia}
-  \footnotesize
-  \input{../outputs/tables/models_evidence.tex}
-\end{table}
+A Gamma é positiva e assimétrica à direita, com assimetria $2/\sqrt k$.
+Nos dois clientes, o throughput tem teto e assimetria nula ou negativa ($-0{,}01$ no download do \texttt{client10}, contra $1{,}43$ da Gamma ajustada), e o download do \texttt{client10} é bimodal.
+Esperamos que a Gamma acerte a média e erre a forma.
 
-\paragraph{Throughput: Gamma.}
-Na Gamma, a assimetria é sempre positiva e igual a $2\,\mathrm{CV}$.
-Nos dois clientes, o throughput tem teto e cauda à esquerda (Figuras~\ref{fig:hist-download_mbps} e~\ref{fig:hist-upload_mbps}), e a assimetria amostral é nula ou negativa: no download, $-0{,}01$ no \texttt{client10} contra $1{,}43$ implicada pela Gamma, e $-17{,}84$ no \texttt{client13} contra $0{,}07$ (no \texttt{client13}, o valor negativo extremo vem de poucos testes muito abaixo do teto).
-Além disso, o download do \texttt{client10} é bimodal, o que nenhuma Gamma reproduz.
-Esperamos, portanto, que a Gamma ajustada acerte a média, mas não a forma, nesses dois clientes.
-Nos servidores da segunda parte a situação é melhor: no \texttt{server04}, a assimetria do download ($1{,}96$) está próxima da implicada pela Gamma ($1{,}80$).
+A Normal tem suporte em toda a reta, e o RTT é positivo, bimodal no \texttt{client10} e com poucos valores extremos no \texttt{client13}.
+No \texttt{client10}, a Normal ajustada põe cerca de 20\% da massa abaixo de zero.
+Mantemos a Normal porque o que se estima é a média $\mu$: a \emph{posterior} Normal--Normal e o LRT dependem dos dados só pela média amostral, que, com mais de 570 testes por grupo, é aproximadamente Normal.
 
-\paragraph{RTT: Normal.}
-O RTT não tem o formato de sino da Normal: é bimodal no \texttt{client10} e tem cauda à direita (assimetria $0{,}66$ e $1{,}19$) e, no \texttt{client13}, concentra-se entre 7 e 16~ms com poucos valores extremos (assimetria acima de 9).
-No \texttt{client10}, a Normal ajustada põe cerca de 20\% da massa em valores negativos, impossíveis para um RTT.
-Mantemos a Normal porque o que se estima é a média $\mu$, e as fórmulas da \emph{posterior} Normal--Normal e do LRT dependem dos dados só pela média amostral, que, com $n$ entre 574 e 664, é aproximadamente Normal.
-As previsões de um RTT individual, porém, devem ser lidas com cautela.
-
-\paragraph{Perda: Binomial e o valor de $n_t$.}
-Como o dataset traz a fração de perda e não o número de pacotes, fixamos $n_t=1000$ pacotes por teste, a sugestão do enunciado, e convertemos cada fração em contagem por $x_t=\operatorname{round}(n_t\,p_t)$.
-O valor de $n_t$ quase não muda a estimativa de $p$: no \texttt{client10}, $\hat p=x_{\text{tot}}/n_{\text{tot}}$ é 0,01478 com $n_t=1000$ e 0,01481 com $n_t=10\,000$, pois os dois são praticamente a média das frações.
-O que $n_t$ muda é a variância que a Binomial atribui a cada teste, $n_t p(1-p)$.
-A variância observada das contagens cresce com $n_t^2$, e a da Binomial só com $n_t$, de modo que o índice de dispersão é proporcional a $n_t$: com $n_t=1000$, ele vale 56,8 no \texttt{client10} e 2,9 no \texttt{client13}; com $n_t=10\,000$, valeria 567 e 29.
-Um $n_t$ mais próximo do número real de pacotes de um teste NDT (dezenas de milhares ou mais) deixaria a Binomial ainda mais inadequada, e não há no dataset informação para estimá-lo; por isso, mantivemos o valor sugerido.
-O arredondamento também tem custo: frações abaixo de 0,0005 viram zero, e a fração de contagens nulas no \texttt{client10} sobe de 33,0\% (perda exatamente nula) para 61,4\%.
-Mesmo com $n_t=1000$, as contagens do \texttt{client10} são muito mais dispersas do que a Binomial prevê: a perda varia de teste para teste, e não segue uma única probabilidade $p$ comum a todos.
-No \texttt{client13}, com perda quase constante, a Binomial fica mais perto dos dados (índice 2,9), embora ainda com excesso de dispersão.
+Para a Binomial, como o dataset traz a fração de perda e não o número de pacotes, fixamos $n_t=1000$ pacotes por teste, a sugestão do enunciado, e usamos a contagem $x_t=\operatorname{round}(n_t\,p_t)$.
+O valor de $n_t$ quase não muda $\hat p$ (0,01478 com $n_t=1000$ e 0,01481 com $n_t=10\,000$ no \texttt{client10}), mas muda a variância que a Binomial atribui a cada teste.
+Um $n_t$ maior, mais perto do número real de pacotes de um teste NDT, deixaria a Binomial ainda mais longe dos dados, como mostra a Seção~\ref{sec:mle-resultados}.

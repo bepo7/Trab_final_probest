@@ -1,323 +1,232 @@
 \section{Modelagem e Inferência}
 \label{sec:modelagem}
 
-Em todo o relatório, $\log$ denota o logaritmo natural. As unidades são as da Seção~\ref{sec:dataset}: throughput em Mbps, RTT em ms e perda como fração em $[0,1]$.
-A Gamma é sempre parametrizada por \emph{shape} $k$ e \emph{rate} $\beta$, com média $k/\beta$.
+Em todo o relatório, $\log$ é o logaritmo natural, e a Gamma é parametrizada por \emph{shape} $k$ e \emph{rate} $\beta$, com média $k/\beta$.
 
 % ---------------------------------------------------------------------------
 \subsection{Máxima verossimilhança (MLE)}
 \label{sec:mle}
 
-Para observações i.i.d.\ $x_1,\dots,x_n$ com densidade (ou massa) $f(x\mid\boldsymbol\theta)$, a verossimilhança e a log-verossimilhança são
+Para observações i.i.d.\ $x_1,\dots,x_n$ com densidade (ou massa) $f(x\mid\boldsymbol\theta)$, o estimador de máxima verossimilhança maximiza a log-verossimilhança:
 \[
-  L(\boldsymbol\theta)=\prod_{i=1}^{n} f(x_i\mid\boldsymbol\theta),\qquad
-  \ell(\boldsymbol\theta)=\log L(\boldsymbol\theta)=\sum_{i=1}^{n}\log f(x_i\mid\boldsymbol\theta),\qquad
+  \ell(\boldsymbol\theta)=\sum_{i=1}^{n}\log f(x_i\mid\boldsymbol\theta),\qquad
   \hat{\boldsymbol\theta}_{\text{MLE}}=\arg\max_{\boldsymbol\theta}\ell(\boldsymbol\theta).
 \]
-Em cada modelo, derivamos $\ell$, igualamos a zero e conferimos que o ponto crítico é um máximo.
+Em cada modelo, igualamos as derivadas de $\ell$ a zero e conferimos que o ponto crítico é um máximo.
 
 \subsubsection{Normal (RTT)}
 \label{sec:mle-normal}
 
-Para o RTT, $r_i\sim\mathcal N(\mu,\sigma^2)$, com $\mu$ e $\sigma^2$ desconhecidos:
+Para $r_i\sim\mathcal N(\mu,\sigma^2)$,
 \[
-  \ell(\mu,\sigma^2)=-\frac n2\log(2\pi)-\frac n2\log\sigma^2-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(r_i-\mu)^2 .
+  \ell(\mu,\sigma^2)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(r_i-\mu)^2,
 \]
-As derivadas parciais são
 \[
-  \frac{\partial\ell}{\partial\mu}=\frac{1}{\sigma^2}\sum_{i=1}^{n}(r_i-\mu),\qquad
-  \frac{\partial\ell}{\partial\sigma^2}=-\frac{n}{2\sigma^2}+\frac{1}{2\sigma^4}\sum_{i=1}^{n}(r_i-\mu)^2 .
+  \frac{\partial\ell}{\partial\mu}=\frac{1}{\sigma^2}\sum_{i=1}^{n}(r_i-\mu)=0,\qquad
+  \frac{\partial\ell}{\partial\sigma^2}=-\frac{n}{2\sigma^2}+\frac{1}{2\sigma^4}\sum_{i=1}^{n}(r_i-\mu)^2=0,
 \]
-Igualando a zero, a primeira dá $\hat\mu$ e, substituindo-o na segunda, obtém-se $\hat\sigma^2$:
+o que dá
 \[
   \hat\mu_{\text{MLE}}=\bar r=\frac1n\sum_{i=1}^{n}r_i,\qquad
   \hat\sigma^2_{\text{MLE}}=\frac1n\sum_{i=1}^{n}(r_i-\bar r)^2 .
 \]
-O ponto é um máximo: em $(\hat\mu,\hat\sigma^2)$ a Hessiana é diagonal, com entradas $-n/\hat\sigma^2<0$ e $-n/(2\hat\sigma^4)<0$.
-O estimador da variância divide por $n$, e não por $n-1$; é viesado ($\mathbb E[\hat\sigma^2]=\frac{n-1}{n}\sigma^2$), mas a diferença é desprezível para os tamanhos de amostra deste trabalho.
+Nesse ponto, a Hessiana é diagonal com entradas $-n/\hat\sigma^2$ e $-n/(2\hat\sigma^4)$, ambas negativas, então é um máximo.
+A variância do MLE divide por $n$, e não por $n-1$.
 
-\subsubsection{Binomial (fração de perda)}
+\subsubsection{Binomial (perda)}
 \label{sec:mle-binomial}
 
-Seguindo a Seção~4.2 do enunciado, cada teste $t=1,\dots,n$ é tratado como $n_t$ pacotes transmitidos, dos quais $x_t$ foram perdidos, com $X_t\mid p\sim\text{Binomial}(n_t,p)$.
-A contagem é obtida da fração de perda $p_t$ observada no teste por $x_t=\operatorname{round}(n_t\,p_t)$, com $n_t=1000$ pacotes para todos os testes (Seção~\ref{sec:eda-modelos}).
+Cada teste $t=1,\dots,n$ tem $x_t=\operatorname{round}(n_t\,p_t)$ perdas em $n_t=1000$ pacotes, com $X_t\mid p\sim\text{Binomial}(n_t,p)$.
 Com $x_{\text{tot}}=\sum_t x_t$ e $n_{\text{tot}}=\sum_t n_t$,
 \[
-  \ell(p)=\sum_{t=1}^{n}\left[\log\binom{n_t}{x_t}+x_t\log p+(n_t-x_t)\log(1-p)\right]
-         =C+x_{\text{tot}}\log p+(n_{\text{tot}}-x_{\text{tot}})\log(1-p),
-\]
-em que $C$ não depende de $p$. Então
-\[
+  \ell(p)=C+x_{\text{tot}}\log p+(n_{\text{tot}}-x_{\text{tot}})\log(1-p),\qquad
   \ell'(p)=\frac{x_{\text{tot}}}{p}-\frac{n_{\text{tot}}-x_{\text{tot}}}{1-p}=0
-  \quad\Longrightarrow\quad
+  \ \Longrightarrow\
   \hat p_{\text{MLE}}=\frac{x_{\text{tot}}}{n_{\text{tot}}},
 \]
-e $\ell''(p)=-\frac{x_{\text{tot}}}{p^2}-\frac{n_{\text{tot}}-x_{\text{tot}}}{(1-p)^2}<0$ confirma o máximo (para $0<x_{\text{tot}}<n_{\text{tot}}$).
+em que $C=\sum_t\log\binom{n_t}{x_t}$ não depende de $p$.
+Como $\ell''(p)<0$ para $0<x_{\text{tot}}<n_{\text{tot}}$, é um máximo.
 
 \subsubsection{Gamma (throughput)}
 \label{sec:mle-gamma}
 
-Para o throughput, $y_i\sim\text{Gamma}(k,\beta)$ com densidade $f(y\mid k,\beta)=\frac{\beta^k}{\Gamma(k)}y^{k-1}e^{-\beta y}$, $y>0$:
+Para $y_i\sim\text{Gamma}(k,\beta)$, com densidade $f(y\mid k,\beta)=\frac{\beta^k}{\Gamma(k)}y^{k-1}e^{-\beta y}$,
 \[
   \ell(k,\beta)=nk\log\beta-n\log\Gamma(k)+(k-1)\sum_{i=1}^{n}\log y_i-\beta\sum_{i=1}^{n}y_i .
 \]
-Para $k$ fixo, $\partial\ell/\partial\beta=nk/\beta-\sum_i y_i=0$ dá
+Para $k$ fixo, $\partial\ell/\partial\beta=nk/\beta-\sum_i y_i=0$ dá $\hat\beta(k)=k/\bar y$.
+Substituindo em $\partial\ell/\partial k=n\log\beta-n\psi(k)+\sum_i\log y_i$, em que $\psi$ é a função digama, $\hat k_{\text{MLE}}$ é a raiz de
 \[
-  \hat\beta(k)=\frac{k}{\bar y},
+  \log k-\psi(k)=\log\bar y-\frac1n\sum_{i=1}^{n}\log y_i ,
 \]
-um máximo, pois $\partial^2\ell/\partial\beta^2=-nk/\beta^2<0$.
-Com $\psi(k)=\frac{d}{dk}\log\Gamma(k)$ (função digama),
-\[
-  \frac{\partial\ell}{\partial k}=n\log\beta-n\,\psi(k)+\sum_{i=1}^{n}\log y_i .
-\]
-Substituindo $\beta=\hat\beta(k)=k/\bar y$ e dividindo por $n$, o MLE de $k$ é a raiz de
-\[
-  \log k-\psi(k)=\log\bar y-\frac1n\sum_{i=1}^{n}\log y_i .
-\]
-Essa equação não tem solução fechada e é resolvida numericamente. A solução existe e é única: o lado direito é positivo (a média aritmética supera a geométrica, pela desigualdade de Jensen, se os $y_i$ não forem todos iguais), e $\log k-\psi(k)$ decresce estritamente de $+\infty$ (quando $k\to0$) a $0$ (quando $k\to\infty$).
-Obtido $\hat k_{\text{MLE}}$, tem-se $\hat\beta_{\text{MLE}}=\hat k_{\text{MLE}}/\bar y$.
+e $\hat\beta_{\text{MLE}}=\hat k_{\text{MLE}}/\bar y$.
+A equação não tem solução fechada e foi resolvida numericamente.
+A raiz é única: o lado direito é positivo (a média aritmética supera a geométrica) e $\log k-\psi(k)$ decresce de $+\infty$ a $0$.
 
 \subsubsection{Estimativas e avaliação do ajuste}
 \label{sec:mle-resultados}
 
-Para cada grupo e variável, apresentamos as estimativas e dois gráficos de diagnóstico: o histograma dos dados (em densidade) com a densidade ou massa ajustada sobreposta, e o QQ plot dos quantis amostrais contra os quantis do modelo ajustado, em que um bom ajuste fica sobre a reta $y=x$.
-Ajustamos os modelos nos quatro grupos selecionados: os clientes da primeira parte e os servidores da segunda, cujos parâmetros são usados nos testes de hipótese.
-
-\paragraph{Gamma (throughput).}
-A Tabela~\ref{tab:mle-gamma} traz $\hat k$ e $\hat\beta$, obtidos resolvendo numericamente a equação de $k$ da Seção~\ref{sec:mle-gamma} (método de Brent), junto com o desvio padrão e os quantis $q_{0{,}01}$ e $q_{0{,}99}$ observados e os do modelo ajustado.
-O \emph{rate} $\hat\beta$ está em Mbps$^{-1}$, e a média ajustada $\hat k/\hat\beta$ é sempre igual à média amostral $\bar y$, consequência da equação $\hat\beta=\hat k/\bar y$.
-As Figuras~\ref{fig:mle-gamma-client10}--\ref{fig:mle-gamma-server04} mostram os diagnósticos.
+Ajustamos os modelos aos dois clientes e, para o throughput e o RTT, também aos dois servidores, cujos parâmetros entram nos testes de hipótese.
+As Tabelas~\ref{tab:mle-gamma} a~\ref{tab:mle-binomial} trazem as estimativas, e as Figuras~\ref{fig:mle-gamma-client10} a~\ref{fig:mle-binomial} mostram, para os clientes, o histograma com a densidade ajustada e o QQ plot dos quantis amostrais contra os do modelo.
 
 \begin{table}[htbp]
   \centering
-  \caption{MLE da Gamma$(k,\beta)$ para o throughput, com desvio padrão e quantis observados (Obs.) e do modelo ajustado (Mod.).}
+  \caption{MLE da Gamma para o throughput, com desvio padrão e quantis observados (obs.) e do modelo ajustado (mod.).}
   \label{tab:mle-gamma}
-  \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
-  \input{../outputs/tables/mle_gamma.tex}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={grupo,variavel,n,k,beta_por_Mbps,dp_obs,dp_modelo,q0.99_obs,q0.99_modelo},
+    columns/grupo/.style={grupo}, columns/variavel/.style={direcao=Direção}, columns/n/.style={inteiro=$n$},
+    columns/k/.style={decimal={$\hat k$}{2}}, columns/beta_por_Mbps/.style={decimal={$\hat\beta$ (Mbps$^{-1}$)}{4}},
+    columns/dp_obs/.style={decimal={DP obs.}{1}}, columns/dp_modelo/.style={decimal={DP mod.}{1}},
+    columns/q0.99_obs/.style={decimal={$q_{0,99}$ obs.}{1}}, columns/q0.99_modelo/.style={decimal={$q_{0,99}$ mod.}{1}}]{mle_gamma}
 \end{table}
 
-A Gamma acerta a média por construção, mas não a forma.
-O problema comum a todos os grupos é a cauda superior: o throughput tem teto (o plano de acesso do cliente ou a capacidade do enlace), e a Gamma, que tem cauda direita ilimitada, põe massa muito além dele.
-No \texttt{client10}, o $q_{0{,}99}$ do download ajustado é 937,7~Mbps, contra um máximo observado de 425,0~Mbps, e o modelo dá probabilidade de 14,7\% a valores acima desse máximo; no \texttt{server02}, o $q_{0{,}99}$ ajustado passa de 1900~Mbps, quase o dobro da capacidade de 1~Gbps dos enlaces, com 16,3\% de massa acima de 1000~Mbps.
-Nos QQ plots, isso aparece como uma linha horizontal à direita: os quantis do modelo continuam crescendo enquanto os dos dados param no teto.
-
-Cada grupo tem ainda um problema próprio.
-No \texttt{client10} (Figura~\ref{fig:mle-gamma-client10}), o download é bimodal, e a densidade ajustada ($\hat k=1{,}30$, com moda em $(\hat k-1)/\hat\beta\approx54$~Mbps e cauda longa) se espalha entre os dois modos sem descrever nenhum deles.
-No \texttt{client13} (Figura~\ref{fig:mle-gamma-client13}), os dados se concentram junto ao teto, e a Gamma ajustada é bem mais larga (desvio padrão de 31,8~Mbps contra 22,0~Mbps no download).
-Isso se deve à sensibilidade do MLE da Gamma a valores pequenos, que entram na equação de $k$ pela média de $\log y$: sem os 2 testes de download abaixo de 500~Mbps (133,0 e 305,1~Mbps, de 644), $\hat k$ passaria de 348,8 para cerca de 14\,500, e o desvio padrão ajustado cairia para 4,9~Mbps, o mesmo dos dados restantes.
-Mantivemos esses testes, pois não há motivo para tratá-los como erro de medição.
-Nos servidores (Figuras~\ref{fig:mle-gamma-server02} e~\ref{fig:mle-gamma-server04}), o throughput é multimodal porque cada cliente tem seu próprio teto: no \texttt{server04}, a mediana do download é de cerca de 170~Mbps para a maioria dos clientes, entre 79 e 101~Mbps para \texttt{client05}, \texttt{client08}, \texttt{client10} e \texttt{client12}, 597~Mbps para o \texttt{client13} e 703~Mbps para o \texttt{client11}.
-O ajuste é melhor no \texttt{server04}, cujo QQ plot segue a reta até cerca de 200~Mbps, o trecho com a maior parte dos testes, e só se afasta nos testes dos dois clientes mais rápidos.
+A Gamma acerta a média por construção ($\hat k/\hat\beta=\bar y$), e o problema comum a todos os grupos é a cauda superior.
+O throughput tem teto (o plano do cliente ou a capacidade do enlace), e a Gamma põe massa muito acima dele: no download do \texttt{client10}, o $q_{0{,}99}$ ajustado é 937,7~Mbps, contra um máximo observado de 425,0~Mbps.
+No QQ plot, os quantis do modelo continuam crescendo enquanto os dos dados param no teto (Figura~\ref{fig:mle-gamma-client10}).
+No \texttt{client10}, a densidade ajustada ainda fica entre os dois modos do download sem descrever nenhum.
+No \texttt{client13}, o MLE de $k$ é muito sensível a poucos testes lentos, que entram na equação pela média de $\log y$: sem os 2 testes de download abaixo de 500~Mbps, entre 644, $\hat k$ passaria de 348,8 para cerca de 14\,500 (Figura~\ref{fig:mle-gamma-client13}).
+Mantivemos esses testes, pois nada indica erro de medição.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{mle_gamma_client10}
-  \caption{Gamma ajustada por MLE ao throughput do \texttt{client10}: histograma com a densidade ajustada (esquerda) e QQ plot (direita).}
+  \caption{Gamma ajustada ao throughput do \texttt{client10}: histograma com a densidade ajustada e QQ plot.}
   \label{fig:mle-gamma-client10}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{mle_gamma_client13}
-  \caption{Gamma ajustada por MLE ao throughput do \texttt{client13}.}
+  \caption{Gamma ajustada ao throughput do \texttt{client13}.}
   \label{fig:mle-gamma-client13}
 \end{figure}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{mle_gamma_server02}
-  \caption{Gamma ajustada por MLE ao throughput do \texttt{server02}.}
-  \label{fig:mle-gamma-server02}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{mle_gamma_server04}
-  \caption{Gamma ajustada por MLE ao throughput do \texttt{server04}.}
-  \label{fig:mle-gamma-server04}
-\end{figure}
-
-\paragraph{Normal (RTT).}
-A Tabela~\ref{tab:mle-normal} traz $\hat\mu=\bar r$ e $\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$ (divisor $n$) de cada grupo, a massa que a Normal ajustada põe em valores negativos e os quantis extremos observados e ajustados.
-Esses $\hat\sigma^2$ são as variâncias conhecidas usadas no modelo Normal--Normal (Seção~\ref{sec:bayes-normal}) e no LRT do RTT (Seção~\ref{sec:lrt-normal}).
-As Figuras~\ref{fig:mle-normal-client10}--\ref{fig:mle-normal-server04} mostram os diagnósticos.
-
 \begin{table}[htbp]
   \centering
-  \caption{MLE da Normal$(\mu,\sigma^2)$ para o RTT, com a massa ajustada abaixo de zero e os quantis observados (Obs.) e do modelo ajustado (Mod.).}
+  \caption{MLE da Normal para o RTT (ms), com a massa ajustada abaixo de zero e os quantis observados (obs.) e do modelo ajustado (mod.).}
   \label{tab:mle-normal}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/mle_normal.tex}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={grupo,variavel,n,mu_ms,sigma2_ms2,massa_abaixo_de_zero,q0.01_obs,q0.01_modelo,q0.99_obs,q0.99_modelo},
+    columns/grupo/.style={grupo}, columns/variavel/.style={direcao=Direção}, columns/n/.style={inteiro=$n$},
+    columns/mu_ms/.style={decimal={$\hat\mu$}{2}}, columns/sigma2_ms2/.style={decimal={$\hat\sigma^2$ (ms$^2$)}{1}},
+    columns/massa_abaixo_de_zero/.style={decimal={$P(R<0)$}{3}},
+    columns/q0.01_obs/.style={decimal={$q_{0,01}$ obs.}{1}}, columns/q0.01_modelo/.style={decimal={$q_{0,01}$ mod.}{1}},
+    columns/q0.99_obs/.style={decimal={$q_{0,99}$ obs.}{1}}, columns/q0.99_modelo/.style={decimal={$q_{0,99}$ mod.}{1}}]{mle_normal}
 \end{table}
 
-O ajuste depende de o grupo ter um único regime de RTT.
-O \texttt{server02} é o único com um regime só, e é também o melhor ajuste (Figura~\ref{fig:mle-normal-server02}): RTT de download com $\hat\mu=11{,}42$~ms e $\hat\sigma=2{,}54$~ms, massa negativa desprezível e QQ plot próximo da reta no centro.
-Mesmo assim, a distribuição é assimétrica à direita: o QQ plot fica acima da reta nas duas pontas, porque os menores RTTs são limitados pela distância física (nenhum abaixo de 7~ms), enquanto os maiores se estendem por uma cauda mais longa que a Normal.
-No RTT de upload, essa assimetria é mais forte, e o $q_{0{,}99}$ observado (24,7~ms) passa do ajustado (23,0~ms).
-
-Nos outros três grupos, o RTT é uma mistura de regimes, e a Normal ajustada fica entre eles sem descrever nenhum.
-No \texttt{client10} (Figura~\ref{fig:mle-normal-client10}), os dois aglomerados (5 a 25~ms e 215 a 260~ms) dão $\hat\mu=87{,}20$~ms e $\hat\sigma=103{,}35$~ms no download, um valor de RTT que quase nenhum teste tem; a Normal põe 19,9\% da massa abaixo de zero e tem $q_{0{,}01}=-153{,}2$~ms.
-O QQ plot tem dois patamares horizontais, um por aglomerado.
-No \texttt{server04} (Figura~\ref{fig:mle-normal-server04}), há três aglomerados: perto de 10~ms (todos os testes de \texttt{client11} e \texttt{client13}), perto de 118~ms (a maioria) e de 215 a 245~ms (\texttt{client10} e \texttt{client12}); a Normal ajustada ($\hat\mu=127{,}81$~ms, $\hat\sigma=66{,}57$~ms) põe 2,7\% da massa abaixo de zero e erra os três.
-No \texttt{client13} (Figura~\ref{fig:mle-normal-client13}), o RTT fica quase todo entre 7 e 16~ms, mas em valores discretos, pela resolução de 1~ms, e o upload tem três modos, um por bloco de servidores; os dois testes com RTT de download de 80 e 117~ms puxam $\hat\sigma$ para cima e aparecem isolados no topo do QQ plot.
-
-Como discutido na Seção~\ref{sec:eda-modelos}, a Normal serve aqui como modelo para a média $\mu$, não para cada medição: nas inferências seguintes, os dados entram só por $\bar r$ e $\hat\sigma^2$.
-Já as probabilidades de RTTs individuais calculadas com a Normal, como na preditiva da Seção~\ref{sec:bayes-normal}, herdam esses problemas.
+A Normal só se ajusta bem a um grupo com um único regime de RTT.
+É o caso do \texttt{server02}, com $\hat\mu=11{,}42$~ms, $\hat\sigma=2{,}54$~ms e massa negativa desprezível, embora com cauda à direita mais longa que a Normal.
+Nos outros grupos o RTT mistura regimes, e a Normal fica entre eles.
+No \texttt{client10}, com aglomerados em 5--25 e 215--260~ms, a Normal ajustada tem média de 87,2~ms, um RTT que quase nenhum teste tem, e põe 19,9\% da massa abaixo de zero; o QQ plot tem um patamar por aglomerado (Figura~\ref{fig:mle-normal-client10}).
+No \texttt{client13}, dois testes de 80 e 117~ms aumentam $\hat\sigma$ e aparecem isolados no QQ plot (Figura~\ref{fig:mle-normal-client13}).
+Nas inferências seguintes os dados entram só por $\bar r$ e $\hat\sigma^2$, então esses desvios pesam pouco na estimativa de $\mu$, mas pesam em probabilidades de RTTs individuais, como na preditiva da Seção~\ref{sec:bayes-normal}.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{mle_normal_client10}
-  \caption{Normal ajustada por MLE ao RTT do \texttt{client10}: histograma com a densidade ajustada (esquerda) e QQ plot (direita).}
+  \caption{Normal ajustada ao RTT do \texttt{client10}: histograma com a densidade ajustada e QQ plot.}
   \label{fig:mle-normal-client10}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{mle_normal_client13}
-  \caption{Normal ajustada por MLE ao RTT do \texttt{client13}.}
+  \caption{Normal ajustada ao RTT do \texttt{client13}.}
   \label{fig:mle-normal-client13}
 \end{figure}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{mle_normal_server02}
-  \caption{Normal ajustada por MLE ao RTT do \texttt{server02}.}
-  \label{fig:mle-normal-server02}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{mle_normal_server04}
-  \caption{Normal ajustada por MLE ao RTT do \texttt{server04}.}
-  \label{fig:mle-normal-server04}
-\end{figure}
-
-
-\paragraph{Binomial (perda).}
-A perda é modelada só nos clientes da primeira parte, pois não entra nos testes de hipótese.
-Cada fração de perda foi convertida em contagem com $n_t=1000$ pacotes por teste, $x_t=\operatorname{round}(1000\,p_t)$ (Seção~\ref{sec:eda-modelos}), e $\hat p=x_{\text{tot}}/n_{\text{tot}}$ (Seção~\ref{sec:mle-binomial}).
-A Tabela~\ref{tab:mle-binomial} traz as estimativas e compara a variância observada das contagens com a variância da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes sem perda com $P(X_t=0)=(1-\hat p)^{n_t}$.
-A Figura~\ref{fig:mle-binomial} mostra a frequência das contagens com a pmf ajustada e o QQ plot.
-
 \begin{table}[htbp]
   \centering
-  \caption{MLE da Binomial$(n_t,p)$ para as contagens de perda, com $n_t=1000$ pacotes por teste: totais, $\hat p$, variância das contagens (observada, da Binomial ajustada e a razão entre elas) e fração de testes sem perda.}
+  \caption{MLE da Binomial para as contagens de perda ($n_t=1000$), com a variância das contagens observada e a da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes sem perda observada e a do modelo, $(1-\hat p)^{n_t}$.}
   \label{tab:mle-binomial}
-  \footnotesize
-  \input{../outputs/tables/mle_binomial.tex}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={grupo,n_tot,x_tot,p,var_obs,var_binomial,zeros_obs,zeros_binomial},
+    columns/grupo/.style={grupo}, columns/n_tot/.style={inteiro=$n_{\text{tot}}$}, columns/x_tot/.style={inteiro=$x_{\text{tot}}$},
+    columns/p/.style={decimal={$\hat p$}{5}}, columns/var_obs/.style={decimal={Var. obs.}{1}}, columns/var_binomial/.style={decimal={Var. mod.}{1}},
+    columns/zeros_obs/.style={decimal={Zeros obs.}{3}}, columns/zeros_binomial/.style={cientifico={Zeros mod.}{1}}]{mle_binomial}
 \end{table}
+
+Como $\hat p$ é a média das contagens dividida por $n_t$, ele estima bem a perda média, mas as contagens não têm a forma de uma Binomial (Figura~\ref{fig:mle-binomial}).
+No \texttt{client10}, a variância observada é 56,8 vezes a da Binomial, e 61,4\% dos testes têm zero perdas, contra $3{,}4\times10^{-7}$ no modelo.
+No \texttt{client13}, as contagens têm forma de sino em torno de 53 perdas, como a Binomial, mas com 2,9 vezes a variância.
+Esse excesso de dispersão indica que a probabilidade de perda muda de teste para teste (com o servidor, o horário e o estado da rede), enquanto a Binomial supõe um único $p$.
+A contagem segue então uma mistura de Binomiais, com variância maior, e o erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$ subestima a incerteza de $\hat p$ por um fator de cerca de $\sqrt{56{,}8}\approx7{,}5$ no \texttt{client10}.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{mle_binomial}
-  \caption{Binomial ajustada por MLE às contagens de perda ($n_t=1000$): frequência relativa das contagens com a pmf ajustada (esquerda) e QQ plot (direita), para \texttt{client10} (azul) e \texttt{client13} (laranja).}
+  \caption{Binomial ajustada às contagens de perda ($n_t=1000$): frequência das contagens com a pmf ajustada e QQ plot, para o \texttt{client10} (azul) e o \texttt{client13} (laranja).}
   \label{fig:mle-binomial}
 \end{figure}
-
-No \texttt{client10}, $n_{\text{tot}}=664\,000$ pacotes, $x_{\text{tot}}=9815$ perdas e $\hat p=0{,}01478$; no \texttt{client13}, $n_{\text{tot}}=644\,000$, $x_{\text{tot}}=34\,367$ e $\hat p=0{,}05336$.
-Como $\hat p$ é a média das contagens dividida por $n_t$, ele estima bem a perda média de cada cliente.
-A forma da distribuição, porém, não é a de uma Binomial.
-No \texttt{client10}, a variância observada das contagens é de 827,7, contra 14,6 da Binomial, 56,8 vezes maior, e 61,4\% dos testes têm zero perdas, contra uma probabilidade de $3{,}4\times10^{-7}$ no modelo.
-Na Figura~\ref{fig:mle-binomial}, a pmf ajustada é um sino estreito em torno de 15 perdas, enquanto os dados se dividem entre um pico em zero e uma cauda que chega a mais de 100 perdas; no QQ plot, os quantis observados ficam em zero até cerca de 60\% e depois sobem quase na vertical.
-No \texttt{client13}, as contagens têm a forma aproximada de sino em torno de 53 perdas, como a Binomial, mas são mais espalhadas: variância 2,9 vezes a do modelo (desvio padrão de 12,1 contra 7,1), o que aparece no QQ plot como uma inclinação maior que a da reta $y=x$.
-
-Esse excesso de dispersão significa que a probabilidade de perda não é a mesma em todos os testes, ao contrário do que a Binomial supõe: ela muda com o servidor, o horário e o estado da rede.
-É o caso do \texttt{client10}, que alterna entre testes sem perda e testes com perda alta.
-Com $p$ variando de teste para teste, a contagem total segue uma mistura de Binomiais, que tem variância maior que a de uma Binomial com o $p$ médio.
-Na prática, $\hat p$ continua sendo uma boa estimativa da perda média, mas a Binomial subestima a incerteza: o erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$ é pequeno demais por um fator de cerca de $\sqrt{56{,}8}\approx7{,}5$ no \texttt{client10}.
-A mesma limitação vai aparecer na preditiva Beta--Binomial da Seção~\ref{sec:bayes-beta}, que, construída sobre essa \emph{likelihood}, deve prever variâncias menores que as observadas nos dados de teste.
 
 % ---------------------------------------------------------------------------
 \subsection{Inferência bayesiana}
 \label{sec:bayes}
 
-Nos três modelos, a \emph{prior} é conjugada, de modo que a \emph{posterior} fica na mesma família.
-Multiplicamos \emph{likelihood} e \emph{prior}, descartamos as constantes que não dependem do parâmetro e reconhecemos a família.
-A \emph{posterior} é calculada com os dados de treino e a preditiva é comparada com os dados de teste.
-As equações a seguir são as (1)--(25) do enunciado.
+Nos três modelos a \emph{prior} é conjugada, então a \emph{posterior} fica na mesma família.
+Usamos as equações (1)--(25) do enunciado: a \emph{posterior} é calculada com os dados de treino, e a preditiva é comparada com os dados de teste.
 
-\paragraph{Divisão em treino e teste.}
-\label{sec:bayes-divisao}
-Em cada cliente da primeira parte, os testes foram ordenados pelo horário e divididos cronologicamente: os 70\% mais antigos formam o treino, usado para calcular a \emph{posterior}, e os 30\% mais recentes formam o teste, os dados a serem previstos (Tabela~\ref{tab:divisao}).
-Escolhemos a divisão cronológica, e não a aleatória, porque o enunciado pede uma previsão para o ``período de teste'': o modelo aprende com as três primeiras semanas de agosto e é avaliado nos dias seguintes, como numa previsão real.
-Uma divisão aleatória misturaria os dois períodos e daria uma avaliação otimista, pois treino e teste teriam a mesma distribuição por construção.
-A divisão é determinística (testes com o mesmo horário mantêm a ordem do arquivo), não precisa de semente, e é a mesma nos três modelos.
+Em cada cliente, ordenamos os testes pelo horário e usamos os 70\% mais antigos como treino e os 30\% mais recentes como teste (Tabela~\ref{tab:divisao}).
+A divisão é cronológica porque o enunciado pede uma previsão para o período de teste: o modelo aprende com as três primeiras semanas de agosto e prevê os dias seguintes.
+Uma divisão aleatória daria a treino e teste a mesma distribuição e tornaria a avaliação otimista.
+Os dois períodos não são iguais: no \texttt{client10}, o throughput de download médio cai de 246,5~Mbps no treino para 197,4~Mbps no teste, e a perda média sobe de 0,0132 para 0,0185.
+No \texttt{client13}, as médias dos dois períodos praticamente coincidem.
 
 \begin{table}[htbp]
   \centering
   \caption{Divisão cronológica em treino (70\%) e teste (30\%).}
   \label{tab:divisao}
-  \footnotesize
-  \input{../outputs/tables/split_sizes.tex}
+  \small
+  \tabela[columns={grupo,testes,treino,teste}, columns/grupo/.style={grupo},
+    columns/testes/.style={inteiro=Testes}, columns/treino/.style={inteiro=Treino}, columns/teste/.style={inteiro=Teste}]{split_sizes}
 \end{table}
-
-O período de teste não é idêntico ao de treino, e é isso que a avaliação da previsão vai medir.
-No \texttt{client10}, o throughput de download médio cai de 246,5~Mbps no treino para 197,4~Mbps no teste, e a perda média sobe de 0,0132 para 0,0185, com a mesma proporção de testes com servidores distantes (35,1\% e 34,7\%).
-No \texttt{client13}, as médias de treino e teste praticamente coincidem (download de 594,1 e 593,5~Mbps; RTT de download de 11,70 e 11,85~ms).
 
 \subsubsection{Normal--Normal para o RTT}
 \label{sec:bayes-normal}
 
-\paragraph{Likelihood e prior.}
-$r_i\mid\mu\sim\mathcal N(\mu,\sigma^2)$, i.i.d., com $\sigma^2$ conhecida e igual a $\hat\sigma^2_{\text{MLE}}$ (Seção~\ref{sec:mle-normal}); \emph{prior} $\mu\sim\mathcal N(\mu_0,\tau_0^2)$.
-
-\paragraph{Posterior.}
-Com $\bar r$ a média dos $n$ dados de treino,
+Com $r_i\mid\mu\sim\mathcal N(\mu,\sigma^2)$, $\sigma^2$ conhecida, e \emph{prior} $\mu\sim\mathcal N(\mu_0,\tau_0^2)$, a \emph{posterior} e a preditiva são
 \[
-  p(\mu\mid\mathbf r)\propto\exp\!\left(-\frac{(\mu-\mu_0)^2}{2\tau_0^2}\right)\prod_{i=1}^{n}\exp\!\left(-\frac{(r_i-\mu)^2}{2\sigma^2}\right).
+  \mu\mid\mathbf r\sim\mathcal N(\mu_n,\tau_n^2),\quad
+  \tau_n^2=\left(\frac{1}{\tau_0^2}+\frac{n}{\sigma^2}\right)^{-1},\quad
+  \mu_n=\tau_n^2\left(\frac{\mu_0}{\tau_0^2}+\frac{n\bar r}{\sigma^2}\right),
 \]
-O expoente é um polinômio de grau 2 em $\mu$, com coeficiente de $\mu^2$ igual a $-\frac12\big(\frac{1}{\tau_0^2}+\frac{n}{\sigma^2}\big)$ e de $\mu$ igual a $\frac{\mu_0}{\tau_0^2}+\frac{n\bar r}{\sigma^2}$.
-Completando o quadrado, $\mu\mid\mathbf r\sim\mathcal N(\mu_n,\tau_n^2)$, com
 \[
-  \tau_n^2=\left(\frac{1}{\tau_0^2}+\frac{n}{\sigma^2}\right)^{-1},\qquad
-  \mu_n=\tau_n^2\left(\frac{\mu_0}{\tau_0^2}+\frac{n\,\bar r}{\sigma^2}\right).
+  R_{\text{novo}}\mid\mathbf r\sim\mathcal N(\mu_n,\ \sigma^2+\tau_n^2).
 \]
-As precisões se somam, e $\mu_n$ é a média de $\mu_0$ e $\bar r$ ponderada pelas precisões da \emph{prior} e dos dados.
+A estimativa bayesiana de $\mu$ e a média preditiva são $\mu_n$, e a variância preditiva $\sigma^2+\tau_n^2$ soma a variabilidade do RTT e a incerteza restante sobre $\mu$.
 
-\paragraph{Preditiva.}
-Escrevendo $R_{\text{novo}}=\mu+\varepsilon$, com $\mu\mid\mathbf r\sim\mathcal N(\mu_n,\tau_n^2)$ e $\varepsilon\sim\mathcal N(0,\sigma^2)$ independentes,
-\[
-  R_{\text{novo}}\mid\mathbf r\sim\mathcal N\!\left(\mu_n,\ \sigma^2+\tau_n^2\right),\qquad
-  \mathbb E[R_{\text{novo}}\mid\mathbf r]=\mu_n,\qquad
-  \mathrm{Var}[R_{\text{novo}}\mid\mathbf r]=\sigma^2+\tau_n^2 .
-\]
-A variância preditiva soma a incerteza do processo ($\sigma^2$) e a incerteza restante sobre $\mu$ ($\tau_n^2$), e nunca é menor que $\sigma^2$.
-
-\paragraph{Estimador bayesiano.} $\mathbb E[\mu\mid\mathbf r]=\mu_n$.
-
-\paragraph{Variância conhecida.}
 O enunciado manda usar $\sigma^2=\hat\sigma^2_{\text{MLE}}$.
-Aqui, $\hat\sigma^2$ é reestimado só com os dados de treino de cada cliente ($\hat\sigma^2=\frac1n\sum_i(r_i-\bar r)^2$, Seção~\ref{sec:mle-normal}), em vez de usar o valor da Tabela~\ref{tab:mle-normal}, calculado com todos os testes.
-Assim, a previsão não usa nenhuma informação do período de teste.
-A diferença é pequena (por exemplo, 10\,866,1 contra 10\,680,2~ms$^2$ no RTT de download do \texttt{client10}).
+Aqui, $\hat\sigma^2$ foi reestimado só com o treino, para a previsão não usar o período de teste; a diferença é pequena (10\,866,1 contra 10\,680,2~ms$^2$ no download do \texttt{client10}).
 
-\paragraph{Prior.}
-Usamos a mesma \emph{prior} fracamente informativa em todos os grupos e direções: $\mu_0=100$~ms e $\tau_0^2=100^2$~ms$^2$.
-Ela põe 95\% da massa entre cerca de $-96$ e $296$~ms, o que cobre RTTs de uma conexão na mesma cidade até uma intercontinental, sem favorecer nenhum valor nessa faixa.
-Os hiperparâmetros não foram tirados dos dados, para não usá-los duas vezes.
-Com cerca de 450 testes de treino, a precisão dos dados, $n/\sigma^2$, é muito maior que a da \emph{prior}, $1/\tau_0^2=10^{-4}$~ms$^{-2}$.
-O peso da \emph{prior} em $\mu_n=w\,\mu_0+(1-w)\,\bar r$, com $w=\tau_n^2/\tau_0^2$, é de 0,23\% (download) e 0,19\% (upload) no \texttt{client10}, e menor que $10^{-5}$ no \texttt{client13}, onde $\sigma^2$ é muito menor.
-Portanto, a \emph{posterior} é praticamente a mesma com qualquer \emph{prior} razoável; a sensibilidade a essa escolha é tratada na Seção~\ref{sec:mle-vs-bayes}.
-
-\paragraph{Resultados.}
-A Tabela~\ref{tab:bayes-normal} traz a \emph{posterior}, a preditiva e a média e a variância observadas no teste (com divisor $n$, como $\hat\sigma^2$).
-As Figuras~\ref{fig:bayes-normal-client10} e~\ref{fig:bayes-normal-client13} mostram, à esquerda, a \emph{prior} e a \emph{posterior} de $\mu$ e, à direita, a preditiva sobre o histograma do teste.
+A \emph{prior} é a mesma em todos os casos, $\mu_0=100$~ms e $\tau_0^2=100^2$~ms$^2$, fracamente informativa: põe 95\% da massa entre $-96$ e $296$~ms, de uma conexão na mesma cidade a uma intercontinental.
+Não usamos os dados para escolhê-la.
+Com cerca de 450 testes de treino, a precisão dos dados, $n/\sigma^2$, domina a da \emph{prior}, que pesa 0,23\% em $\mu_n$ no download do \texttt{client10} e menos de $10^{-5}$ no \texttt{client13}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Normal--Normal para o RTT (ms e ms$^2$), com \emph{prior} $\mu\sim\mathcal N(100,\ 100^2)$: estatísticas de treino, \emph{posterior} $\mathcal N(\mu_n,\tau_n^2)$, média e variância da preditiva $\mathcal N(\mu_n,\sigma^2+\tau_n^2)$, e média e variância observadas no teste.}
+  \caption{Normal--Normal para o RTT (ms e ms$^2$), com \emph{prior} $\mathcal N(100,\,100^2)$: \emph{posterior}, preditiva e média e variância observadas no teste.}
   \label{tab:bayes-normal}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/bayes_normal.tex}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={grupo,variavel,n_treino,sigma2_ms2,mu_n_ms,tau_n2_ms2,pred_var_ms2,teste_media_ms,teste_var_ms2},
+    columns/grupo/.style={grupo}, columns/variavel/.style={direcao=RTT}, columns/n_treino/.style={inteiro=$n$},
+    columns/sigma2_ms2/.style={decimal={$\sigma^2$}{1}}, columns/mu_n_ms/.style={decimal={$\mu_n$}{2}},
+    columns/tau_n2_ms2/.style={decimal={$\tau_n^2$}{3}}, columns/pred_var_ms2/.style={decimal={Var. pred.}{1}},
+    columns/teste_media_ms/.style={decimal={Média teste}{2}}, columns/teste_var_ms2/.style={decimal={Var. teste}{1}}]{bayes_normal}
 \end{table}
+
+A média preditiva acerta: a média do teste fica a menos de 0,6 desvio padrão $\tau_n$ de $\mu_n$ em todos os casos, com erros de cerca de 0,1~ms no \texttt{client13} e 2~ms no \texttt{client10} (Tabela~\ref{tab:bayes-normal}).
+A variância também acerta a ordem de grandeza, com razão entre a variância do teste e a preditiva de 0,94 a 1,49.
+Como $\tau_n^2$ é desprezível diante de $\sigma^2$, a variância preditiva é quase toda a do próprio RTT.
+A forma, porém, é a da Normal (Figuras~\ref{fig:bayes-normal-client10} e~\ref{fig:bayes-normal-client13}).
+No \texttt{client10}, a preditiva é um sino largo centrado entre os dois aglomerados, onde não há testes, com 20,0\% da massa abaixo de zero.
+O intervalo preditivo de 95\% contém todos os testes por ser largo demais para dizer algo sobre um teste individual.
+No \texttt{client13}, um único RTT de cerca de 80~ms no teste domina a variância observada, o que explica a razão de 1,49 no upload.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{bayes_normal_client10}
-  \caption{Normal--Normal para o RTT do \texttt{client10}: \emph{prior} e \emph{posterior} de $\mu$, com a média de treino e a do teste (esquerda), e preditiva sobre o histograma dos dados de teste (direita). Na escala da \emph{posterior}, a \emph{prior} é quase constante.}
+  \caption{Normal--Normal para o RTT do \texttt{client10}: \emph{prior} e \emph{posterior} de $\mu$, com as médias de treino e de teste, e preditiva sobre o histograma do teste.}
   \label{fig:bayes-normal-client10}
 \end{figure}
 
@@ -328,158 +237,89 @@ As Figuras~\ref{fig:bayes-normal-client10} e~\ref{fig:bayes-normal-client13} mos
   \label{fig:bayes-normal-client13}
 \end{figure}
 
-\paragraph{Qualidade da previsão.}
-Em média, a previsão é boa.
-No \texttt{client13}, $\mathbb E[R_{\text{novo}}\mid\mathbf r]=11{,}70$~ms no download e $12{,}96$~ms no upload, contra médias de teste de $11{,}85$ e $13{,}05$~ms, erros de 0,14 e 0,09~ms.
-No \texttt{client10}, a preditiva dá $87{,}83$ e $68{,}41$~ms, e o teste tem $85{,}80$ e $66{,}28$~ms, erros de cerca de 2~ms.
-Em todos os casos, a média do teste fica dentro da \emph{posterior} de $\mu$, a menos de 0,6 desvio padrão $\tau_n$ de $\mu_n$ (Figuras~\ref{fig:bayes-normal-client10} e~\ref{fig:bayes-normal-client13}, à esquerda).
-A variância preditiva também acerta a ordem de grandeza: a razão entre a variância do teste e a preditiva é de 0,94 e 0,94 no \texttt{client10} e de 0,95 e 1,49 no \texttt{client13}.
-Como $\tau_n^2$ é desprezível diante de $\sigma^2$ (23,3 contra 10\,866~ms$^2$ no pior caso), a variância preditiva é quase toda a variância do processo, e a incerteza sobre $\mu$ quase não conta.
-
-A forma da preditiva, porém, herda os problemas da Normal vistos na Seção~\ref{sec:mle-normal}.
-No \texttt{client10}, o RTT do teste continua dividido em dois aglomerados, perto de 10 e de 220~ms, e a preditiva é um sino largo centrado entre eles, onde não há nenhum teste.
-Ela põe 20,0\% (download) e 23,5\% (upload) da massa abaixo de zero, e o intervalo preditivo central de 95\% vai de valores negativos até mais de 250~ms e contém 100\% dos testes; ele acerta a cobertura só por ser largo demais para dizer algo útil sobre um teste individual.
-No \texttt{client13}, a preditiva cobre bem a faixa de 7 a 16~ms, mas não os valores discretos do RTT, e $\sigma^2$ é inflado por poucos testes isolados: no treino, há RTTs de 89 e 117~ms, muito acima dos demais.
-No teste, um único RTT de cerca de 80~ms (o valor fora do eixo nas Figuras) domina a variância observada, e é por isso que a razão entre as variâncias passa de 1 no upload.
-Assim, a preditiva Normal--Normal descreve bem a média do RTT, que é o que a \emph{posterior} de $\mu$ estima, mas não a distribuição de cada medição.
-
 \subsubsection{Beta--Binomial para a fração de perda}
 \label{sec:bayes-beta}
 
-\paragraph{Likelihood e prior.}
-$X_t\mid p\sim\text{Binomial}(n_t,p)$, com $n_t=1000$ fixo (Seção~\ref{sec:eda-modelos}), e \emph{prior} $p\sim\text{Beta}(a_0,b_0)$.
-
-\paragraph{Posterior.}
-Com os dados de treino $D$, $x_{\text{tot}}=\sum_t x_t$ e $n_{\text{tot}}=\sum_t n_t$,
+Com $X_t\mid p\sim\text{Binomial}(n_t,p)$, $n_t=1000$, e \emph{prior} $p\sim\text{Beta}(a_0,b_0)$, a \emph{posterior} é $p\mid D\sim\text{Beta}(a_n,b_n)$, com $a_n=a_0+x_{\text{tot}}$ e $b_n=b_0+(n_{\text{tot}}-x_{\text{tot}})$.
+A preditiva para as perdas em um novo teste com $n_\star=1000$ pacotes é a Beta--Binomial,
 \[
-  p(p\mid D)\propto p^{x_{\text{tot}}}(1-p)^{n_{\text{tot}}-x_{\text{tot}}}\cdot p^{a_0-1}(1-p)^{b_0-1}
-  =p^{a_0+x_{\text{tot}}-1}(1-p)^{b_0+n_{\text{tot}}-x_{\text{tot}}-1},
+  P(X_{\text{novo}}=k\mid D)=\binom{n_\star}{k}\frac{\mathrm B(a_n+k,\ b_n+n_\star-k)}{\mathrm B(a_n,b_n)},\qquad
+  \mathbb E[X_{\text{novo}}\mid D]=n_\star\frac{a_n}{a_n+b_n},
 \]
-que é o núcleo de uma Beta: $p\mid D\sim\text{Beta}(a_n,b_n)$, com
 \[
-  a_n=a_0+x_{\text{tot}},\qquad b_n=b_0+(n_{\text{tot}}-x_{\text{tot}}).
+  \mathrm{Var}[X_{\text{novo}}\mid D]=n_\star\frac{a_nb_n(a_n+b_n+n_\star)}{(a_n+b_n)^2(a_n+b_n+1)},
 \]
+e a estimativa bayesiana de $p$ é $\mathbb E[p\mid D]=a_n/(a_n+b_n)$, que também é a fração de perda prevista.
 
-\paragraph{Preditiva.}
-Para um novo período com $n_\star$ pacotes, integrando a Binomial sobre a \emph{posterior},
-\begin{align*}
-  P(X_{\text{novo}}=k\mid D)&=\int_0^1\binom{n_\star}{k}p^k(1-p)^{n_\star-k}\,\frac{p^{a_n-1}(1-p)^{b_n-1}}{\mathrm B(a_n,b_n)}\,dp\\
-  &=\binom{n_\star}{k}\frac{\mathrm B(a_n+k,\ b_n+n_\star-k)}{\mathrm B(a_n,b_n)},
-\end{align*}
-para $k=0,1,\dots,n_\star$, que é a distribuição Beta--Binomial. Seus momentos são
-\begin{gather*}
-  \mathbb E[X_{\text{novo}}\mid D]=n_\star\frac{a_n}{a_n+b_n},\qquad
-  \mathbb E\!\left[\frac{X_{\text{novo}}}{n_\star}\,\middle|\,D\right]=\frac{a_n}{a_n+b_n},\\
-  \mathrm{Var}[X_{\text{novo}}\mid D]=n_\star\frac{a_n b_n(a_n+b_n+n_\star)}{(a_n+b_n)^2(a_n+b_n+1)}.
-\end{gather*}
-
-\paragraph{Estimador bayesiano.} $\mathbb E[p\mid D]=a_n/(a_n+b_n)$, a média da \emph{posterior} Beta.
-
-\paragraph{Contagens e prior.}
-Como na Seção~\ref{sec:mle-binomial}, cada teste conta como $n_t=1000$ pacotes, e a fração de perda vira a contagem $x_t=\operatorname{round}(1000\,p_t)$.
-O novo período previsto é um teste, com $n_\star=n_t=1000$ pacotes.
-No treino, o \texttt{client10} tem 465 testes, ou seja, $n_{\text{tot}}=465\,000$ pacotes e $x_{\text{tot}}=6130$ perdas; o \texttt{client13} tem 451 testes, $n_{\text{tot}}=451\,000$ e $x_{\text{tot}}=23\,980$.
-Usamos a \emph{prior} uniforme $p\sim\text{Beta}(1,1)$, não informativa: todas as probabilidades de perda em $[0,1]$ são igualmente plausíveis antes dos dados.
-Em $a_n=a_0+x_{\text{tot}}$ e $b_n=b_0+(n_{\text{tot}}-x_{\text{tot}})$, ela equivale a uma perda e um sucesso a mais, o que não pesa diante de centenas de milhares de pacotes.
-
-\paragraph{Resultados.}
-A Tabela~\ref{tab:bayes-beta} traz a \emph{posterior}, a média e a variância da preditiva para as contagens e a média e a variância das contagens do teste (com divisor $n$).
-A Figura~\ref{fig:bayes-beta} compara a pmf preditiva com a frequência das contagens do teste.
+Usamos a \emph{prior} uniforme $\text{Beta}(1,1)$, não informativa, que equivale a uma perda e um pacote entregue a mais, contra $n_{\text{tot}}=465\,000$ pacotes no treino do \texttt{client10} e $451\,000$ no do \texttt{client13}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Beta--Binomial para a perda, com $n_t=n_\star=1000$ pacotes por teste e \emph{prior} $\text{Beta}(1,1)$: totais do treino, \emph{posterior} $\text{Beta}(a_n,b_n)$, média e variância da preditiva para a contagem de perdas, e média e variância das contagens do teste.}
+  \caption{Beta--Binomial para as perdas por teste ($n_t=n_\star=1000$), com \emph{prior} $\text{Beta}(1,1)$: totais do treino, \emph{posterior}, preditiva e média e variância das contagens no teste.}
   \label{tab:bayes-beta}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/bayes_beta.tex}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={grupo,n_tot,x_tot,a_n,b_n,media_posterior_p,pred_media_x,pred_var_x,teste_media_x,teste_var_x},
+    columns/grupo/.style={grupo}, columns/n_tot/.style={inteiro=$n_{\text{tot}}$}, columns/x_tot/.style={inteiro=$x_{\text{tot}}$},
+    columns/a_n/.style={inteiro=$a_n$}, columns/b_n/.style={inteiro=$b_n$}, columns/media_posterior_p/.style={decimal={$\mathbb E[p\mid D]$}{5}},
+    columns/pred_media_x/.style={decimal={Média pred.}{2}}, columns/pred_var_x/.style={decimal={Var. pred.}{2}},
+    columns/teste_media_x/.style={decimal={Média teste}{2}}, columns/teste_var_x/.style={decimal={Var. teste}{1}}]{bayes_beta}
 \end{table}
+
+No \texttt{client13}, a perda prevista acerta a média do teste (53,17 perdas por teste contra 53,82).
+No \texttt{client10}, a perda subiu no período de teste (18,52 contra 13,18 previstas), e a \emph{posterior}, com desvio padrão de 0,00017, não admite essa mudança.
+A variância é onde a previsão mais falha (Figura~\ref{fig:bayes-beta}).
+Com $a_n+b_n$ na casa das centenas de milhares, a variância preditiva é quase a da Binomial, e a do teste é 78,5 vezes maior no \texttt{client10} e 3,0 vezes no \texttt{client13}.
+É o excesso de dispersão visto no MLE: a \emph{prior} conjugada representa a incerteza sobre um $p$ comum a todos os testes, não a variação de $p$ entre testes.
+No \texttt{client10}, 55,8\% dos testes do período de teste não têm perda, e o intervalo preditivo de 95\% (de 7 a 21 perdas) contém só 8,0\% deles.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{bayes_beta}
-  \caption{Preditiva Beta--Binomial ($n_\star=1000$) contra a frequência relativa das contagens de perda no teste, para \texttt{client10} (azul) e \texttt{client13} (laranja).}
+  \caption{Preditiva Beta--Binomial ($n_\star=1000$) e frequência das contagens de perda no teste, para o \texttt{client10} (azul) e o \texttt{client13} (laranja).}
   \label{fig:bayes-beta}
 \end{figure}
-
-\paragraph{Qualidade da previsão.}
-A fração de perda prevista é $\mathbb E[X_{\text{novo}}/n_\star\mid D]=\mathbb E[p\mid D]$: 0,01318 no \texttt{client10} e 0,05317 no \texttt{client13}.
-No \texttt{client13}, ela acerta a média do teste (0,05382, ou 53,82 perdas contra 53,17 previstas).
-No \texttt{client10}, a perda média do teste é 0,01852 (18,52 perdas contra 13,18), pois a perda aumentou no fim de agosto (Seção~\ref{sec:bayes-divisao}).
-A \emph{posterior} não admite essa mudança: seu desvio padrão é de 0,00017, e a média do teste fica a cerca de 32 desvios padrão de $\mathbb E[p\mid D]$.
-
-A variância é onde a previsão mais falha.
-A variância preditiva das contagens é 13,04 no \texttt{client10} e 50,46 no \texttt{client13}, quase igual à variância Binomial $n_\star\hat p(1-\hat p)$, porque, com $a_n+b_n$ na casa das centenas de milhares, o fator $(a_n+b_n+n_\star)/(a_n+b_n+1)$ é praticamente 1, e a incerteza sobre $p$ quase não soma.
-As variâncias observadas no teste são 1023,67 e 153,84, isto é, 78,5 e 3,0 vezes as preditivas.
-É o excesso de dispersão já visto no MLE (Seção~\ref{sec:mle-binomial}): a \emph{likelihood} supõe o mesmo $p$ em todos os testes, e a \emph{prior} conjugada só representa a incerteza sobre esse $p$ comum, não a variação de $p$ de um teste para outro.
-Na Figura~\ref{fig:bayes-beta}, isso aparece com clareza no \texttt{client10}: a preditiva é um sino estreito em torno de 13 perdas, enquanto 55,8\% dos testes do período de teste não têm nenhuma perda (probabilidade preditiva de $1{,}7\times10^{-6}$) e os outros se espalham até mais de 130 perdas.
-O intervalo preditivo central de 95\% (de 7 a 21 perdas) contém só 8,0\% dos testes.
-No \texttt{client13}, o sino da preditiva está no lugar certo, mas é estreito demais: o intervalo de 95\% (de 40 a 67 perdas) contém 77,2\% dos testes.
-Portanto, a Beta--Binomial serve para estimar a perda média, mas subestima muito a incerteza sobre a perda de um teste individual.
 
 \subsubsection{Gamma--Gamma para o throughput}
 \label{sec:bayes-gamma}
 
-\paragraph{Likelihood e prior.}
-$y_i\mid\beta\sim\text{Gamma}(k,\beta)$, i.i.d., com \emph{shape} $k$ conhecido e igual a $\hat k_{\text{MLE}}$ (Seção~\ref{sec:mle-gamma}); \emph{prior} $\beta\sim\text{Gamma}(a_0,b_0)$, também com $b_0$ como \emph{rate}.
-
-\paragraph{Posterior.}
+Com $y_i\mid\beta\sim\text{Gamma}(k,\beta)$, $k$ conhecido, e \emph{prior} $\beta\sim\text{Gamma}(a_0,b_0)$, a \emph{posterior} é $\beta\mid\mathbf y\sim\text{Gamma}(a_n,b_n)$, com $a_n=a_0+nk$ e $b_n=b_0+\sum_i y_i$, e a estimativa bayesiana é $\mathbb E[\beta\mid\mathbf y]=a_n/b_n$.
+A preditiva é uma Beta-prime$(k,a_n)$ escalada por $b_n$,
 \[
-  p(\beta\mid\mathbf y)\propto\prod_{i=1}^{n}\beta^k e^{-\beta y_i}\cdot\beta^{a_0-1}e^{-b_0\beta}
-  =\beta^{a_0+nk-1}e^{-(b_0+\sum_i y_i)\beta},
+  p(y_{\text{novo}}\mid\mathbf y)=\frac{\Gamma(k+a_n)}{\Gamma(k)\Gamma(a_n)}\frac{1}{b_n}\left(\frac{y_{\text{novo}}}{b_n}\right)^{k-1}\left(1+\frac{y_{\text{novo}}}{b_n}\right)^{-(k+a_n)},
 \]
-que é o núcleo de uma Gamma: $\beta\mid\mathbf y\sim\text{Gamma}(a_n,b_n)$, com
 \[
-  a_n=a_0+nk,\qquad b_n=b_0+\sum_{i=1}^{n}y_i,\qquad
-  \mathbb E[\beta\mid\mathbf y]=\frac{a_n}{b_n},\qquad \mathrm{Var}[\beta\mid\mathbf y]=\frac{a_n}{b_n^2}.
+  \mathbb E[Y_{\text{novo}}\mid\mathbf y]=\frac{k\,b_n}{a_n-1},\qquad
+  \mathrm{Var}[Y_{\text{novo}}\mid\mathbf y]=\frac{k\,(k+a_n-1)\,b_n^2}{(a_n-1)^2(a_n-2)},
 \]
+que existem para $a_n>1$ e $a_n>2$; aqui $a_n$ passa de 660 em todos os casos.
 
-\paragraph{Preditiva.}
-Integrando a densidade Gamma sobre a \emph{posterior} e usando $\int_0^\infty\beta^{c-1}e^{-d\beta}\,d\beta=\Gamma(c)/d^{c}$,
-\begin{align*}
-  p(y_{\text{novo}}\mid\mathbf y)&=\int_0^\infty\frac{\beta^k}{\Gamma(k)}y_{\text{novo}}^{k-1}e^{-\beta y_{\text{novo}}}\,\frac{b_n^{a_n}}{\Gamma(a_n)}\beta^{a_n-1}e^{-b_n\beta}\,d\beta
-  =\frac{b_n^{a_n}\,y_{\text{novo}}^{k-1}}{\Gamma(k)\,\Gamma(a_n)}\cdot\frac{\Gamma(k+a_n)}{(b_n+y_{\text{novo}})^{k+a_n}}\\
-  &=\frac{\Gamma(k+a_n)}{\Gamma(k)\,\Gamma(a_n)}\frac{1}{b_n}\left(\frac{y_{\text{novo}}}{b_n}\right)^{k-1}\left(1+\frac{y_{\text{novo}}}{b_n}\right)^{-(k+a_n)},
-\end{align*}
-para $y_{\text{novo}}>0$: uma Beta-prime$(k,a_n)$ escalada por $b_n$ (Equação~(23) do enunciado).
-A média e a variância saem das leis da esperança e da variância totais, com $\mathbb E[Y\mid\beta]=k/\beta$, $\mathrm{Var}[Y\mid\beta]=k/\beta^2$ e, para $\beta\sim\text{Gamma}(a_n,b_n)$, $\mathbb E[\beta^{-1}]=\frac{b_n}{a_n-1}$ e $\mathbb E[\beta^{-2}]=\frac{b_n^2}{(a_n-1)(a_n-2)}$:
-\begin{align*}
-  \mathbb E[Y_{\text{novo}}\mid\mathbf y]&=k\,\mathbb E[\beta^{-1}]=\frac{k\,b_n}{a_n-1}\quad(a_n>1),\\
-  \mathrm{Var}[Y_{\text{novo}}\mid\mathbf y]&=k\,\mathbb E[\beta^{-2}]+k^2\,\mathrm{Var}[\beta^{-1}]
-  =\frac{k\,(k+a_n-1)\,b_n^2}{(a_n-1)^2\,(a_n-2)}\quad(a_n>2).
-\end{align*}
-Como $a_n=a_0+nk$ e $n$ é grande, as duas condições valem com folga.
-
-\paragraph{Estimador bayesiano.} $\mathbb E[\beta\mid\mathbf y]=a_n/b_n$.
-
-\paragraph{Shape conhecido.}
-Como no RTT, $k=\hat k_{\text{MLE}}$ é reestimado só com os dados de treino de cada cliente (Seção~\ref{sec:mle-gamma}), para a previsão não usar o período de teste.
-No \texttt{client10}, $\hat k$ muda pouco (1,419 no treino contra 1,301 com todos os dados, no download); no \texttt{client13}, $\hat k$ é muito sensível a poucos testes lentos, como visto na Seção~\ref{sec:mle-gamma}, e passa de 348,8 para 307,4 no download e de 173,1 para 132,5 no upload.
-
-\paragraph{Prior.}
-O throughput está em Mbps, então $\beta$ está em Mbps$^{-1}$ e o hiperparâmetro $b_0$, que é a taxa da \emph{prior} sobre $\beta$, está em Mbps.
-Usamos a mesma \emph{prior} fracamente informativa em todos os grupos e direções: $a_0=1$ e $b_0=100$~Mbps, isto é, uma exponencial com $\mathbb E[\beta]=a_0/b_0=0{,}01$~Mbps$^{-1}$.
-Com $k$ próximo de 1, isso corresponde a um throughput médio $k/\beta$ da ordem de 100~Mbps, mas a cauda longa da exponencial admite valores de $\beta$ muito diferentes.
-Em $a_n=a_0+nk$ e $b_n=b_0+\sum_i y_i$, a \emph{prior} vale como uma unidade de \emph{shape} e 100~Mbps de throughput somados, contra $nk\ge 660$ e somas de dezenas de milhares de Mbps no treino; logo, ela quase não pesa.
-
-\paragraph{Resultados.}
-A Tabela~\ref{tab:bayes-gamma} traz a \emph{posterior}, a média e a variância da preditiva e a média e a variância do teste (com divisor $n$).
-Em todos os casos $a_n$ passa de 660, então as condições $a_n>1$ e $a_n>2$ das Equações~(24) e~(25) valem com folga.
-As Figuras~\ref{fig:bayes-gamma-client10} e~\ref{fig:bayes-gamma-client13} mostram a densidade preditiva sobre o histograma do teste.
+Como no RTT, $k=\hat k_{\text{MLE}}$ foi reestimado só com o treino.
+No \texttt{client13}, isso muda bastante o valor, de 348,8 para 307,4 no download, pela sensibilidade de $\hat k$ a poucos testes lentos.
+A \emph{prior} é $\text{Gamma}(1,\ 100~\text{Mbps})$ em todos os casos, uma exponencial com $\mathbb E[\beta]=0{,}01$~Mbps$^{-1}$, que, com $k$ perto de 1, corresponde a um throughput médio da ordem de 100~Mbps.
+Ela equivale a somar 1 a $nk\ge660$ e 100~Mbps a somas de dezenas de milhares de Mbps, e quase não pesa.
 
 \begin{table}[htbp]
   \centering
-  \caption{Gamma--Gamma para o throughput (Mbps), com \emph{prior} $\beta\sim\text{Gamma}(1,\ 100~\text{Mbps})$: $\hat k$ do treino, \emph{posterior} $\text{Gamma}(a_n,b_n)$ de $\beta$ (Mbps$^{-1}$), média e variância (Mbps$^2$) da preditiva Beta-prime e média e variância observadas no teste.}
+  \caption{Gamma--Gamma para o throughput (Mbps), com \emph{prior} $\text{Gamma}(1,\,100~\text{Mbps})$: $k$ do treino, \emph{posterior} de $\beta$ (Mbps$^{-1}$), preditiva e média e variância observadas no teste.}
   \label{tab:bayes-gamma}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/bayes_gamma.tex}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={grupo,variavel,k,a_n,b_n_mbps,media_posterior_beta,pred_media_mbps,pred_var_mbps2,teste_media_mbps,teste_var_mbps2},
+    columns/grupo/.style={grupo}, columns/variavel/.style={direcao=Direção}, columns/k/.style={decimal={$k$}{2}},
+    columns/a_n/.style={decimal={$a_n$}{0}}, columns/b_n_mbps/.style={decimal={$b_n$}{0}},
+    columns/media_posterior_beta/.style={decimal={$\mathbb E[\beta\mid\mathbf y]$}{5}},
+    columns/pred_media_mbps/.style={decimal={Média pred.}{1}}, columns/pred_var_mbps2/.style={decimal={Var. pred.}{0}},
+    columns/teste_media_mbps/.style={decimal={Média teste}{1}}, columns/teste_var_mbps2/.style={decimal={Var. teste}{0}}]{bayes_gamma}
 \end{table}
+
+A média preditiva acerta no \texttt{client13} (594,3 contra 593,5~Mbps no download) e no upload do \texttt{client10}.
+No download do \texttt{client10}, erra por 49,3~Mbps, porque o throughput caiu no período de teste.
+Ao contrário da perda, a variância preditiva é maior que a do teste, de 1,6 a 5,4 vezes.
+O throughput fica logo abaixo de um teto, com cauda para a esquerda, e a Gamma tem cauda para a direita, então a preditiva põe massa acima do teto, onde não há testes: no download do \texttt{client10}, o intervalo de 95\% vai até 787~Mbps, contra um máximo observado de cerca de 425~Mbps (Figuras~\ref{fig:bayes-gamma-client10} e~\ref{fig:bayes-gamma-client13}).
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{bayes_gamma_client10}
-  \caption{Preditiva Gamma--Gamma (Beta-prime escalada) sobre o histograma do throughput de download (esquerda) e upload (direita) do \texttt{client10} no período de teste.}
+  \caption{Preditiva Gamma--Gamma sobre o histograma do throughput de download e de upload do \texttt{client10} no período de teste.}
   \label{fig:bayes-gamma-client10}
 \end{figure}
 
@@ -490,37 +330,10 @@ As Figuras~\ref{fig:bayes-gamma-client10} e~\ref{fig:bayes-gamma-client13} mostr
   \label{fig:bayes-gamma-client13}
 \end{figure}
 
-\paragraph{Qualidade da previsão.}
-No \texttt{client13} e no upload do \texttt{client10}, a média preditiva acerta: 594,3 contra 593,5~Mbps e 294,5 contra 295,9~Mbps no \texttt{client13}, e 37,6 contra 37,3~Mbps no upload do \texttt{client10}.
-No download do \texttt{client10}, a preditiva dá 246,7~Mbps e o teste tem 197,4~Mbps, um erro de 49,3~Mbps, pois o download caiu no fim de agosto (Seção~\ref{sec:bayes-divisao}).
-A \emph{posterior} de $\beta$ é concentrada demais para acompanhar essa mudança, como na perda.
-
-Ao contrário da perda, a variância preditiva é maior que a observada no teste: as razões entre a variância do teste e a preditiva são 0,63 e 0,53 no \texttt{client10} e 0,41 e 0,18 no \texttt{client13}.
-Por isso, o intervalo preditivo central de 95\% contém de 95\% a 99\% dos testes.
-A razão é a forma dos dados: o throughput de cada cliente tem um teto, o limite do plano contratado ou do enlace (o maior valor é cerca de 425~Mbps no download e 46,5~Mbps no upload do \texttt{client10}, e cerca de 601 e 303~Mbps no \texttt{client13}, no treino e no teste).
-A maioria dos testes fica logo abaixo desse teto, e a cauda se estende para a esquerda.
-A Gamma, por sua vez, tem cauda à direita, então a preditiva põe massa acima do teto, onde não há nenhum teste: no download do \texttt{client10}, o intervalo de 95\% vai até 787~Mbps; no \texttt{client13}, a preditiva é um sino quase simétrico em volta de um pico muito mais estreito (Figura~\ref{fig:bayes-gamma-client13}).
-No download do \texttt{client10}, a preditiva também não reproduz os dois grupos de testes, perto de 50 e de 420~Mbps (Figura~\ref{fig:bayes-gamma-client10}).
-Assim, a média preditiva é boa quando o período de teste se parece com o de treino, mas a distribuição preditiva tem a forma errada, e a incerteza que ela indica não corresponde à dos dados.
-
 \subsubsection{Comparação entre MLE e Bayes}
 \label{sec:mle-vs-bayes}
 
-A Tabela~\ref{tab:mle-vs-bayes} compara a estimativa bayesiana, a média da \emph{posterior} $\mathbb E[\theta\mid\text{treino}]$, com dois MLEs: o dos mesmos dados de treino e o de todos os testes do cliente (Seção~\ref{sec:mle-resultados}).
-O primeiro isola o efeito da \emph{prior}, pois as duas estimativas usam exatamente os mesmos dados; o segundo mostra também quanto o treino difere do período completo.
-Para $\beta$, o MLE com $k$ fixo é $\hat\beta=k/\bar y$; no treino, usamos o mesmo $\hat k$ do treino que entra na \emph{posterior}.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Estimativas pontuais: MLE com todos os testes e com o treino, média da \emph{posterior} com o treino, diferenças absoluta e relativa entre a média da \emph{posterior} e o MLE do treino, diferença relativa ao MLE com todos os testes e peso $w$ da \emph{prior} (definido abaixo). $D$ são os dados de treino; $\mu$ em ms e $\beta$ em Mbps$^{-1}$.}
-  \label{tab:mle-vs-bayes}
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \input{../outputs/tables/mle_vs_bayes.tex}
-\end{table}
-
-\paragraph{Por que as estimativas coincidem.}
-Nos três modelos, a média da \emph{posterior} é uma média ponderada entre a média da \emph{prior} e o MLE:
+Nos três modelos, a média da \emph{posterior} é uma média ponderada entre a média da \emph{prior} e o MLE dos mesmos dados de treino:
 \[
   \mu_n=w\,\mu_0+(1-w)\,\bar r,\quad w=\frac{\tau_n^2}{\tau_0^2};\qquad
   \mathbb E[p\mid D]=w\,\frac{a_0}{a_0+b_0}+(1-w)\,\frac{x_{\text{tot}}}{n_{\text{tot}}},\quad w=\frac{a_0+b_0}{a_n+b_n};
@@ -528,37 +341,25 @@ Nos três modelos, a média da \emph{posterior} é uma média ponderada entre a 
 \[
   \mathbb E[\beta\mid\mathbf y]=w\,\frac{a_0}{b_0}+(1-w)\,\frac{k}{\bar y},\quad w=\frac{b_0}{b_n}.
 \]
-O peso $w$ da \emph{prior} é a razão entre a informação que ela carrega (a precisão $1/\tau_0^2$, as $a_0+b_0$ pseudo-observações ou os $b_0$ Mbps somados) e a informação total, e vai a zero quando $n$ cresce.
-Com cerca de 450 testes de treino e \emph{priors} vagas, $w$ fica abaixo de 0,6\% em todos os casos e abaixo de $10^{-5}$ no RTT do \texttt{client13} e na perda.
-Por isso, a diferença relativa entre a média da \emph{posterior} e o MLE do treino é no máximo 0,55\% (o $\beta$ do upload do \texttt{client10}) e, na maioria dos casos, menor que 0,1\%.
-Ela tem o sinal esperado, com a estimativa puxada em direção à média da \emph{prior}: o $\mu$ do RTT sobe em direção a 100~ms, e o $\beta$ do upload do \texttt{client10}, cujo MLE (0,249~Mbps$^{-1}$) está longe da média da \emph{prior} (0,01~Mbps$^{-1}$), é o que mais se desloca.
-O peso é maior no \texttt{client10} que no \texttt{client13} para o RTT porque, com $\sigma^2$ mais de 300 vezes maior, cada teste informa menos sobre $\mu$.
-Nessas condições, a \emph{prior} quase não importa, e as duas abordagens dão a mesma estimativa pontual; a diferença está na interpretação e no que vem junto: a \emph{posterior} dá uma distribuição para o parâmetro e, a partir dela, a preditiva.
+O peso $w$ da \emph{prior} é a fração da informação total que ela carrega e vai a zero quando $n$ cresce.
+Com cerca de 450 testes de treino e \emph{priors} vagas, $w$ fica abaixo de 0,6\% em todos os casos (Tabela~\ref{tab:mle-vs-bayes}).
+A média da \emph{posterior} difere do MLE do treino em no máximo 0,55\% (o $\beta$ do upload do \texttt{client10}, cujo MLE está mais longe da média da \emph{prior}), sempre na direção da \emph{prior}.
+Com esse volume de dados, MLE e Bayes dão a mesma estimativa pontual; o que a abordagem bayesiana acrescenta é a distribuição do parâmetro e, a partir dela, a preditiva.
 
-\paragraph{Sensibilidade à prior.}
-Para ver a partir de quando a \emph{prior} passa a importar, refizemos as \emph{posteriors} mantendo o centro de cada \emph{prior} ($\mu_0=100$~ms, $p_0=a_0/(a_0+b_0)=1/2$ e $\beta_0=a_0/b_0=0{,}01$~Mbps$^{-1}$) e aumentando a sua força $n_0$, medida em testes equivalentes:
-$\tau_0^2=\sigma^2/n_0$ na Normal, $a_0+b_0=n_0\,n_t$ na Beta, e $a_0=n_0k$, $b_0=n_0k/\beta_0$ na Gamma ($n_0$ testes com média $k/\beta_0$).
-Na Normal e na Beta, o peso da \emph{prior} fica exatamente $w=n_0/(n_0+n)$.
-A Figura~\ref{fig:prior-sensibilidade} mostra a média da \emph{posterior} em função de $n_0$, para o RTT de download, a perda e o $\beta$ do download.
-As \emph{priors} usadas nas seções anteriores equivalem a $n_0$ de 0,002 a 1,1 testes (os pontos na figura), contra cerca de 450 testes de treino.
-
-\begin{figure}[htbp]
+\begin{table}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{prior_sensitivity}
-  \caption{Média da \emph{posterior} em função da força da \emph{prior} $n_0$ (em testes equivalentes, escala log), com o centro da \emph{prior} fixo: Normal (RTT de download), Beta--Binomial (perda) e Gamma--Gamma ($\beta$ do download). Linha tracejada: MLE do treino; pontilhada: média da \emph{prior}; linha vertical cinza: número de testes de treino; ponto: \emph{prior} usada nas Seções~\ref{sec:bayes-normal}--\ref{sec:bayes-gamma}.}
-  \label{fig:prior-sensibilidade}
-\end{figure}
+  \caption{MLE do treino, média da \emph{posterior} (treino), diferença relativa entre eles e peso $w$ da \emph{prior}; $\mu$ em ms e $\beta$ em Mbps$^{-1}$.}
+  \label{tab:mle-vs-bayes}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={parametro,grupo,variavel,mle_treino,media_posterior,dif_rel,peso_prior},
+    columns/parametro/.style={string type, column type=l, column name=Parâmetro, string replace={mu}{$\mu$}, string replace={p}{$p$}, string replace={beta}{$\beta$}},
+    columns/grupo/.style={grupo}, columns/variavel/.style={string type, column type=l, column name=Variável,
+      string replace={download_mbps}{download}, string replace={upload_mbps}{upload}, string replace={rtt_download_ms}{RTT download},
+      string replace={rtt_upload_ms}{RTT upload}, string replace={loss_fraction}{perda}},
+    columns/mle_treino/.style={decimal={MLE}{5}}, columns/media_posterior/.style={decimal={Posterior}{5}},
+    columns/dif_rel/.style={cientifico={Dif. rel.}{1}}, columns/peso_prior/.style={cientifico={$w$}{1}}]{mle_vs_bayes}
+\end{table}
 
-Na Normal e na Beta, a média da \emph{posterior} só sai do MLE quando a \emph{prior} vale dezenas de testes: com $n_0=10$, ela percorre cerca de 2\% do caminho até a média da \emph{prior}; com $n_0=100$, cerca de 18\% (no \texttt{client13}, $\mu_n$ vai de 11,70 para 27,73~ms); com $n_0=n$, metade; e com $n_0=10\,000$, cerca de 96\%.
-Na Gamma do \texttt{client10}, o comportamento é parecido (11\% com $n_0=100$).
-Na Gamma do \texttt{client13}, a \emph{prior} pesa muito mais por teste equivalente: com $n_0=10$, a média da \emph{posterior} já percorreu 53\% do caminho, e com $n_0=100$, 92\%.
-Isso acontece porque o peso é $w=b_0/(b_0+\sum_i y_i)$, e cada teste equivalente soma $k/\beta_0$ ao $b_0$: com $\hat k=307{,}4$, a \emph{prior} centrada em $\beta_0=0{,}01$~Mbps$^{-1}$ descreve testes de cerca de 30\,000~Mbps, 50 vezes o throughput real do cliente.
-Uma \emph{prior} mal centrada pesa mais quanto mais longe dos dados ela está; com a \emph{prior} vaga usada ($n_0=0{,}003$), esse efeito continua desprezível.
-Em resumo, com o volume de dados deste trabalho, só uma \emph{prior} que valha da ordem de centenas de testes mudaria as conclusões.
-
-\paragraph{Treino contra o período completo.}
-As diferenças em relação ao MLE com todos os testes são bem maiores que as causadas pela \emph{prior}, e vêm dos dados, não do método.
-No \texttt{client10}, a perda média do treino (0,01318) é 10,8\% menor que a do mês inteiro (0,01478), porque a perda subiu no período de teste (Seção~\ref{sec:bayes-divisao}).
-No \texttt{client13}, o $\beta$ difere em 11,9\% (download) e 23,4\% (upload) do MLE de todos os testes, apesar de as médias de treino e teste serem quase iguais.
-A causa é $\hat k$: como visto na Seção~\ref{sec:mle-gamma}, ele depende muito de poucos testes lentos, e $\hat\beta=\hat k/\bar y$ herda essa instabilidade.
-Ou seja, a escolha dos dados (treino ou período completo) e a estabilidade do MLE de $k$ pesam mais na estimativa que a escolha entre MLE e Bayes.
+A \emph{prior} só passaria a importar se valesse dezenas de testes.
+Mantendo o centro de cada \emph{prior} e aumentando sua força até equivaler a $n_0$ testes, a média da \emph{posterior} percorre $n_0/(n_0+n)$ do caminho do MLE até a média da \emph{prior} na Normal e na Beta: cerca de 2\% com $n_0=10$ e 18\% com $n_0=100$.
+As \emph{priors} usadas equivalem a menos de 1,1 teste.

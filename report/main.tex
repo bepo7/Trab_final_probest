@@ -10,6 +10,37 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+
+% Tabelas lidas direto dos CSVs do pipeline (outputs/tables/).
+\pgfplotstableset{
+  col sep=comma,
+  every head row/.style={before row=\toprule, after row=\midrule},
+  every last row/.style={after row=\bottomrule},
+  /pgf/number format/use comma,
+  /pgf/number format/1000 sep={\,},
+  grupo/.style={string type, column type=l, column name=Grupo,
+    postproc cell content/.append style={/pgfplots/table/@cell content/.add={\ttfamily}{}}},
+  direcao/.style={string type, column type=l, column name={#1},
+    string replace={download_mbps}{download}, string replace={upload_mbps}{upload},
+    string replace={rtt_download_ms}{download}, string replace={rtt_upload_ms}{upload}},
+  inteiro/.style={numeric type, fixed, precision=0, column name={#1}},
+  decimal/.style 2 args={numeric type, fixed, fixed zerofill, precision=#2, column name={#1}},
+  cientifico/.style 2 args={numeric type, sci, sci zerofill, precision=#2, column name={#1}},
+}
+\newcommand{\tabela}[2][]{\pgfplotstabletypeset[#1]{../outputs/tables/#2.csv}}
+% Estatísticas descritivas: arquivo, casas decimais, estilo da variância e rótulos dos cinco quantis.
+\newcommand{\edatabela}[8]{\tabela[
+  columns={[index]1,[index]2,[index]3,[index]4,[index]5,[index]6,[index]7,[index]8,[index]9,[index]10,[index]11},
+  display columns/0/.style={grupo}, display columns/1/.style={inteiro=$n$},
+  display columns/2/.style={decimal={Média}{#2}}, display columns/3/.style={decimal={Mediana}{#2}},
+  display columns/4/.style={#3}, display columns/5/.style={decimal={DP}{#2}},
+  display columns/6/.style={decimal={#4}{#2}}, display columns/7/.style={decimal={#5}{#2}},
+  display columns/8/.style={decimal={#6}{#2}}, display columns/9/.style={decimal={#7}{#2}},
+  display columns/10/.style={decimal={#8}{#2}},
+  every row no 13/.style={before row=\midrule}, every row no 20/.style={before row=\midrule},
+]{#1}}
 
 \graphicspath{{../outputs/figures/}}
 
@@ -23,6 +54,7 @@
 \begin{document}
 \maketitle
 \tableofcontents
+\newpage
 
 \part{Estatística descritiva, máxima verossimilhança e inferência bayesiana}
 \input{secoes/introducao}
