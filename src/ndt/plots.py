@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ndt.bayes import BetaBinomial, NormalNormal
+from ndt.bayes import BetaBinomial, GammaGamma, NormalNormal
 from ndt.data import VARIABLES
 from ndt.eda import INFO
 from ndt.groups import Group
@@ -257,6 +257,37 @@ def bayes_beta(fits: dict[str, BetaBinomial], tests: dict[str, np.ndarray], colo
         ax.set_title(f"{group}: teste ($n={len(x)}${note})", color=TEXT)
         ax.set_xlabel(f"Pacotes perdidos em $n_t={fit.n_star}$")
         ax.set_ylabel("Probabilidade")
+        ax.grid(axis="x", visible=False)
+        ax.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
+    return fig
+
+
+def bayes_gamma(fits: dict[str, GammaGamma], tests: dict[str, np.ndarray], title: str, color: str) -> plt.Figure:
+    """One panel per throughput variable: Beta-prime predictive density over the histogram of the test data."""
+    fig, axes = plt.subplots(1, len(fits), figsize=(WIDTH, 2.4), layout="constrained", squeeze=False)
+    for (variable, fit), ax in zip(fits.items(), axes[0], strict=True):
+        x = tests[variable]
+        predictive = fit.predictive()
+        lo, hi = np.quantile(x, [TRIM, 1 - TRIM])
+        lo, hi = min(lo, predictive.ppf(0.005)), max(hi, predictive.ppf(0.995))
+        counts, edges = np.histogram(x, bins=np.linspace(lo, hi, N_BINS + 1))
+        ax.bar(
+            edges[:-1],
+            counts / (len(x) * np.diff(edges)),
+            width=np.diff(edges),
+            align="edge",
+            color=color,
+            edgecolor="white",
+            linewidth=0.4,
+            label="teste",
+        )
+        grid = np.linspace(max(lo, 1e-9), hi, 400)
+        ax.plot(grid, predictive.pdf(grid), color=TEXT, linewidth=1.5, label="preditiva")
+        outside = int(np.sum((x < lo) | (x > hi)))
+        note = f"; {outside} fora do eixo" if outside else ""
+        ax.set_title(f"{title}: teste ($n={len(x)}${note})", color=TEXT)
+        ax.set_xlabel(axis_label(variable))
+        ax.set_ylabel("Densidade")
         ax.grid(axis="x", visible=False)
         ax.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
     return fig

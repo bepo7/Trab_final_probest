@@ -22,6 +22,27 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #14 — Inferência Gamma–Gamma para o throughput com preditiva vs teste (PR #39, 2026-12-09)
+
+**O que foi feito.** Em `src/ndt/bayes.py`: `GammaGamma` (`a_n`, `b_n`, `posterior_mean`, `predictive_mean`, `predictive_var` pelas Eqs. (20)–(25), com erro se $a_n\le1$ ou $a_n\le2$; `predictive()` = `scipy.stats.betaprime(k, a_n, scale=b_n)`) e `gamma_gamma(y, a0, b0, k=None)`, com $k$ = MLE de `y` por padrão. A etapa `bayes_gamma_step` usa o treino de `split.split_group` e compara com o teste. Figuras `plots.bayes_gamma`: densidade preditiva sobre o histograma do teste. Texto em "Gamma–Gamma para o throughput" (Seção 4.2.3). Testes: média e variância preditivas conferem com a `betaprime` escalada e com simulação (β da *posterior*, depois y; semente fixa).
+
+**Fórmulas.** $a_n=a_0+nk$, $b_n=b_0+\sum_i y_i$, $\mathbb E[\beta\mid\mathbf y]=a_n/b_n$, $\mathbb E[Y_{\text{novo}}\mid\mathbf y]=\frac{kb_n}{a_n-1}$, $\mathrm{Var}[Y_{\text{novo}}\mid\mathbf y]=\frac{k(k+a_n-1)b_n^2}{(a_n-1)^2(a_n-2)}$.
+
+**Resultados.** `outputs/tables/bayes_gamma.{csv,tex}`, `outputs/figures/bayes_gamma_{client10,client13}.pdf`.
+
+| Grupo | Direção | $\hat k$ treino | $a_n$ | $b_n$ (Mbps) | $\mathbb E[\beta\mid\mathbf y]$ | $\mathbb E[Y]$ | Var$[Y]$ | Média teste | Var. teste |
+|---|---|---|---|---|---|---|---|---|---|
+| client10 | download | 1,419 | 661,0 | 114725 | 0,00576 | 246,7 | 43047 | 197,4 | 27113 |
+| client10 | upload | 9,292 | 4321,6 | 17471 | 0,24736 | 37,6 | 152 | 37,3 | 80 |
+| client13 | download | 307,4 | 138634 | 268048 | 0,51720 | 594,3 | 1152 | 593,5 | 467 |
+| client13 | upload | 132,5 | 59753 | 132817 | 0,44989 | 294,5 | 656 | 295,9 | 121 |
+
+Razão var. teste / preditiva: 0,63; 0,53; 0,41; 0,18. Cobertura do intervalo de 95%: 97,0%; 95,0%; 99,5%; 99,0%.
+
+**Decisões.** $k$ = MLE **só do treino** (como $\sigma^2$ na #12); no `client13` ele cai de 348,8/173,1 (todos os dados) para 307,4/132,5. *Prior* $\beta\sim$ Gamma$(a_0=1, b_0=100$ Mbps$)$, com $b_0$ em Mbps porque $\beta$ está em Mbps$^{-1}$: exponencial com $\mathbb E[\beta]=0{,}01$ Mbps$^{-1}$ (throughput médio ~100 Mbps para $k\approx1$).
+
+**Ressalvas.** Ao contrário da perda, a preditiva **superestima** a variância: o throughput tem um teto (plano/enlace: ~425 e 46,5 Mbps no `client10`, ~601 e 303 Mbps no `client13`) e cauda à esquerda, e a Gamma tem cauda à direita, então põe massa acima do teto (intervalo de 95% até 787 Mbps no download do `client10`). Média errada em 49,3 Mbps no download do `client10` pela queda no fim de agosto.
+
 ### #13 — Inferência Beta–Binomial para a fração de perda com preditiva vs teste (PR #38, 2026-12-09)
 
 **O que foi feito.** Em `src/ndt/bayes.py`: `BetaBinomial` (`a_n`, `b_n`, `posterior_mean`, `predictive_mean`, `predictive_var` pelas fórmulas do enunciado, `posterior()`, `predictive()` = `scipy.stats.betabinom`) e `beta_binomial(counts, n_packets, a0, b0)`. A etapa `bayes_beta_step` usa as contagens `models.loss_counts` do treino de `split.split_group` e compara com as do teste. Figura `plots.bayes_beta`: pmf preditiva sobre a frequência das contagens do teste. Texto em "Beta–Binomial para a fração de perda" (Seção 4.2.2): $n_t$, $n_{\text{tot}}$, *prior*, tabela, figura e qualidade da previsão. Testes: média e variância preditivas conferem com `scipy.stats.betabinom` e com simulação (semente fixa, 400 mil sorteios).

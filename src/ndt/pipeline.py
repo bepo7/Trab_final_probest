@@ -197,6 +197,23 @@ def bayes_beta_step(ctx: Context) -> None:
     ctx.save_latex(bayes.beta_latex(table), "bayes_beta")
 
 
+def bayes_gamma_step(ctx: Context) -> None:
+    """Gamma-Gamma inference of the throughput rate (#14): posterior on the training data, predictive vs test.
+
+    k is the Gamma MLE shape of the training data of each group, so the prediction ignores the test period.
+    """
+    fits = {}
+    for group, color in zip(groups.PART1, plots.COLORS, strict=True):
+        train, test = split.split_group(ctx.data, group)
+        group_fits = {v: bayes.gamma_gamma(train[v].dropna().to_numpy()) for v in THROUGHPUT}
+        tests = {v: test[v].dropna().to_numpy() for v in THROUGHPUT}
+        fits.update({(group.name, v): (group_fits[v], tests[v]) for v in THROUGHPUT})
+        ctx.save_figure(plots.bayes_gamma(group_fits, tests, group.name, color), f"bayes_gamma_{group.name}")
+    table = bayes.gamma_table(fits)
+    ctx.save_table(table, "bayes_gamma")
+    ctx.save_latex(bayes.gamma_latex(table), "bayes_gamma")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -210,6 +227,7 @@ STEPS: list[Step] = [
     split_step,
     bayes_normal_step,
     bayes_beta_step,
+    bayes_gamma_step,
 ]
 
 
