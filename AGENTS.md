@@ -52,6 +52,17 @@ tectonic -X compile report/main.tex
 - Every row dropped or value changed in cleaning is counted and reported (dataset section).
 - Any random split or simulation uses a fixed seed.
 
+## Writing the report
+
+- Cite the assignment only where it is the reason for a choice; never as a stand-in for one ("o enunciado manda", "a sugestão do enunciado").
+- Every number in the text supports a claim. Exact values live in the tables; the text rounds and keeps only what the argument needs.
+- Every claim points to a figure or table that is in the report. When cutting one, revise the sentences that relied on it.
+- Do not derive what the assignment already gives (the Bayesian formulas); derive only what it asks for ("Mostre que", in the LRTs).
+- Analyse only what was asked: fit diagnostics for the Part 1 groups, no extra figures or tables because the data allows them.
+- Write prose: no `\paragraph{...}` labels and no fragments such as "Resultado." or "Ressalvas.".
+- A section with subsections opens with a short paragraph starting "Nesta seção, ...".
+- Avoid repository internals (file names, paths, code) in the report unless they change the reader's understanding.
+
 ## Git
 
 - Branch from `main` as `<type>/<issue>-<slug>`; open a PR to `main`.
