@@ -22,6 +22,18 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #17 — LRT Gamma para o throughput (PR #PR, 2026-12-10)
+
+**O que foi feito.** `src/ndt/lrt.py`: `LRTResult` (W, valor crítico $\chi^2_{1;1-\alpha}$, p-valor, decisão), `gamma_lrt(a, b, k)` pela fórmula fechada, `gamma_k_options` (MLE de $k$ conjunto e de cada grupo), `table` e `latex` (reutilizáveis na #18). Etapa `lrt_gamma_step` → `outputs/tables/lrt_gamma.{csv,tex}`, download e upload, `server02` (A) × `server04` (B), $\alpha=0{,}05$. Item 4 da Seção 5.1 do relatório. Teste: W da fórmula fechada $=-2(\ell_0-\ell_1)$ com log-verossimilhanças completas (`scipy.stats.gamma`).
+
+**Fórmulas.** $W_{\text{obs}}=2k\left[n_A\log\frac{\bar Y}{\bar Y_A}+n_B\log\frac{\bar Y}{\bar Y_B}\right]$, rejeita se $W_{\text{obs}}>\chi^2_{1;0{,}95}=3{,}841$; p-valor $P(\chi^2_1\ge W_{\text{obs}})$.
+
+**Resultados.** Download: $n_A=574$, $n_B=578$, $\bar Y_A=637{,}1$, $\bar Y_B=196{,}9$, $\bar Y=416{,}2$ Mbps, $k=1{,}360$ (conjunto), $W=512{,}1$, p $=2{,}2\times10^{-113}$. Upload: $\bar Y_A=441{,}4$, $\bar Y_B=157{,}3$, $k=1{,}114$, $W=328{,}4$, p $=2{,}2\times10^{-73}$. Com $\hat k$ de cada servidor, $W$ entre 338 e 968. Rejeita $H_0$ nos seis casos.
+
+**Decisões.** $k$ principal = MLE na amostra conjunta (modelo sob $H_0$); é o menor dos três, logo o teste mais conservador. As duas direções são testadas (o enunciado cita download como exemplo).
+
+**Ressalvas.** $k$ comum não é confirmado pelos MLEs separados (2,57 × 1,89 no download); Gamma ajusta mal (teto, mistura de clientes); independência entre testes do mesmo cliente é discutível. Com $W\ge 85\times$ o valor crítico, nada disso muda a decisão. Interpretação: diferença vem do caminho (RTT 11 × 118 ms; TCP mais lento com RTT alto), não do acesso, pois os 13 clientes testam os dois servidores em proporções parecidas.
+
 ### #16 — Sensibilidade à prior (PR #41, 2026-12-10)
 
 **O que foi feito.** Fora do enunciado, mas aprovado pelo usuário como complemento da discussão do "efeito da *prior*" (itens 3.3 e 5.5 do enunciado). `src/ndt/sensitivity.py`: mantém o centro de cada *prior* das #12–#14 e varia a força $n_0$ (testes equivalentes) de $10^{-3}$ a $10^4$; `curves` e `table` para RTT de download, perda e $\beta$ do download dos dois clientes. Etapa `prior_sensitivity_step` → `outputs/figures/prior_sensitivity.pdf` (3 modelos × 2 clientes) e `outputs/tables/prior_sensitivity.csv`. Parágrafo "Sensibilidade à prior" na Seção 4.2.4. Testes: peso $n_0/(n_0+n)$ na Normal e na Beta; curva Gamma vai do MLE à média da *prior*.
