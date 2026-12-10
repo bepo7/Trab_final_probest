@@ -156,8 +156,7 @@ A correlação de Spearman é $-0{,}59$ e $-0{,}53$.
 \subsection{Modelos paramétricos candidatos}
 \label{sec:eda-modelos}
 
-Adotamos os modelos sugeridos pelo enunciado (Tabela~\ref{tab:modelos}).
-Eles respeitam o suporte de cada variável e são os que tornam as \emph{priors} conjugadas e definem os testes da segunda parte.
+Adotamos os modelos da Tabela~\ref{tab:modelos}, que respeitam o suporte de cada variável e são os que tornam as \emph{priors} conjugadas e definem os testes da segunda parte.
 Os gráficos mostram, porém, que os dados se afastam deles.
 
 \begin{table}[htbp]
@@ -189,6 +188,6 @@ Os histogramas mostram outra coisa no \texttt{client10}: 33,0\% dos testes sem p
 No \texttt{client13}, a perda fica concentrada em torno de 0,055, mais perto do que a Binomial descreve.
 Mantemos a Binomial porque é a \emph{likelihood} do par conjugado Beta--Binomial, e medimos o excesso de dispersão na Seção~\ref{sec:mle-resultados}.
 
-Como o dataset traz a fração de perda e não o número de pacotes, fixamos $n_t=1000$ pacotes por teste, a sugestão do enunciado, e usamos a contagem $x_t=\operatorname{round}(n_t\,p_t)$.
+Como o dataset traz a fração de perda e não o número de pacotes, fixamos $n_t=1000$ pacotes por teste e usamos a contagem $x_t=\operatorname{round}(n_t\,p_t)$.
 O valor de $n_t$ quase não muda $\hat p$ (0,01478 com $n_t=1000$ e 0,01481 com $n_t=10\,000$ no \texttt{client10}), mas muda a variância que a Binomial atribui a cada teste.
 Um $n_t$ maior, mais perto do número real de pacotes de um teste NDT, deixaria a Binomial ainda mais longe dos dados, como mostra a Seção~\ref{sec:mle-resultados}.

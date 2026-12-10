@@ -62,7 +62,7 @@ isto é,
 A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as médias se afastam. No teste, $k$ é o $\hat k_{\text{MLE}}$ da Seção~\ref{sec:mle-gamma}.
 
 \subsubsection*{4. Aplicação}
-Aplicamos o teste ao throughput de download, o exemplo do enunciado, e também ao de upload, com $A=\texttt{server02}$, $B=\texttt{server04}$ e $\alpha=0{,}05$, de modo que o valor crítico é $\chi^2_{1;0{,}95}=3{,}841$.
+Aplicamos o teste ao throughput de download e ao de upload, com $A=\texttt{server02}$, $B=\texttt{server04}$ e $\alpha=0{,}05$, de modo que o valor crítico é $\chi^2_{1;0{,}95}=3{,}841$.
 
 O teste supõe um $k$ conhecido e comum aos dois servidores, mas os MLEs de cada um diferem (Tabela~\ref{tab:mle-gamma}: no download, $\hat k=2{,}570$ no \texttt{server02} e $1{,}890$ no \texttt{server04}).
 Usamos como valor principal o MLE de $k$ na amostra conjunta dos dois servidores, que é o modelo sob $H_0$ (uma única Gamma$(k,\beta)$ para todos os dados): $\hat k=1{,}360$ no download e $1{,}114$ no upload.

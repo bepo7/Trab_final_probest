@@ -165,7 +165,7 @@ A contagem segue então uma mistura de Binomiais, com variância maior, e o erro
 \label{sec:bayes}
 
 Nos três modelos a \emph{prior} é conjugada, então a \emph{posterior} fica na mesma família.
-Usamos as equações (1)--(25) do enunciado: a \emph{posterior} é calculada com os dados de treino, e a preditiva é comparada com os dados de teste.
+A \emph{posterior} é calculada com os dados de treino, e a preditiva é comparada com os dados de teste.
 
 Em cada cliente, ordenamos os testes pelo horário e usamos os 70\% mais antigos como treino e os 30\% mais recentes como teste (Tabela~\ref{tab:divisao}).
 A divisão é cronológica porque o enunciado pede uma previsão para o período de teste: o modelo aprende com as três primeiras semanas de agosto e prevê os dias seguintes.
@@ -196,8 +196,7 @@ Com $r_i\mid\mu\sim\mathcal N(\mu,\sigma^2)$, $\sigma^2$ conhecida, e \emph{prio
 \]
 A estimativa bayesiana de $\mu$ e a média preditiva são $\mu_n$, e a variância preditiva $\sigma^2+\tau_n^2$ soma a variabilidade do RTT e a incerteza restante sobre $\mu$.
 
-O enunciado manda usar $\sigma^2=\hat\sigma^2_{\text{MLE}}$.
-Aqui, $\hat\sigma^2$ foi reestimado só com o treino, para a previsão não usar o período de teste; a diferença é pequena (10\,866,1 contra 10\,680,2~ms$^2$ no download do \texttt{client10}).
+A variância conhecida $\sigma^2$ é o MLE $\hat\sigma^2$ calculado só com o treino, e não com todos os testes (Tabela~\ref{tab:mle-normal}), para que a previsão não use o período de teste; a diferença é pequena (10\,866,1 contra 10\,680,2~ms$^2$ no download do \texttt{client10}).
 
 A \emph{prior} é a mesma em todos os casos, $\mu_0=100$~ms e $\tau_0^2=100^2$~ms$^2$, fracamente informativa: põe 95\% da massa entre $-96$ e $296$~ms, de uma conexão na mesma cidade a uma intercontinental.
 Não usamos os dados para escolhê-la.
