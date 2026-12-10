@@ -35,18 +35,3 @@ def sizes(df: pd.DataFrame) -> pd.DataFrame:
             data = group.select(df)
             rows.append({"parte": part, "grupo": group.name, "testes": len(data), **data[VARIABLES].count().to_dict()})
     return pd.DataFrame(rows).set_index(["parte", "grupo"])
-
-
-def sizes_latex(table: pd.DataFrame) -> str:
-    header = "Parte & Grupo & Testes & Down. & Up. & RTT down. & RTT up. & Perda \\\\"
-    lines = ["\\begin{tabular}{llrrrrrr}", "\\toprule", header, "\\midrule"]
-    previous = None
-    for (part, group), row in table.iterrows():
-        if previous is not None and part != previous:
-            lines.append("\\midrule")
-        label = part if part != previous else ""
-        previous = part
-        counts = " & ".join(str(int(row[c])) for c in ["testes", *VARIABLES])
-        lines.append(f"{label} & \\texttt{{{group}}} & {counts} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)

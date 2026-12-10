@@ -80,42 +80,6 @@ def _fmt_sci(value: float) -> str:
     return f"${mantissa.replace('.', '{,}')}\\times10^{{{int(exponent)}}}$"
 
 
-def to_latex(table: pd.DataFrame, variable: str) -> str:
-    """Booktabs tabular for the report: one block per scope, numbers with decimal comma."""
-    info = INFO[variable]
-    d = info.decimals
-    quantiles = [q_name(q) for q in info.quantiles]
-    header = ["Grupo", "$n$", "Média", "Mediana", "Variância", "D.\\,P."] + [
-        f"$q_{{{q[1:].replace('.', '{,}')}}}$" for q in quantiles
-    ]
-    lines = [
-        "\\begin{tabular}{l" + "r" * (len(header) - 1) + "}",
-        "\\toprule",
-        " & ".join(header) + " \\\\",
-        "\\midrule",
-    ]
-    scopes = list(dict.fromkeys(table.index.get_level_values("escopo")))
-    for i, scope in enumerate(scopes):
-        if i:
-            lines.append("\\midrule")
-        if scope != TOTAL:
-            lines.append(f"\\multicolumn{{{len(header)}}}{{l}}{{\\textit{{{scope}}}}} \\\\")
-        for (_, group), row in table.loc[[scope]].iterrows():
-            var = _fmt(row["variancia"], 0 if row["variancia"] >= 100 else d) if d < 4 else _fmt_sci(row["variancia"])
-            cells = [
-                f"\\texttt{{{group}}}" if scope != TOTAL else "\\textbf{Total}",
-                str(int(row["n"])),
-                _fmt(row["media"], d),
-                _fmt(row["mediana"], d),
-                var,
-                _fmt(row["desvio_padrao"], d),
-                *(_fmt(row[q], d) for q in quantiles),
-            ]
-            lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)
-
-
 def with_units(table: pd.DataFrame, variable: str) -> pd.DataFrame:
     """Same table with the unit in every column name, for the CSV output."""
     unit = {"Mbps": "Mbps", "ms": "ms", "fração": "fracao"}[INFO[variable].unit]

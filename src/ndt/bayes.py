@@ -113,46 +113,6 @@ def normal_table(fits: dict[tuple[str, str], tuple[NormalNormal, np.ndarray]]) -
     return pd.DataFrame(rows).set_index(["grupo", "variavel"])
 
 
-def _num(value: float, decimals: int) -> str:
-    return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}").replace("-", "$-$")
-
-
-def normal_latex(table: pd.DataFrame) -> str:
-    labels = {"rtt_download_ms": "Download", "rtt_upload_ms": "Upload"}
-    lines = [
-        "\\begin{tabular}{llrrrrrrrrr}",
-        "\\toprule",
-        " & & \\multicolumn{3}{c}{Treino} & \\multicolumn{2}{c}{\\emph{Posterior}}"
-        " & \\multicolumn{2}{c}{Preditiva} & \\multicolumn{2}{c}{Teste} \\\\",
-        "\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}\\cmidrule(lr){8-9}\\cmidrule(lr){10-11}",
-        "Grupo & RTT & $n$ & $\\bar r$ & $\\hat\\sigma^2$ & $\\mu_n$ & $\\tau_n^2$"
-        " & $\\mathbb E[R_{\\text{novo}}\\mid\\mathbf r]$ & Var. & Média & Var. \\\\",
-        "\\midrule",
-    ]
-    previous = None
-    for (group, variable), row in table.iterrows():
-        if previous is not None and group != previous:
-            lines.append("\\midrule")
-        label = f"\\texttt{{{group}}}" if group != previous else ""
-        previous = group
-        cells = [
-            label,
-            labels[variable],
-            str(int(row["n_treino"])),
-            _num(row["media_treino_ms"], 2),
-            _num(row["sigma2_ms2"], 2),
-            _num(row["mu_n_ms"], 2),
-            _num(row["tau_n2_ms2"], 4),
-            _num(row["pred_media_ms"], 2),
-            _num(row["pred_var_ms2"], 2),
-            _num(row["teste_media_ms"], 2),
-            _num(row["teste_var_ms2"], 2),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)
-
-
 @dataclass(frozen=True)
 class BetaBinomial:
     """Posterior Beta(a_n, b_n) of the loss probability from loss counts out of n_t packets per test."""
@@ -254,37 +214,6 @@ def beta_table(fits: dict[str, tuple[BetaBinomial, np.ndarray]]) -> pd.DataFrame
     return pd.DataFrame(rows).set_index("grupo")
 
 
-def beta_latex(table: pd.DataFrame) -> str:
-    lines = [
-        "\\begin{tabular}{lrrrrrrrrrr}",
-        "\\toprule",
-        " & \\multicolumn{2}{c}{Treino} & \\multicolumn{3}{c}{\\emph{Posterior}}"
-        " & \\multicolumn{2}{c}{Preditiva} & \\multicolumn{3}{c}{Teste} \\\\",
-        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-6}\\cmidrule(lr){7-8}\\cmidrule(lr){9-11}",
-        "Grupo & $n_{\\text{tot}}$ & $x_{\\text{tot}}$ & $a_n$ & $b_n$ & $\\mathbb E[p\\mid D]$"
-        " & $\\mathbb E[X_{\\text{novo}}\\mid D]$ & $\\mathrm{Var}[X_{\\text{novo}}\\mid D]$"
-        " & $n$ & Média & Var. \\\\",
-        "\\midrule",
-    ]
-    for group, row in table.iterrows():
-        cells = [
-            f"\\texttt{{{group}}}",
-            _num(row["n_tot"], 0),
-            _num(row["x_tot"], 0),
-            _num(row["a_n"], 0),
-            _num(row["b_n"], 0),
-            _num(row["media_posterior_p"], 5),
-            _num(row["pred_media_x"], 2),
-            _num(row["pred_var_x"], 2),
-            str(int(row["n_teste"])),
-            _num(row["teste_media_x"], 2),
-            _num(row["teste_var_x"], 2),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)
-
-
 @dataclass(frozen=True)
 class GammaGamma:
     """Posterior Gamma(a_n, b_n) (rate b_n) of the rate beta of a Gamma likelihood with known shape k."""
@@ -382,39 +311,3 @@ def gamma_table(fits: dict[tuple[str, str], tuple[GammaGamma, np.ndarray]]) -> p
             }
         )
     return pd.DataFrame(rows).set_index(["grupo", "variavel"])
-
-
-def gamma_latex(table: pd.DataFrame) -> str:
-    labels = {"download_mbps": "Download", "upload_mbps": "Upload"}
-    lines = [
-        "\\begin{tabular}{llrrrrrrrrr}",
-        "\\toprule",
-        " & & \\multicolumn{2}{c}{Treino} & \\multicolumn{3}{c}{\\emph{Posterior}}"
-        " & \\multicolumn{2}{c}{Preditiva} & \\multicolumn{2}{c}{Teste} \\\\",
-        "\\cmidrule(lr){3-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-9}\\cmidrule(lr){10-11}",
-        "Grupo & Direção & $n$ & $\\hat k$ & $a_n$ & $b_n$ & $\\mathbb E[\\beta\\mid\\mathbf y]$"
-        " & $\\mathbb E[Y_{\\text{novo}}\\mid\\mathbf y]$ & Var. & Média & Var. \\\\",
-        "\\midrule",
-    ]
-    previous = None
-    for (group, variable), row in table.iterrows():
-        if previous is not None and group != previous:
-            lines.append("\\midrule")
-        label = f"\\texttt{{{group}}}" if group != previous else ""
-        previous = group
-        cells = [
-            label,
-            labels[variable],
-            str(int(row["n_treino"])),
-            _num(row["k"], 3 if row["k"] < 100 else 1),
-            _num(row["a_n"], 1),
-            _num(row["b_n_mbps"], 0),
-            _num(row["media_posterior_beta"], 5),
-            _num(row["pred_media_mbps"], 1),
-            _num(row["pred_var_mbps2"], 0),
-            _num(row["teste_media_mbps"], 1),
-            _num(row["teste_var_mbps2"], 0),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)

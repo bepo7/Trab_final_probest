@@ -7,7 +7,6 @@ report), whose difference also includes the change from training to the whole pe
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from ndt import bayes, mle, models, split
@@ -66,53 +65,3 @@ def mle_vs_bayes(df: pd.DataFrame, groups: tuple[Group, ...]) -> pd.DataFrame:
     table = pd.DataFrame(rows)
     table = table.sort_values(["modelo", "grupo"], key=lambda c: c.map(order) if c.name == "modelo" else c)
     return table.set_index(["modelo", "grupo", "variavel"])
-
-
-def _num(value: float, digits: int) -> str:
-    """``digits`` significant digits, decimal comma; scientific notation for tiny values."""
-    if value != 0 and abs(value) < 1e-3:
-        mantissa, exponent = f"{value:.1e}".split("e")
-        return f"${mantissa.replace('.', '{,}')}\\times10^{{{int(exponent)}}}$".replace("$-", "$-")
-    decimals = max(digits - 1 - int(np.floor(np.log10(abs(value)))), 0) if value else 0
-    return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}").replace("-", "$-$")
-
-
-def latex(table: pd.DataFrame) -> str:
-    labels = {
-        "rtt_download_ms": "RTT down.",
-        "rtt_upload_ms": "RTT up.",
-        "loss_fraction": "Perda",
-        "download_mbps": "Thr. down.",
-        "upload_mbps": "Thr. up.",
-    }
-    symbols = {"mu": "$\\mu$", "p": "$p$", "beta": "$\\beta$"}
-    lines = [
-        "\\begin{tabular}{lllrrrrrrr}",
-        "\\toprule",
-        " & & & \\multicolumn{2}{c}{$\\hat\\theta_{\\text{MLE}}$} & & \\multicolumn{2}{c}{Dif. ao MLE treino}"
-        " & Dif. rel. & \\\\",
-        "\\cmidrule(lr){4-5}\\cmidrule(lr){7-8}",
-        "Grupo & Variável & $\\theta$ & Todos & Treino & $\\mathbb E[\\theta\\mid D]$"
-        " & Absoluta & Relativa & ao MLE todos & $w$ \\\\",
-        "\\midrule",
-    ]
-    previous = None
-    for (model, group, variable), row in table.iterrows():
-        if previous is not None and model != previous:
-            lines.append("\\midrule")
-        previous = model
-        cells = [
-            f"\\texttt{{{group}}}",
-            labels[variable],
-            symbols[row["parametro"]],
-            _num(row["mle_todos"], 4),
-            _num(row["mle_treino"], 4),
-            _num(row["media_posterior"], 4),
-            _num(row["dif_abs"], 2),
-            _num(row["dif_rel"], 2),
-            _num(row["dif_rel_todos"], 2),
-            _num(row["peso_prior"], 2),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)
