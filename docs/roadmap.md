@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #16 — Sensibilidade à prior (PR #PR, 2026-12-10)
+### #16 — Sensibilidade à prior (PR #41, 2026-12-10)
 
 **O que foi feito.** Fora do enunciado, mas aprovado pelo usuário como complemento da discussão do "efeito da *prior*" (itens 3.3 e 5.5 do enunciado). `src/ndt/sensitivity.py`: mantém o centro de cada *prior* das #12–#14 e varia a força $n_0$ (testes equivalentes) de $10^{-3}$ a $10^4$; `curves` e `table` para RTT de download, perda e $\beta$ do download dos dois clientes. Etapa `prior_sensitivity_step` → `outputs/figures/prior_sensitivity.pdf` (3 modelos × 2 clientes) e `outputs/tables/prior_sensitivity.csv`. Parágrafo "Sensibilidade à prior" na Seção 4.2.4. Testes: peso $n_0/(n_0+n)$ na Normal e na Beta; curva Gamma vai do MLE à média da *prior*.
 
