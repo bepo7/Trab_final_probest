@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #44 — Enxugar o relatório e tirar a geração de LaTeX do código (PR a definir, 2026-12-10)
+### #44 — Enxugar o relatório e tirar a geração de LaTeX do código (PR #45, 2026-12-10)
 
 **O que foi feito.** Removidas as funções `*_latex` e `ctx.save_latex`: o código de análise só grava CSV e figuras. O relatório monta as tabelas direto dos CSVs com `pgfplotstable` (macro `\tabela` e estilos `grupo`, `direcao`, `inteiro`, `decimal`, `cientifico` em `report/main.tex`). Texto das Seções 2 a 4 e do LRT reescrito em prosa direta, sem rótulos de parágrafo; relatório de 38 para 26 páginas.
 
