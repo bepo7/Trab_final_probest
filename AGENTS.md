@@ -8,9 +8,9 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 
 - `docs/` assignment (`enunciado.md`, original PDF), progress log (`roadmap.md`)
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
-- `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_latex` / `ctx.save_figure`; the report `\input`s the `.tex` tables from `outputs/tables/`)
+- `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`). Analysis code writes results, never LaTeX
 - `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
-- `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Numbers are typed in from `outputs/tables/`, no generated macros; figures come from `outputs/figures/` via `\graphicspath`
+- `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Tables are typeset from the CSVs in `outputs/tables/` with `\tabela` (pgfplotstable, styles in `main.tex`); numbers in the text are typed in from those CSVs; figures come from `outputs/figures/` via `\graphicspath`
 - `tests/` pytest
 
 ## Commands

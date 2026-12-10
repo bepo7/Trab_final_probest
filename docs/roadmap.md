@@ -22,6 +22,12 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #44 — Enxugar o relatório e tirar a geração de LaTeX do código (PR a definir, 2026-12-10)
+
+**O que foi feito.** Removidas as funções `*_latex` e `ctx.save_latex`: o código de análise só grava CSV e figuras. O relatório monta as tabelas direto dos CSVs com `pgfplotstable` (macro `\tabela` e estilos `grupo`, `direcao`, `inteiro`, `decimal`, `cientifico` em `report/main.tex`). Texto das Seções 2 a 4 e do LRT reescrito em prosa direta, sem rótulos de parágrafo; relatório de 38 para 26 páginas.
+
+**Decisões.** Cortados: diagnósticos de MLE dos servidores (só a tabela fica, pois servem ao LRT), tabela de evidência dos modelos e de tamanhos dos grupos, deduções das fórmulas bayesianas que o enunciado já dá, figura de sensibilidade à prior (vira uma frase) e o parágrafo "treino contra período completo" (será revisto na #43). A discrepância de nome do CSV não é mais citada no relatório.
+
 ### #17 — LRT Gamma para o throughput (PR #42, 2026-12-10)
 
 **O que foi feito.** `src/ndt/lrt.py`: `LRTResult` (W, valor crítico $\chi^2_{1;1-\alpha}$, p-valor, decisão), `gamma_lrt(a, b, k)` pela fórmula fechada, `gamma_k_options` (MLE de $k$ conjunto e de cada grupo), `table` e `latex` (reutilizáveis na #18). Etapa `lrt_gamma_step` → `outputs/tables/lrt_gamma.{csv,tex}`, download e upload, `server02` (A) × `server04` (B), $\alpha=0{,}05$. Item 4 da Seção 5.1 do relatório. Teste: W da fórmula fechada $=-2(\ell_0-\ell_1)$ com log-verossimilhanças completas (`scipy.stats.gamma`).
