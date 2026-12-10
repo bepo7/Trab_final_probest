@@ -106,14 +106,15 @@ THROUGHPUT = ("download_mbps", "upload_mbps")
 
 
 def gamma_mle_step(ctx: Context) -> None:
-    """Gamma MLE of throughput (#8) for every chosen group, with histogram + density and QQ plots."""
+    """Gamma MLE of throughput (#8) for every chosen group, with histogram + density and QQ plots for Part 1."""
     fits = {}
     for group, color in zip(groups.PART1 + groups.PART2, plots.COLORS * 2, strict=True):
         samples = {v: group.select(ctx.data)[v].dropna().to_numpy() for v in THROUGHPUT}
         group_fits = {v: mle.gamma_mle(y) for v, y in samples.items()}
         fits.update({(group.name, v): (group_fits[v], samples[v]) for v in THROUGHPUT})
         dists = {v: f.dist() for v, f in group_fits.items()}
-        ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_gamma_{group.name}")
+        if group in groups.PART1:  # Part 2 servers only need the estimates
+            ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_gamma_{group.name}")
     table = mle.gamma_table(fits)
     ctx.save_table(table, "mle_gamma")
 
@@ -122,7 +123,7 @@ RTT = ("rtt_download_ms", "rtt_upload_ms")
 
 
 def normal_mle_step(ctx: Context) -> None:
-    """Normal MLE of RTT (#9) for every chosen group, with histogram + density and QQ plots.
+    """Normal MLE of RTT (#9) for every chosen group, with histogram + density and QQ plots for Part 1.
 
     sigma^2 found here is the known variance of the Normal-Normal model and of the RTT LRT.
     """
@@ -132,7 +133,8 @@ def normal_mle_step(ctx: Context) -> None:
         group_fits = {v: mle.normal_mle(r) for v, r in samples.items()}
         fits.update({(group.name, v): (group_fits[v], samples[v]) for v in RTT})
         dists = {v: f.dist() for v, f in group_fits.items()}
-        ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_normal_{group.name}")
+        if group in groups.PART1:  # Part 2 servers only need the estimates
+            ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_normal_{group.name}")
     table = mle.normal_table(fits)
     ctx.save_table(table, "mle_normal")
 
@@ -206,8 +208,6 @@ def mle_vs_bayes_step(ctx: Context) -> None:
 
 def prior_sensitivity_step(ctx: Context) -> None:
     """Posterior mean as the prior gets stronger, with the same centre (#16)."""
-    curves = sensitivity.curves(ctx.data, groups.PART1)
-    ctx.save_figure(plots.prior_sensitivity(curves, sensitivity.STRENGTHS, plots.COLORS), "prior_sensitivity")
     ctx.save_table(sensitivity.table(ctx.data, groups.PART1), "prior_sensitivity")
 
 

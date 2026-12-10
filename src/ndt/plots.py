@@ -291,32 +291,3 @@ def bayes_gamma(fits: dict[str, GammaGamma], tests: dict[str, np.ndarray], title
         ax.grid(axis="x", visible=False)
         ax.legend(frameon=True, framealpha=0.9, edgecolor="none", loc="best")
     return fig
-
-
-def prior_sensitivity(curves: dict, strengths: np.ndarray, colors: tuple[str, ...]) -> plt.Figure:
-    """One row per model, one column per group: posterior mean against the prior strength n0 (log scale).
-
-    ``curves`` comes from ``ndt.sensitivity.curves``. Dashed line: training MLE; dotted line: prior mean;
-    the vertical line marks n0 = number of training tests, and the dot the vague prior used in the report.
-    """
-    ylabels = {
-        "Normal": r"$\mu_n$, RTT de download (ms)",
-        "Binomial": r"$\mathbb{E}[p\mid D]$, perda",
-        "Gamma": r"$\mathbb{E}[\beta\mid y]$, download (Mbps$^{-1}$)",
-    }
-    groups = list(next(iter(curves.values())))
-    fig, axes = plt.subplots(len(curves), len(groups), figsize=(WIDTH, 2.0 * len(curves)), layout="constrained")
-    for row, (model, by_group) in zip(axes, curves.items(), strict=True):
-        for ax, group, color in zip(row, groups, colors, strict=True):
-            curve, mle, prior_mean, n, vague = by_group[group]
-            ax.plot(strengths, curve, color=color, linewidth=2, label="média da posterior")
-            ax.axhline(mle, color=TEXT, linewidth=1.0, linestyle="--", label="MLE (treino)")
-            ax.axhline(prior_mean, color=TEXT, linewidth=1.0, linestyle=":", label="média da prior")
-            ax.axvline(n, color=GRID, linewidth=1.5, zorder=0)
-            ax.plot([vague], [np.interp(np.log(vague), np.log(strengths), curve)], "o", color=color, markersize=5)
-            ax.set_xscale("log")
-            ax.set_title(f"{group}: {model}", color=TEXT)
-            ax.set_xlabel("Força da prior $n_0$ (testes)")
-            ax.set_ylabel(ylabels[model])
-    axes[0][0].legend(frameon=True, framealpha=1, edgecolor="none", loc="center left")
-    return fig
