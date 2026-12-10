@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #15 — Comparar estimativas MLE e bayesianas (PR #PR, 2026-12-10)
+### #15 — Comparar estimativas MLE e bayesianas (PR #40, 2026-12-10)
 
 **O que foi feito.** `src/ndt/compare.py`: `mle_vs_bayes(df, groups)` monta uma linha por parâmetro ($\mu$ do RTT, $p$ da perda, $\beta$ do throughput) com o MLE de todos os testes, o MLE do treino, a média da *posterior* (treino), as diferenças absoluta e relativa ao MLE do treino, a diferença relativa ao MLE de todos e o peso $w$ da *prior*. Etapa `mle_vs_bayes_step` → `outputs/tables/mle_vs_bayes.{csv,tex}`. Texto na Seção 4.2.4 "Comparação entre MLE e Bayes". Teste: a média da *posterior* é $w\cdot$(média da *prior*) $+ (1-w)\cdot$MLE do treino.
 
