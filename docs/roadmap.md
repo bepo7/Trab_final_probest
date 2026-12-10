@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #17 — LRT Gamma para o throughput (PR #PR, 2026-12-10)
+### #17 — LRT Gamma para o throughput (PR #42, 2026-12-10)
 
 **O que foi feito.** `src/ndt/lrt.py`: `LRTResult` (W, valor crítico $\chi^2_{1;1-\alpha}$, p-valor, decisão), `gamma_lrt(a, b, k)` pela fórmula fechada, `gamma_k_options` (MLE de $k$ conjunto e de cada grupo), `table` e `latex` (reutilizáveis na #18). Etapa `lrt_gamma_step` → `outputs/tables/lrt_gamma.{csv,tex}`, download e upload, `server02` (A) × `server04` (B), $\alpha=0{,}05$. Item 4 da Seção 5.1 do relatório. Teste: W da fórmula fechada $=-2(\ell_0-\ell_1)$ com log-verossimilhanças completas (`scipy.stats.gamma`).
 
