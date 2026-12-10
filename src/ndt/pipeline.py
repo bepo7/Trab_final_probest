@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from ndt import bayes, eda, groups, mle, models, plots, split  # noqa: E402
+from ndt import bayes, compare, eda, groups, mle, models, plots, split  # noqa: E402
 from ndt.data import VARIABLES, CleaningReport, DatasetError, counts_by, load, summary  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -214,6 +214,13 @@ def bayes_gamma_step(ctx: Context) -> None:
     ctx.save_latex(bayes.gamma_latex(table), "bayes_gamma")
 
 
+def mle_vs_bayes_step(ctx: Context) -> None:
+    """Posterior means against the MLEs on the training data and on the whole group (#15)."""
+    table = compare.mle_vs_bayes(ctx.data, groups.PART1)
+    ctx.save_table(table, "mle_vs_bayes")
+    ctx.save_latex(compare.latex(table), "mle_vs_bayes")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -228,6 +235,7 @@ STEPS: list[Step] = [
     bayes_normal_step,
     bayes_beta_step,
     bayes_gamma_step,
+    mle_vs_bayes_step,
 ]
 
 
