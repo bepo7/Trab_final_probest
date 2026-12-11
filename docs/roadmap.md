@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #18 e #43 — LRT Normal para o RTT; σ² e k do MLE completo no Bayes (PR a definir, 2026-12-10)
+### #18 e #43 — LRT Normal para o RTT; σ² e k do MLE completo no Bayes (PR #46, 2026-12-10)
 
 **#43.** O Bayes (Normal–Normal e Gamma–Gamma) e a comparação MLE × Bayes usam agora $\sigma^2$ e $k$ do MLE com todos os testes do grupo (Tabelas `mle_normal` e `mle_gamma`), como o enunciado pede em negrito nas seções 4.1 e 4.3, em vez do MLE só do treino. As médias preditivas quase não mudam; mudam as variâncias preditivas (razão teste/preditiva do RTT: 0,95 a 1,30; preditiva/teste do throughput: 1,7 a 4,2) e o $\beta$ da comparação (diferença máxima posterior × MLE continua 0,55%). O uso do período de teste nesses dois valores fica para as limitações (#20). A sensibilidade à prior (`ndt.sensitivity`) continua com os valores do treino; os números citados no relatório (Normal e Beta) não dependem de $\sigma^2$ nem de $k$.
 
