@@ -22,6 +22,14 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #56 — Corrigir referência cruzada no LRT Gamma e alinhar a notação da preditiva Beta-prime ao enunciado (PR #59, 2026-12-11)
+
+**O que foi feito.** Só texto, sem mudar resultados. Nas limitações do LRT Gamma, a referência ao mau ajuste da Gamma apontava para a derivação do MLE (`sec:mle-gamma`) e agora aponta para os diagnósticos (`sec:mle-resultados`). Na Seção `sec:bayes-gamma`, a preditiva passa a ser definida como a distribuição de $Y_{\text{novo}}=b_nX$, com $X\sim\text{BetaPrime}(k,a_n)$ ($k$ no fator $x^{k-1}$ e $a_n$ na cauda). Isso deixa a ordem dos parâmetros e o sentido da escala sem ambiguidade.
+
+**Fórmulas.** $p(y\mid\mathbf y)=\frac{1}{b_n}f_X(y/b_n)$, com $f_X(x)=\frac{\Gamma(k+a_n)}{\Gamma(k)\Gamma(a_n)}x^{k-1}(1+x)^{-(k+a_n)}$: é a Eq. (23) do enunciado. O enunciado chama a mesma distribuição de "BetaPrime$(a_n,k)$ escalada por $1/b_n$".
+
+**Ressalvas.** No código, a preditiva já era `scipy.stats.betaprime(k, a_n, scale=b_n)`, coerente com o texto.
+
 ### #55 — Restringir a conclusão sobre o peso da prior e justificar melhor a prior da Gamma (PR #58, 2026-12-11)
 
 **O que foi feito.** A *prior* da Gamma, a mesma para todos os grupos, continua igual, e nenhum resultado muda. A Seção `sec:bayes-gamma` agora diz que o centro da *prior* corresponde a um throughput médio que depende de $k$. A Seção `sec:mle-vs-bayes` e a discussão limitam à Normal e à Beta a frase "a *prior* só importaria se valesse dezenas de testes" e citam a exceção da Gamma no `client13`. `bayes_gamma.csv` ganha a coluna `media_y_na_prior_mbps`.
