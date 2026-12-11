@@ -344,19 +344,20 @@ Nos três modelos, a média da \emph{posterior} é uma média ponderada entre a 
 O peso $w$ da \emph{prior} é a fração da informação total que ela carrega e vai a zero quando $n$ cresce.
 Com cerca de 450 testes de treino e \emph{priors} vagas, $w$ fica abaixo de 0,6\% em todos os casos (Tabela~\ref{tab:mle-vs-bayes}).
 A média da \emph{posterior} difere do MLE do treino em no máximo 0,55\% (o $\beta$ do upload do \texttt{client10}, cujo MLE está mais longe da média da \emph{prior}), sempre na direção da \emph{prior}.
+Em relação ao MLE com todos os testes (Seção~\ref{sec:mle-resultados}), a diferença chega a 10,8\% no $p$ e a 5,9\% no $\beta$ do download do \texttt{client10}, porque a perda subiu e o throughput caiu no período de teste; essa diferença vem da mudança entre os períodos, e não da \emph{prior}.
 Com esse volume de dados, MLE e Bayes dão a mesma estimativa pontual; o que a abordagem bayesiana acrescenta é a distribuição do parâmetro e, a partir dela, a preditiva.
 
 \begin{table}[htbp]
   \centering
-  \caption{MLE do treino, média da \emph{posterior} (treino), diferença relativa entre eles e peso $w$ da \emph{prior}; $\mu$ em ms e $\beta$ em Mbps$^{-1}$.}
+  \caption{MLE com todos os testes e só com o treino, média da \emph{posterior} (treino), diferença relativa entre a \emph{posterior} e o MLE do treino e peso $w$ da \emph{prior}; $\mu$ em ms e $\beta$ em Mbps$^{-1}$.}
   \label{tab:mle-vs-bayes}
   \footnotesize\setlength{\tabcolsep}{3.5pt}
-  \tabela[columns={parametro,grupo,variavel,mle_treino,media_posterior,dif_rel,peso_prior},
+  \tabela[columns={parametro,grupo,variavel,mle_todos,mle_treino,media_posterior,dif_rel,peso_prior},
     columns/parametro/.style={string type, column type=l, column name=Parâmetro, string replace={mu}{$\mu$}, string replace={p}{$p$}, string replace={beta}{$\beta$}},
     columns/grupo/.style={grupo}, columns/variavel/.style={string type, column type=l, column name=Variável,
       string replace={download_mbps}{download}, string replace={upload_mbps}{upload}, string replace={rtt_download_ms}{RTT download},
       string replace={rtt_upload_ms}{RTT upload}, string replace={loss_fraction}{perda}},
-    columns/mle_treino/.style={decimal={MLE}{5}}, columns/media_posterior/.style={decimal={Posterior}{5}},
+    columns/mle_todos/.style={decimal={MLE todos}{5}}, columns/mle_treino/.style={decimal={MLE treino}{5}}, columns/media_posterior/.style={decimal={Posterior}{5}},
     columns/dif_rel/.style={cientifico={Dif. rel.}{1}}, columns/peso_prior/.style={cientifico={$w$}{1}}]{mle_vs_bayes}
 \end{table}
 
