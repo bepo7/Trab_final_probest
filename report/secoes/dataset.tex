@@ -3,7 +3,7 @@
 
 Nesta seção, descrevemos os dados, o pré-processamento e o número de testes por cliente e por servidor.
 Os dados são 7087 testes do M-Lab NDT (\emph{Network Diagnostic Tool}) coletados de 1 a 30 de agosto de 2025, cada um entre um de 13 clientes (\texttt{client01} a \texttt{client13}) e um de 7 servidores (\texttt{server01} a \texttt{server07}).
-Cada teste traz a data e a hora, o throughput e o RTT de download e de upload e a fração de perda de pacotes.
+Cada teste traz a data e a hora, a fração de pacotes perdidos e, no download e no upload, o throughput (a taxa de transferência de dados) e o RTT (\emph{round-trip time}, o tempo de ida e volta de um pacote entre cliente e servidor).
 
 Convertemos as unidades na leitura: throughput de bps para Mbps, RTT de segundos para milissegundos e perda de percentual para fração em $[0,1]$.
 Nessas unidades os valores ficam legíveis (throughput de 0,3 a 933~Mbps, RTT de 2 a 398~ms), e a fração de perda é diretamente a probabilidade $p$ do modelo Binomial.
