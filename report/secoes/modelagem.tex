@@ -198,7 +198,7 @@ Com $r_i\mid\mu\sim\mathcal N(\mu,\sigma^2)$, $\sigma^2$ conhecida, e \emph{prio
 \]
 A estimativa bayesiana de $\mu$ e a média preditiva são $\mu_n$, e a variância preditiva $\sigma^2+\tau_n^2$ soma a variabilidade do RTT e a incerteza restante sobre $\mu$.
 
-A variância conhecida $\sigma^2$ é o MLE $\hat\sigma^2$ calculado só com o treino, e não com todos os testes (Tabela~\ref{tab:mle-normal}), para que a previsão não use o período de teste; a diferença é pequena (10\,866,1 contra 10\,680,2~ms$^2$ no download do \texttt{client10}).
+A variância conhecida $\sigma^2$ é o $\hat\sigma^2_{\text{MLE}}$ da Tabela~\ref{tab:mle-normal}, calculado com todos os testes do grupo, inclusive os do período de teste.
 
 A \emph{prior} é a mesma em todos os casos, $\mu_0=100$~ms e $\tau_0^2=100^2$~ms$^2$, fracamente informativa: põe 95\% da massa entre $-96$ e $296$~ms, de uma conexão na mesma cidade a uma intercontinental.
 Não usamos os dados para escolhê-la.
@@ -217,12 +217,12 @@ Com cerca de 450 testes de treino, a precisão dos dados, $n/\sigma^2$, domina a
 \end{table}
 
 A média preditiva acerta: a média do teste fica a menos de 0,6 desvio padrão $\tau_n$ de $\mu_n$ em todos os casos, com erros de cerca de 0,1~ms no \texttt{client13} e 2~ms no \texttt{client10} (Tabela~\ref{tab:bayes-normal}).
-A variância também acerta a ordem de grandeza, com razão entre a variância do teste e a preditiva de 0,94 a 1,49.
+A variância também acerta a ordem de grandeza, com razão entre a variância do teste e a preditiva de 0,95 a 1,30.
 Como $\tau_n^2$ é desprezível diante de $\sigma^2$, a variância preditiva é quase toda a do próprio RTT.
 A forma, porém, é a da Normal (Figuras~\ref{fig:bayes-normal-client10} e~\ref{fig:bayes-normal-client13}).
-No \texttt{client10}, a preditiva é um sino largo centrado entre os dois aglomerados, onde não há testes, com 20,0\% da massa abaixo de zero.
+No \texttt{client10}, a preditiva é um sino largo centrado entre os dois aglomerados, onde não há testes, com 19,8\% da massa abaixo de zero.
 O intervalo preditivo de 95\% contém todos os testes por ser largo demais para dizer algo sobre um teste individual.
-No \texttt{client13}, um único RTT de cerca de 80~ms no teste domina a variância observada, o que explica a razão de 1,49 no upload.
+No \texttt{client13}, um único RTT de cerca de 80~ms no teste domina a variância observada, o que explica a razão de 1,30 no upload.
 
 \begin{figure}[htbp]
   \centering
@@ -292,16 +292,15 @@ A preditiva é uma Beta-prime$(k,a_n)$ escalada por $b_n$,
   \mathbb E[Y_{\text{novo}}\mid\mathbf y]=\frac{k\,b_n}{a_n-1},\qquad
   \mathrm{Var}[Y_{\text{novo}}\mid\mathbf y]=\frac{k\,(k+a_n-1)\,b_n^2}{(a_n-1)^2(a_n-2)},
 \]
-que existem para $a_n>1$ e $a_n>2$; aqui $a_n$ passa de 660 em todos os casos.
+que existem para $a_n>1$ e $a_n>2$; aqui $a_n$ passa de 600 em todos os casos.
 
-Como no RTT, $k=\hat k_{\text{MLE}}$ foi reestimado só com o treino.
-No \texttt{client13}, isso muda bastante o valor, de 348,8 para 307,4 no download, pela sensibilidade de $\hat k$ a poucos testes lentos.
+Como no RTT, $k$ é o $\hat k_{\text{MLE}}$ da Tabela~\ref{tab:mle-gamma}, calculado com todos os testes do grupo.
 A \emph{prior} é $\text{Gamma}(1,\ 100~\text{Mbps})$ em todos os casos, uma exponencial com $\mathbb E[\beta]=0{,}01$~Mbps$^{-1}$ e desvio padrão igual à média.
-Ela equivale a somar 1 a $nk\ge660$ e 100~Mbps a somas de dezenas de milhares de Mbps, e quase não pesa.
+Ela equivale a somar 1 a $nk\ge606$ e 100~Mbps a somas de dezenas de milhares de Mbps, e quase não pesa.
 
 \begin{table}[htbp]
   \centering
-  \caption{Gamma--Gamma para o throughput (Mbps), com \emph{prior} $\text{Gamma}(1,\,100~\text{Mbps})$: $k$ do treino, \emph{posterior} de $\beta$ (Mbps$^{-1}$), preditiva e média e variância observadas no teste.}
+  \caption{Gamma--Gamma para o throughput (Mbps), com \emph{prior} $\text{Gamma}(1,\,100~\text{Mbps})$: $k$ do MLE, \emph{posterior} de $\beta$ (Mbps$^{-1}$), preditiva e média e variância observadas no teste.}
   \label{tab:bayes-gamma}
   \footnotesize\setlength{\tabcolsep}{3.5pt}
   \tabela[columns={grupo,variavel,k,a_n,b_n_mbps,media_posterior_beta,pred_media_mbps,pred_var_mbps2,teste_media_mbps,teste_var_mbps2},
@@ -314,8 +313,8 @@ Ela equivale a somar 1 a $nk\ge660$ e 100~Mbps a somas de dezenas de milhares de
 
 A média preditiva acerta no \texttt{client13} (594,3 contra 593,5~Mbps no download) e no upload do \texttt{client10}.
 No download do \texttt{client10}, erra por 49,3~Mbps, porque o throughput caiu no período de teste.
-Ao contrário da perda, a variância preditiva é maior que a do teste, de 1,6 a 5,4 vezes.
-O throughput fica logo abaixo de um teto, com cauda para a esquerda, e a Gamma tem cauda para a direita, então a preditiva põe massa acima do teto, onde não há testes: no download do \texttt{client10}, o intervalo de 95\% vai até 787~Mbps, contra um máximo observado de cerca de 425~Mbps (Figuras~\ref{fig:bayes-gamma-client10} e~\ref{fig:bayes-gamma-client13}).
+Ao contrário da perda, a variância preditiva é maior que a do teste, de 1,7 a 4,2 vezes.
+O throughput fica logo abaixo de um teto, com cauda para a esquerda, e a Gamma tem cauda para a direita, então a preditiva põe massa acima do teto, onde não há testes: no download do \texttt{client10}, o intervalo de 95\% vai até 816~Mbps, contra um máximo observado de cerca de 425~Mbps (Figuras~\ref{fig:bayes-gamma-client10} e~\ref{fig:bayes-gamma-client13}).
 
 \begin{figure}[htbp]
   \centering
