@@ -39,6 +39,12 @@ Compile the report to `report/main.pdf` (needs [Tectonic](https://tectonic-types
 tectonic -X compile report/main.tex
 ```
 
+Copy it under the name required for the Moodle upload (git-ignored, like `main.pdf`):
+
+```bash
+cp report/main.pdf report/BernardoPozzato_DanielReboucas.pdf
+```
+
 ## Rules from the assignment
 
 - Candidate models and the Binomial packet count live in `ndt.models` (`MODELS`, `N_PACKETS = 1000`); loss counts only via `ndt.models.loss_counts` (`x_t = round(n_t p_t)`).
