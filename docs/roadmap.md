@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #20 — Introdução, discussão e conclusões (PR a definir, 2026-12-10)
+### #20 — Introdução, discussão e conclusões (PR #47, 2026-12-10)
 
 **O que foi feito.** Introdução com objetivo, análises e três hipóteses iniciais: as diferenças vêm da distância até o servidor; os modelos acertam a média e erram a forma quando o grupo mistura servidores; a prior pesa pouco com centenas de testes. Seção única de Discussão e Conclusão com subseções para MLE/Bayes, teste de hipótese e conclusão; as três hipóteses se confirmam.
 
