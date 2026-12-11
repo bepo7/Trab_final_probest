@@ -22,6 +22,10 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #21 — Seção de uso de IA e link para o código (PR #48, 2026-12-10)
+
+**O que foi feito.** Seção única no fim do relatório: os dois autores usaram só o Claude Code; o que o assistente fez (maior parte do código, transcrição do enunciado, tarefas, primeiras versões do texto); o que os autores decidiram e verificaram (decisões de análise, derivações conferidas com o material da disciplina, testes contra cálculos independentes, revisão às cegas); os erros do assistente que encontramos (σ² e k só do treino, #43; excesso de texto); link do repositório.
+
 ### #20 — Introdução, discussão e conclusões (PR #47, 2026-12-10)
 
 **O que foi feito.** Introdução com objetivo, análises e três hipóteses iniciais: as diferenças vêm da distância até o servidor; os modelos acertam a média e erram a forma quando o grupo mistura servidores; a prior pesa pouco com centenas de testes. Seção única de Discussão e Conclusão com subseções para MLE/Bayes, teste de hipótese e conclusão; as três hipóteses se confirmam.
