@@ -1,6 +1,17 @@
 \section{Introdução}
 \label{sec:introducao}
 
-\afazer{objetivo do trabalho, análises realizadas e hipóteses iniciais (issue \#20)}
+O objetivo deste trabalho é aplicar estatística descritiva, estimação por máxima verossimilhança, inferência bayesiana com \emph{priors} conjugadas e testes de razão de verossimilhança a medições reais de desempenho de rede, e interpretar o que cada etapa mostra sobre os dados.
+Os dados são testes do M-Lab NDT entre 13 clientes e 7 servidores, cada um com throughput e RTT de download e de upload e fração de perda de pacotes.
+
+Começamos descrevendo as cinco variáveis por cliente e por servidor e escolhendo dois clientes de comportamento oposto, o \texttt{client10} e o \texttt{client13}.
+Para cada variável desses clientes, propomos um modelo paramétrico (Gamma para o throughput, Normal para o RTT e Binomial para as perdas), estimamos seus parâmetros por máxima verossimilhança e avaliamos o ajuste com histogramas e QQ plots.
+Com os mesmos modelos como \emph{likelihood}, fazemos a inferência bayesiana: calculamos a \emph{posterior} com os 70\% mais antigos dos testes de cada cliente e comparamos a distribuição preditiva com os 30\% mais recentes.
+Por fim, comparamos dois servidores, o \texttt{server02} e o \texttt{server04}, com um teste de razão de verossimilhança para o throughput e outro para o RTT.
+
+Partimos de três hipóteses.
+A primeira é que a maior parte das diferenças entre grupos vem da distância até o servidor: servidores distantes teriam RTT maior e throughput menor.
+A segunda é que os modelos sugeridos descreveriam bem a média de cada variável, mas não a forma da distribuição quando um grupo mistura servidores próximos e distantes.
+A terceira é que, com centenas de testes por grupo, a \emph{prior} teria pouco peso, e as estimativas bayesianas ficariam próximas das de máxima verossimilhança.
 
 O código usado para obter os resultados está em \url{https://github.com/bepo7/Trab_final_probest}.

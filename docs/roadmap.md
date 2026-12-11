@@ -22,6 +22,12 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #20 — Introdução, discussão e conclusões (PR #47, 2026-12-10)
+
+**O que foi feito.** Introdução com objetivo, análises e três hipóteses iniciais: as diferenças vêm da distância até o servidor; os modelos acertam a média e erram a forma quando o grupo mistura servidores; a prior pesa pouco com centenas de testes. Seção única de Discussão e Conclusão com subseções para MLE/Bayes, teste de hipótese e conclusão; as três hipóteses se confirmam.
+
+**Decisões.** A discussão só cita números que já estão no relatório (e nos CSVs do pipeline). O efeito de usar $\sigma^2$ e $k$ do período de teste fica qualitativo (afeta sobretudo as variâncias preditivas), porque o pipeline não grava mais a versão só com o treino.
+
 ### #18 e #43 — LRT Normal para o RTT; σ² e k do MLE completo no Bayes (PR #46, 2026-12-10)
 
 **#43.** O Bayes (Normal–Normal e Gamma–Gamma) e a comparação MLE × Bayes usam agora $\sigma^2$ e $k$ do MLE com todos os testes do grupo (Tabelas `mle_normal` e `mle_gamma`), como o enunciado pede em negrito nas seções 4.1 e 4.3, em vez do MLE só do treino. As médias preditivas quase não mudam; mudam as variâncias preditivas (razão teste/preditiva do RTT: 0,95 a 1,30; preditiva/teste do throughput: 1,7 a 4,2) e o $\beta$ da comparação (diferença máxima posterior × MLE continua 0,55%). O uso do período de teste nesses dois valores fica para as limitações (#20). A sensibilidade à prior (`ndt.sensitivity`) também passou a usar os valores completos; os números citados no relatório (Normal e Beta, 2% e 18%) não mudam. O padrão de `bayes.normal_normal` e `bayes.gamma_gamma` (MLE dos dados recebidos) fica só para os testes; o pipeline sempre passa $\sigma^2$ e $k$.
