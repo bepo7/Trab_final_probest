@@ -8,12 +8,15 @@ Foi assim com a leitura e a limpeza dos dados, a estimação por máxima verossi
 O assistente também auxiliou na transcrição do enunciado para um arquivo de texto, que serviu de referência para o escopo, na divisão do trabalho em tarefas e na redação deste relatório, cujas versões revisamos e reescrevemos.
 
 As decisões de análise foram nossas: os grupos comparados, a divisão cronológica entre treino e teste, as \emph{priors}, o número de pacotes por teste e a escolha do parâmetro conhecido nos testes de hipótese.
-Conferimos as derivações com o material da disciplina, e os testes automatizados comparam cada fórmula fechada com um cálculo independente: a estatística $W$ dos dois testes com $-2(\ell_0-\ell_1)$ calculado direto, a \emph{posterior} Normal com uma aproximação numérica em grade e as preditivas com simulação.
+As derivações, principalmente as mais próximas do conteúdo da disciplina (os estimadores de máxima verossimilhança e as estatísticas dos testes de razão de verossimilhança), foram feitas por nós, conferidas com o material da disciplina e depois passadas ao assistente para a implementação.
+Os testes automatizados comparam cada fórmula fechada com um cálculo independente: a estatística $W$ dos dois testes com $-2(\ell_0-\ell_1)$ calculado direto, a \emph{posterior} Normal com uma aproximação numérica em grade e as preditivas com simulação.
 Antes da entrega, pedimos a uma sessão nova do assistente, sem acesso às conversas anteriores, que revisasse as decisões do projeto contra o enunciado.
 
-Na revisão, encontramos e corrigimos problemas no que o assistente propunha.
+Mesmo com o assistente, a revisão do grupo foi necessária e ocupou boa parte do trabalho.
+Nela, encontramos e corrigimos problemas no que o assistente propunha.
 Numa versão, $\sigma^2$ e $k$ da inferência bayesiana eram estimados só com os dados de treino, contra o que o enunciado pede.
 As versões do texto eram longas, com números que não sustentavam nenhum argumento e citações ao enunciado sem necessidade; ao revisá-las, cortamos cerca de um terço das páginas.
+No código, eliminamos partes verbosas e más práticas, como funções de análise que também geravam LaTeX, que separamos para que o relatório leia as tabelas direto dos resultados.
 
 O código está em \url{https://github.com/bepo7/Trab_final_probest}.
 \afazer{tag ou hash da versão entregue (issue \#22)}
