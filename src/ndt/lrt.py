@@ -1,7 +1,4 @@
-"""Likelihood ratio tests between the two Part 2 groups (#17, #18), with the closed forms of the report (Section 5).
-
-H0: one parameter shared by both groups; H1: one per group. W = -2 log Lambda ~ chi^2_1 under H0 (Wilks).
-"""
+"""Likelihood ratio tests between two groups: H0 one parameter for both, H1 one per group, W ~ chi^2_1 under H0."""
 
 from __future__ import annotations
 

@@ -1,9 +1,6 @@
-"""Load the raw NDT CSV, validate it and convert it to the working units used by every later step.
+"""Load the raw NDT CSV, validate it and convert it to working units.
 
-Working units (chosen once here, see docs/roadmap.md, issue #2):
-
-- throughput in Mbps (file: bps), RTT in ms (file: s), loss as a fraction in [0, 1] (file: percent).
-
+Working units: throughput in Mbps (file: bps), RTT in ms (file: s), loss as a fraction in [0, 1] (file: percent).
 The file marks a failed direction of a test with the sentinels -1 (and -0.001 s in the download RTT).
 Those values become NaN in the affected variables only; the rest of the row is kept. Every other value
 outside the domain stops the load with ``DatasetError``.
@@ -26,6 +23,8 @@ UNITS: dict[str, tuple[str, float]] = {
     "packet_loss_percent": ("loss_fraction", 1e-2),
 }
 VARIABLES: list[str] = [new for new, _ in UNITS.values()]
+THROUGHPUT = ("download_mbps", "upload_mbps")
+RTT = ("rtt_download_ms", "rtt_upload_ms")
 RAW_COLUMNS: list[str] = ["timestamp", *UNITS, "client", "server"]
 SENTINELS: tuple[float, ...] = (-1.0, -0.001)
 N_CLIENTS = 13

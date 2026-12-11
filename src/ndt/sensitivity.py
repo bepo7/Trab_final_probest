@@ -1,8 +1,7 @@
-"""Prior sensitivity (#16): posterior mean as the prior gets stronger, with its centre kept where it is.
+"""Posterior mean as the prior gets stronger, with its centre kept where it is.
 
-The strength of the prior is ``n0``, its size in pseudo-tests: the number of training tests it is worth.
-Each model keeps the centre of the prior used in #12-#14 (mu_0 = 100 ms, p_0 = 1/2, beta_0 = 0.01/Mbps) and
-sets the other hyperparameter from n0:
+The strength of the prior is ``n0``, the number of training tests it is worth. Each model keeps the centre of the
+prior in ``ndt.bayes`` and sets the other hyperparameter from n0:
 
 - Normal: tau_0^2 = sigma^2 / n0, so the prior weight is exactly n0 / (n0 + n);
 - Beta: a_0 + b_0 = n0 n_t packets, again weight n0 / (n0 + n);
@@ -19,8 +18,8 @@ from ndt.groups import Group
 
 STRENGTHS = np.logspace(-3, 4, 141)  # n0, pseudo-tests
 TABLE_STRENGTHS = (0.01, 1.0, 10.0, 100.0, 1000.0, 10000.0)
-RTT = "rtt_download_ms"
-THROUGHPUT = "download_mbps"
+RTT_DOWNLOAD = "rtt_download_ms"
+DOWNLOAD = "download_mbps"
 LOSS_PRIOR_MEAN = bayes.LOSS_PRIOR_A / (bayes.LOSS_PRIOR_A + bayes.LOSS_PRIOR_B)
 THROUGHPUT_PRIOR_MEAN = bayes.THROUGHPUT_PRIOR_A / bayes.THROUGHPUT_PRIOR_B
 
@@ -50,15 +49,13 @@ def gamma_curve(y: np.ndarray, k: float, strengths: np.ndarray = STRENGTHS) -> n
 def curves(df: pd.DataFrame, groups: tuple[Group, ...], strengths: np.ndarray = STRENGTHS) -> dict:
     """{model: {group: (curve, mle, prior_mean, n_train, vague_n0)}} for the download RTT, loss and download rate.
 
-    ``vague_n0`` is the strength, in pseudo-tests, of the vague prior used in #12-#14. As there, sigma^2 and k are
-    the MLEs of all the group's tests (#43).
+    ``vague_n0`` is the strength of the prior in ``ndt.bayes``, in tests. sigma^2 and k come from all tests.
     """
     out: dict[str, dict] = {"Normal": {}, "Binomial": {}, "Gamma": {}}
     for group in groups:
         train, _ = split.split_group(df, group)
-        everything = group.select(df)
-        r = train[RTT].dropna().to_numpy()
-        fit = bayes.normal_normal(r, sigma2=mle.normal_mle(everything[RTT].dropna().to_numpy()).sigma2)
+        r = train[RTT_DOWNLOAD].dropna().to_numpy()
+        fit = bayes.normal_normal(r, sigma2=mle.normal_mle(group.sample(df, RTT_DOWNLOAD)).sigma2)
         vague = fit.sigma2 / fit.tau0_2
         out["Normal"][group.name] = (normal_curve(r, fit.sigma2, strengths), fit.mean, fit.mu0, fit.n, vague)
 
@@ -73,8 +70,8 @@ def curves(df: pd.DataFrame, groups: tuple[Group, ...], strengths: np.ndarray = 
             vague,
         )
 
-        y = train[THROUGHPUT].dropna().to_numpy()
-        rate = bayes.gamma_gamma(y, k=mle.gamma_mle(everything[THROUGHPUT].dropna().to_numpy()).k)
+        y = train[DOWNLOAD].dropna().to_numpy()
+        rate = bayes.gamma_gamma(y, k=mle.gamma_mle(group.sample(df, DOWNLOAD)).k)
         vague = rate.a0 / rate.k
         curve = gamma_curve(y, rate.k, strengths)
         out["Gamma"][group.name] = (curve, rate.k / rate.mean, THROUGHPUT_PRIOR_MEAN, rate.n, vague)

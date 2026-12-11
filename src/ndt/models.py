@@ -1,9 +1,4 @@
-"""Candidate parametric model of each variable (#7) and the fixed packet count of the Binomial.
-
-Throughput ~ Gamma(k, beta) (shape, rate), RTT ~ Normal(mu, sigma^2), loss count ~ Binomial(n_t, p) with
-n_t = N_PACKETS. These are the models of the assignment's section 4, which the conjugate Bayesian part and the
-LRTs require; ``evidence`` measures how far the data are from each of them, for the limitations discussion.
-"""
+"""Candidate model of each variable, the packet count of the Binomial and how far the data are from each model."""
 
 from __future__ import annotations
 
@@ -14,7 +9,7 @@ from scipy import stats
 from ndt.data import VARIABLES
 from ndt.groups import Group
 
-# Packets assumed per test to turn the loss fraction into a count (assignment's suggestion, see roadmap #7).
+# Packets assumed per test to turn the loss fraction into a count.
 N_PACKETS = 1000
 
 MODELS: dict[str, str] = {
