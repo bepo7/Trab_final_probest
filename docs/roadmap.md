@@ -22,6 +22,12 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #22 — Reproduzir do zero, compilar o PDF final e conferir o enunciado (PR #49, 2026-12-10)
+
+**O que foi feito.** A partir de um clone limpo, `uv sync`, `uv run ndt-pipeline` (42 arquivos), `uv run pytest` (55 testes) e `tectonic -X compile report/main.tex` (27 páginas) rodam sem passos manuais. O relatório foi conferido item por item contra o enunciado (checklist no PR). O PDF final é `report/BernardoPozzato_DanielReboucas.pdf`, cópia de `report/main.pdf` (comando em `AGENTS.md`).
+
+**Pendente.** O repositório é privado, e o link do relatório devolve 404 para quem não tem acesso. Só o dono (`bepo7`) pode torná-lo público ou convidar a professora.
+
 ### #21 — Seção de uso de IA e link para o código (PR #48, 2026-12-10)
 
 **O que foi feito.** Seção única no fim do relatório: os dois autores usaram só o Claude Code; o que o assistente fez (maior parte do código, transcrição do enunciado, tarefas, primeiras versões do texto); o que os autores decidiram e verificaram (decisões de análise, derivações conferidas com o material da disciplina, testes contra cálculos independentes, revisão às cegas); os erros do assistente que encontramos (σ² e k só do treino, #43; excesso de texto); link do repositório.
