@@ -140,7 +140,7 @@ Pesam quando o modelo é usado para prever um RTT individual, como na preditiva 
 
 \begin{table}[htbp]
   \centering
-  \caption{MLE da Binomial para as contagens de perda ($n_t=1000$), com a variância das contagens observada e a da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes sem perda observada e a do modelo, $(1-\hat p)^{n_t}$.}
+  \caption{MLE da Binomial para as contagens de perda ($n_t=1000$), com a variância das contagens observada e a da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes com contagem nula observada e a do modelo, $(1-\hat p)^{n_t}$.}
   \label{tab:mle-binomial}
   \footnotesize\setlength{\tabcolsep}{3.5pt}
   \tabela[columns={grupo,n_tot,x_tot,p,var_obs,var_binomial,zeros_obs,zeros_binomial},
@@ -150,7 +150,8 @@ Pesam quando o modelo é usado para prever um RTT individual, como na preditiva 
 \end{table}
 
 Como $\hat p$ é a média das contagens dividida por $n_t$, ele estima bem a perda média, mas as contagens não têm a forma de uma Binomial (Figura~\ref{fig:mle-binomial}).
-No \texttt{client10}, a variância observada é 56,8 vezes a da Binomial, e 61,4\% dos testes têm zero perdas, contra $3{,}4\times10^{-7}$ no modelo.
+No \texttt{client10}, a variância observada é 56,8 vezes a da Binomial, e 61,4\% dos testes têm contagem nula, contra $3{,}4\times10^{-7}$ no modelo.
+São mais que os 33,0\% de testes com perda exatamente zero da Seção~\ref{sec:eda-graficos}, porque o arredondamento de $n_t\,p_t$ zera toda perda abaixo de $0{,}5/n_t=0{,}05\%$.
 No \texttt{client13}, as contagens têm forma de sino em torno de 53 perdas, como a Binomial, mas com 2,9 vezes a variância.
 Esse excesso de dispersão indica que a probabilidade de perda muda de teste para teste (com o servidor, o horário e o estado da rede), enquanto a Binomial supõe um único $p$.
 A contagem segue então uma mistura de Binomiais, com variância maior, e o erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$ subestima a incerteza de $\hat p$ por um fator de cerca de $\sqrt{56{,}8}\approx7{,}5$ no \texttt{client10}.
@@ -271,7 +272,7 @@ No \texttt{client10}, a perda subiu no período de teste (18,52 contra 13,18 pre
 A variância é onde a previsão mais falha (Figura~\ref{fig:bayes-beta}).
 Com $a_n+b_n$ na casa das centenas de milhares, a variância preditiva é quase a da Binomial, e a do teste é 78,5 vezes maior no \texttt{client10} e 3,0 vezes no \texttt{client13}.
 É o excesso de dispersão visto no MLE: a \emph{prior} conjugada representa a incerteza sobre um $p$ comum a todos os testes, não a variação de $p$ entre testes.
-No \texttt{client10}, 55,8\% dos testes do período de teste não têm perda, e o intervalo preditivo de 95\% (de 7 a 21 perdas) contém só 8,0\% deles.
+No \texttt{client10}, 55,8\% dos testes do período de teste têm contagem nula, e o intervalo preditivo de 95\% (de 7 a 21 perdas) contém só 8,0\% deles.
 
 \begin{figure}[htbp]
   \centering
@@ -284,7 +285,7 @@ No \texttt{client10}, 55,8\% dos testes do período de teste não têm perda, e 
 \label{sec:bayes-gamma}
 
 Com $y_i\mid\beta\sim\text{Gamma}(k,\beta)$, $k$ conhecido, e \emph{prior} $\beta\sim\text{Gamma}(a_0,b_0)$, a \emph{posterior} é $\beta\mid\mathbf y\sim\text{Gamma}(a_n,b_n)$, com $a_n=a_0+nk$ e $b_n=b_0+\sum_i y_i$, e a estimativa bayesiana é $\mathbb E[\beta\mid\mathbf y]=a_n/b_n$.
-A preditiva é uma Beta-prime$(k,a_n)$ escalada por $b_n$,
+A preditiva é a distribuição de $Y_{\text{novo}}=b_nX$, em que $X$ segue uma Beta-prime com parâmetros $k$ (o do fator $x^{k-1}$) e $a_n$ (o da cauda):
 \[
   p(y_{\text{novo}}\mid\mathbf y)=\frac{\Gamma(k+a_n)}{\Gamma(k)\Gamma(a_n)}\frac{1}{b_n}\left(\frac{y_{\text{novo}}}{b_n}\right)^{k-1}\left(1+\frac{y_{\text{novo}}}{b_n}\right)^{-(k+a_n)},
 \]
@@ -296,7 +297,8 @@ que existem para $a_n>1$ e $a_n>2$; aqui $a_n$ passa de 600 em todos os casos.
 
 Como no RTT, $k$ é o $\hat k_{\text{MLE}}$ da Tabela~\ref{tab:mle-gamma}, calculado com todos os testes do grupo.
 A \emph{prior} é $\text{Gamma}(1,\ 100~\text{Mbps})$ em todos os casos, uma exponencial com $\mathbb E[\beta]=0{,}01$~Mbps$^{-1}$ e desvio padrão igual à média.
-Ela equivale a somar 1 a $nk\ge606$ e 100~Mbps a somas de dezenas de milhares de Mbps, e quase não pesa.
+Como a média do throughput é $k/\beta$, o centro da \emph{prior} corresponde a um throughput médio de $100k$~Mbps, que depende de $k$: cerca de 130~Mbps no download do \texttt{client10}, um valor plausível, e cerca de 35~Gbps no do \texttt{client13}, muito acima de qualquer teste.
+Mesmo assim, a \emph{prior} quase não pesa, porque equivale a somar 1 a $nk\ge606$ e 100~Mbps a somas de dezenas de milhares de Mbps.
 
 \begin{table}[htbp]
   \centering
@@ -361,5 +363,8 @@ Com esse volume de dados, MLE e Bayes dão a mesma estimativa pontual; o que a a
     columns/dif_rel/.style={cientifico={Dif. rel.}{1}}, columns/peso_prior/.style={cientifico={$w$}{1}}]{mle_vs_bayes}
 \end{table}
 
-A \emph{prior} só passaria a importar se valesse dezenas de testes.
 Mantendo o centro de cada \emph{prior} e aumentando sua força até equivaler a $n_0$ testes, a média da \emph{posterior} percorre $n_0/(n_0+n)$ do caminho do MLE até a média da \emph{prior} na Normal e na Beta: cerca de 2\% com $n_0=10$ e 18\% com $n_0=100$.
+Nesses dois modelos, a \emph{prior} só passaria a importar se valesse dezenas de testes.
+Na Gamma, o deslocamento depende também da distância entre o centro da \emph{prior} e os dados.
+No download do \texttt{client13}, em que esse centro corresponde a cerca de 35~Gbps, uma \emph{prior} com a força de um único teste já deslocaria a estimativa de $\beta$ em 11,5\% do caminho, e uma com a força de dez testes, em 56,6\%.
+A \emph{prior} usada vale cerca de 0,003 teste nesse caso e por isso não pesa, mas uma \emph{prior} Gamma mais forte teria de ser centrada num throughput plausível.

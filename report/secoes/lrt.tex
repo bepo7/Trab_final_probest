@@ -96,7 +96,7 @@ Como os dois servidores foram testados pelos mesmos 13 clientes em proporções 
 O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta, pois o emissor só aumenta a janela de envio a cada confirmação recebida, e cada confirmação demora um RTT para chegar; caminhos longos também atravessam mais enlaces que podem estar congestionados.
 Para quem usa o NDT, o throughput medido depende do servidor escolhido, e não só da conexão do cliente.
 
-O teste supõe o mesmo $k$ nos dois servidores, o que os MLEs separados não confirmam, e a Gamma não descreve bem o throughput, que tem teto e mistura de clientes com planos diferentes (Seção~\ref{sec:mle-gamma}).
+O teste supõe o mesmo $k$ nos dois servidores, o que os MLEs separados não confirmam, e a Gamma não descreve bem o throughput, que tem teto e mistura de clientes com planos diferentes (Seção~\ref{sec:mle-resultados}).
 Também supõe testes independentes, o que é discutível para testes repetidos do mesmo cliente.
 Com $W$ pelo menos 85 vezes maior que o valor crítico, porém, nenhuma dessas aproximações mudaria a decisão.
 
