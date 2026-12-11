@@ -6,7 +6,7 @@ Nesta seção, resumimos as cinco variáveis por cliente e por servidor, escolhe
 \subsection{Estatísticas descritivas}
 \label{sec:eda-estatisticas}
 
-As Tabelas~\ref{tab:eda-download_mbps} a~\ref{tab:eda-loss_fraction} trazem, para cada variável, por cliente, por servidor e no total, o número de observações $n$, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$) e cinco quantis $q_\alpha$.
+As Tabelas~\ref{tab:eda-download_mbps} a~\ref{tab:eda-loss_fraction} trazem, para cada variável, por cliente, por servidor e no total, o número de observações $n$, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$) e cinco quantis $q_\alpha$, em que $q_\alpha$ é o valor abaixo do qual fica uma fração $\alpha$ das observações.
 
 Os quantis olham para a cauda que prejudica o usuário.
 No throughput, que é ruim quando é baixo, usamos $q_{0{,}01}$, $q_{0{,}05}$ e $q_{0{,}10}$, a taxa que o enlace entrega em 99\%, 95\% e 90\% dos testes.
@@ -70,7 +70,7 @@ O \texttt{client11} e o \texttt{client13} têm RTT baixo com qualquer servidor, 
 \subsection{Grupos selecionados}
 \label{sec:eda-grupos}
 
-Para os gráficos, o MLE e a inferência bayesiana, escolhemos o \texttt{client10} e o \texttt{client13}, que são opostos nas cinco variáveis.
+Para os gráficos, a estimação por máxima verossimilhança (MLE) e a inferência bayesiana, escolhemos o \texttt{client10} e o \texttt{client13}, que são opostos nas cinco variáveis.
 O \texttt{client13} tem throughput alto e estável, o menor RTT médio de download (11,7~ms) e perda alta em quase todo teste; o \texttt{client10} tem throughput baixo e disperso, o maior RTT médio (87,2~ms) e perda quase sempre nula, com cauda longa ($q_{0{,}99}=0{,}109$).
 São os dois clientes com mais testes (664 e 644) e fizeram cerca de metade dos testes com o \texttt{server07}, então a diferença entre eles não vem dos servidores.
 
