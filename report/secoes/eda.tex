@@ -96,7 +96,7 @@ A perda do \texttt{client10} é nula em 33,0\% dos testes e tem cauda até cerca
 A do \texttt{client13} quase nunca é nula e fica entre 0,025 e 0,075 em 99\% dos testes.
 
 Nos boxplots (Figura~\ref{fig:box-part1}), as caixas de throughput e RTT dos dois clientes não se sobrepõem.
-Nos servidores da segunda parte (Figura~\ref{fig:box-part2}), o \texttt{server02} tem throughput maior e RTT concentrado perto de 11~ms, e o \texttt{server04} tem RTT perto de 118~ms.
+Nos servidores do teste de hipótese (Figura~\ref{fig:box-part2}), o \texttt{server02} tem throughput maior e RTT concentrado perto de 11~ms, e o \texttt{server04} tem RTT perto de 118~ms.
 
 Para o scatter plot, escolhemos RTT de download contra throughput de download, porque a vazão do TCP é limitada pela janela de envio dividida pelo RTT (Figura~\ref{fig:scatter}).
 No \texttt{client10}, os pontos formam dois aglomerados, um de RTT baixo e throughput alto e outro de RTT alto e throughput abaixo de 86~Mbps.
@@ -158,7 +158,7 @@ A correlação de Spearman é $-0{,}59$ e $-0{,}53$.
 \subsection{Modelos paramétricos candidatos}
 \label{sec:eda-modelos}
 
-Adotamos os modelos da Tabela~\ref{tab:modelos}, que respeitam o suporte de cada variável e são os que tornam as \emph{priors} conjugadas e definem os testes da segunda parte.
+Adotamos os modelos da Tabela~\ref{tab:modelos}, que respeitam o suporte de cada variável e são os que tornam as \emph{priors} conjugadas e definem os testes de hipótese da Seção~\ref{sec:lrt}.
 Os gráficos mostram, porém, que os dados se afastam deles.
 
 \begin{table}[htbp]
