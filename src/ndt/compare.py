@@ -18,7 +18,6 @@ def _row(model: str, group: str, variable: str, parameter: str, full: float, tra
         "mle_todos": full,
         "mle_treino": train,
         "media_posterior": posterior,
-        "dif_abs": posterior - train,
         "dif_rel": (posterior - train) / train,
         "dif_rel_todos": (posterior - full) / full,
         "peso_prior": weight,
@@ -28,7 +27,7 @@ def _row(model: str, group: str, variable: str, parameter: str, full: float, tra
 def mle_vs_bayes(df: pd.DataFrame, groups: tuple[Group, ...]) -> pd.DataFrame:
     """One row per (model, group, variable): MLE on all data and on training, posterior mean and differences.
 
-    ``dif_abs`` and ``dif_rel`` compare the posterior mean with the training MLE; ``dif_rel_todos`` with the
+    ``dif_rel`` compares the posterior mean with the training MLE; ``dif_rel_todos`` with the
     MLE of the whole group. ``peso_prior`` is the share of the prior in the posterior mean when it is a
     weighted average of the prior mean and the MLE: tau_n^2/tau_0^2 (Normal), (a_0+b_0)/(a_n+b_n) (Beta) and
     b_0/b_n (Gamma, for the rate beta = k/ybar).

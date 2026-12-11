@@ -52,7 +52,7 @@ class CleaningReport:
         return pd.DataFrame(rows, columns=["item", "contagem"]).set_index("item")
 
 
-def load(path: Path, *, n_clients: int = N_CLIENTS, n_servers: int = N_SERVERS) -> tuple[pd.DataFrame, CleaningReport]:
+def load(path: Path) -> tuple[pd.DataFrame, CleaningReport]:
     """Read ``path`` and return the validated data in working units, plus what cleaning changed."""
     if not path.is_file():
         raise DatasetError(
@@ -60,12 +60,10 @@ def load(path: Path, *, n_clients: int = N_CLIENTS, n_servers: int = N_SERVERS) 
             "ou passe outro caminho com --data."
         )
     raw = pd.read_csv(path)
-    return clean(raw, n_clients=n_clients, n_servers=n_servers)
+    return clean(raw)
 
 
-def clean(
-    raw: pd.DataFrame, *, n_clients: int = N_CLIENTS, n_servers: int = N_SERVERS
-) -> tuple[pd.DataFrame, CleaningReport]:
+def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
     missing_cols = [c for c in RAW_COLUMNS if c not in raw.columns]
     if missing_cols:
         raise DatasetError(f"colunas ausentes no CSV: {missing_cols}")
@@ -90,7 +88,7 @@ def clean(
 
     for col in ("client", "server"):
         df[col] = raw[col].astype("category")
-    found = {"clientes": (df["client"].nunique(), n_clients), "servidores": (df["server"].nunique(), n_servers)}
+    found = {"clientes": (df["client"].nunique(), N_CLIENTS), "servidores": (df["server"].nunique(), N_SERVERS)}
     for name, (got, expected) in found.items():
         if got != expected:
             raise DatasetError(f"esperados {expected} {name}, encontrados {got}")

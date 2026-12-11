@@ -27,8 +27,8 @@ def test_missing_csv_fails_with_clear_message(tmp_path: Path, capsys: pytest.Cap
 
 def test_outputs_are_recreated_from_scratch(tmp_path: Path, csv: Path) -> None:
     out = tmp_path / "out"
-    out.mkdir()
-    (out / "stale.txt").write_text("old")
+    (out / "tables").mkdir(parents=True)
+    (out / "tables" / "stale.csv").write_text("old")
     run(csv, out, steps=[sample_step])
     assert set(snapshot(out)) == {"tables/summary.csv", "figures/hist.pdf"}
 
@@ -61,3 +61,10 @@ def test_eda_figures_are_created(tmp_path: Path, csv: Path) -> None:
     created = {p.name for p in (out / "figures").iterdir()}
     assert expected <= created
     assert all((out / "figures" / name).stat().st_size > 0 for name in expected)
+
+
+def test_refuses_to_delete_a_folder_that_is_not_an_outputs_folder(tmp_path: Path, csv: Path) -> None:
+    keep = tmp_path / "notes.txt"
+    keep.write_text("work")
+    assert main(["--data", str(csv), "--out", str(tmp_path)]) == 1
+    assert keep.read_text() == "work"

@@ -239,6 +239,9 @@ STEPS: list[Step] = [
 
 def reset_outputs(outputs: Path) -> None:
     if outputs.exists():
+        unexpected = sorted(p.name for p in outputs.iterdir() if p.name not in {"tables", "figures"})
+        if unexpected:
+            raise DatasetError(f"{outputs} não parece uma pasta de saídas (contém {unexpected[:3]}); nada foi apagado")
         shutil.rmtree(outputs)
     (outputs / "tables").mkdir(parents=True)
     (outputs / "figures").mkdir(parents=True)

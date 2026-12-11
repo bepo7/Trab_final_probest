@@ -30,4 +30,4 @@ def test_posterior_mean_is_between_prior_mean_and_training_mle(table: pd.DataFra
     )
     expected = w * prior_means + (1 - w) * table["mle_treino"]
     assert np.allclose(table["media_posterior"], expected, rtol=1e-10)
-    assert np.allclose(table["dif_rel"], table["dif_abs"] / table["mle_treino"])
+    assert np.allclose(table["dif_rel"], (table["media_posterior"] - table["mle_treino"]) / table["mle_treino"])
