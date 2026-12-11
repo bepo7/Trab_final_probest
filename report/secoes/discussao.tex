@@ -11,7 +11,9 @@ A Normal fica entre os dois aglomerados de RTT do \texttt{client10}, num valor q
 A Binomial estima bem a perda média, mas não a variação entre testes: a variância das contagens é 56,8 vezes a do modelo no \texttt{client10} e 2,9 vezes no \texttt{client13}, porque a probabilidade de perda muda de teste para teste.
 
 A \emph{prior} quase não pesa.
-Com cerca de 450 testes de treino e \emph{priors} vagas, a média da \emph{posterior} difere do MLE dos mesmos dados em no máximo 0,55\%, e a \emph{prior} só mudaria a estimativa se valesse dezenas de testes.
+Com cerca de 450 testes de treino e \emph{priors} vagas, a média da \emph{posterior} difere do MLE dos mesmos dados em no máximo 0,55\%.
+Na Normal e na Beta, a \emph{prior} só mudaria a estimativa se valesse dezenas de testes.
+Na Gamma, o centro da \emph{prior} depende de $k$ e, no \texttt{client13}, fica longe dos dados, de modo que a força de um único teste bastaria para deslocar a estimativa em 11,5\%.
 As diferenças maiores aparecem em relação ao MLE com todos os testes (até 10,8\% no $p$ do \texttt{client10}) e vêm da mudança entre o período de treino e o de teste.
 O que a inferência bayesiana acrescenta ao MLE, com esse volume de dados, é a distribuição preditiva.
 

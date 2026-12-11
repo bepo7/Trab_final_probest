@@ -273,6 +273,8 @@ def gamma_table(fits: dict[tuple[str, str], tuple[GammaGamma, np.ndarray]]) -> p
                 "k": fit.k,
                 "a0": fit.a0,
                 "b0_mbps": fit.b0,
+                # Throughput mean k / beta at the prior mean of beta: where the prior centres the data.
+                "media_y_na_prior_mbps": fit.k * fit.b0 / fit.a0,
                 "a_n": fit.a_n,
                 "b_n_mbps": fit.b_n,
                 "media_posterior_beta": fit.posterior_mean,
