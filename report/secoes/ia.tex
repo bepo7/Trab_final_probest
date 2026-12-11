@@ -1,4 +1,19 @@
 \section{Uso de Ferramentas de IA e Link para o Código}
 \label{sec:ia}
 
-\afazer{como as ferramentas de IA ajudaram nas duas partes e link para o repositório (issue \#21)}
+Usamos assistentes de programação com IA em todo o projeto, principalmente o Claude Code, da Anthropic, que lê e edita os arquivos do repositório e roda comandos no terminal.
+\afazer{confirmar com o Bernardo quais ferramentas ele usou}
+
+O assistente escreveu a maior parte do código: a leitura e a limpeza dos dados, as funções de estimação por máxima verossimilhança, de inferência bayesiana e dos testes de razão de verossimilhança, os gráficos e os testes automatizados.
+Também transcreveu o enunciado para um arquivo de texto, que serviu de referência para o escopo, ajudou a dividir o trabalho em tarefas e escreveu as primeiras versões do texto deste relatório.
+
+As decisões de análise foram nossas: os grupos comparados, a divisão cronológica entre treino e teste, as \emph{priors}, o número de pacotes por teste e a escolha do parâmetro conhecido nos testes de hipótese.
+Conferimos as derivações com o material da disciplina, e os testes automatizados comparam cada fórmula fechada com um cálculo independente: a estatística $W$ dos dois testes com $-2(\ell_0-\ell_1)$ calculado direto, a \emph{posterior} Normal com uma aproximação numérica em grade e as preditivas com simulação.
+Antes da entrega, pedimos a uma sessão nova do assistente, sem acesso às conversas anteriores, que revisasse as decisões do projeto contra o enunciado.
+
+Os erros do assistente que encontramos foram de escopo e de redação.
+Ele estimou $\sigma^2$ e $k$ da inferência bayesiana só com os dados de treino, contra o que o enunciado pede, o que corrigimos.
+O texto que ele escrevia era longo, com números que não sustentavam nenhum argumento e citações ao enunciado sem necessidade; reescrevemos o relatório e cortamos cerca de um terço das páginas.
+
+O código está em \url{https://github.com/bepo7/Trab_final_probest}.
+\afazer{tag ou hash da versão entregue (issue \#22)}
