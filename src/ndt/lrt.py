@@ -57,6 +57,23 @@ def gamma_k_options(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
     }
 
 
+def normal_lrt(a: np.ndarray, b: np.ndarray, sigma2: float, alpha: float = ALPHA) -> LRTResult:
+    """W = n_A n_B / (n_A + n_B) (Ybar_A - Ybar_B)^2 / sigma^2 for N(mu_g, sigma^2) with sigma^2 known."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    n_a, n_b = len(a), len(b)
+    w = n_a * n_b / (n_a + n_b) * (a.mean() - b.mean()) ** 2 / sigma2
+    return LRTResult(n_a, n_b, a.mean(), b.mean(), np.concatenate([a, b]).mean(), sigma2, float(w), alpha)
+
+
+def normal_sigma2_options(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
+    """Candidate known variances: the MLE of the pooled sample (the model under H0) and of each group alone."""
+    return {
+        "conjunto": mle.normal_mle(np.concatenate([a, b])).sigma2,
+        "A": mle.normal_mle(a).sigma2,
+        "B": mle.normal_mle(b).sigma2,
+    }
+
+
 def table(results: dict[tuple[str, str], LRTResult]) -> pd.DataFrame:
     """One row per (variable, choice of the known parameter)."""
     rows = []

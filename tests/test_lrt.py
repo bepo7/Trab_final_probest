@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from ndt.lrt import gamma_k_options, gamma_lrt
+from ndt.lrt import gamma_k_options, gamma_lrt, normal_lrt, normal_sigma2_options
 
 
 @pytest.fixture
@@ -36,3 +36,22 @@ def test_gamma_k_options_use_the_mle(samples) -> None:
     options = gamma_k_options(a, b)
     assert set(options) == {"conjunto", "A", "B"}
     assert all(k > 0 for k in options.values())
+
+
+def test_normal_closed_form_equals_full_loglikelihoods() -> None:
+    rng = np.random.default_rng(20261221)
+    a, b = rng.normal(12.0, 3.0, size=120), rng.normal(15.0, 3.0, size=80)
+    sigma2 = 9.5
+    y = np.concatenate([a, b])
+    sd = np.sqrt(sigma2)
+    l0 = stats.norm(y.mean(), sd).logpdf(y).sum()
+    l1 = stats.norm(a.mean(), sd).logpdf(a).sum() + stats.norm(b.mean(), sd).logpdf(b).sum()
+    assert normal_lrt(a, b, sigma2).w == pytest.approx(-2 * (l0 - l1), rel=1e-9)
+    assert normal_lrt(a, a, sigma2).w == pytest.approx(0.0, abs=1e-12)
+
+
+def test_normal_sigma2_options_use_the_mle() -> None:
+    a, b = np.array([1.0, 2.0, 3.0]), np.array([10.0, 12.0])
+    options = normal_sigma2_options(a, b)
+    assert options["A"] == pytest.approx(a.var())
+    assert options["conjunto"] == pytest.approx(np.concatenate([a, b]).var())

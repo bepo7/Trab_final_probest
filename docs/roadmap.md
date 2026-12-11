@@ -22,6 +22,16 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #18 e #43 — LRT Normal para o RTT; σ² e k do MLE completo no Bayes (PR #46, 2026-12-10)
+
+**#43.** O Bayes (Normal–Normal e Gamma–Gamma) e a comparação MLE × Bayes usam agora $\sigma^2$ e $k$ do MLE com todos os testes do grupo (Tabelas `mle_normal` e `mle_gamma`), como o enunciado pede em negrito nas seções 4.1 e 4.3, em vez do MLE só do treino. As médias preditivas quase não mudam; mudam as variâncias preditivas (razão teste/preditiva do RTT: 0,95 a 1,30; preditiva/teste do throughput: 1,7 a 4,2) e o $\beta$ da comparação (diferença máxima posterior × MLE continua 0,55%). O uso do período de teste nesses dois valores fica para as limitações (#20). A sensibilidade à prior (`ndt.sensitivity`) também passou a usar os valores completos; os números citados no relatório (Normal e Beta, 2% e 18%) não mudam. O padrão de `bayes.normal_normal` e `bayes.gamma_gamma` (MLE dos dados recebidos) fica só para os testes; o pipeline sempre passa $\sigma^2$ e $k$.
+
+**#18.** `ndt.lrt.normal_lrt` calcula
+$$W=\frac{1}{\sigma^2}\frac{n_An_B}{n_A+n_B}(\bar Y_A-\bar Y_B)^2,$$
+e o passo `lrt_normal_step` grava `outputs/tables/lrt_normal.csv` para `server02` × `server04`, download e upload. Como no LRT Gamma, o $\sigma^2$ principal é o MLE da amostra conjunta (modelo sob $H_0$), e o de cada servidor é checagem de robustez. Resultado: $W_{\text{obs}}=695{,}0$ no download e $684{,}3$ no upload (valor crítico 3,841), $H_0$ rejeitada nos seis casos; o RTT médio do `server04` é cerca de 116 ms maior. Teste: o $W$ fechado é igual a $-2(\ell_0-\ell_1)$ calculado direto.
+
+**Ressalvas.** O $\hat\sigma^2$ do `server04` é cerca de 700 vezes o do `server02`, o que contradiz a variância comum do modelo; a decisão não muda.
+
 ### #44 — Enxugar o relatório e tirar a geração de LaTeX do código (PR #45, 2026-12-10)
 
 **O que foi feito.** Removidas as funções `*_latex` e `ctx.save_latex`: o código de análise só grava CSV e figuras. O relatório monta as tabelas direto dos CSVs com `pgfplotstable` (macro `\tabela` e estilos `grupo`, `direcao`, `inteiro`, `decimal`, `cientifico` em `report/main.tex`). Texto das Seções 2 a 4 e do LRT reescrito em prosa direta, sem rótulos de parágrafo; relatório de 38 para 25 páginas. O pipeline deixou de gerar as figuras que o relatório não usa.

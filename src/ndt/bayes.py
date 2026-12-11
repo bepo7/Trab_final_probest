@@ -1,7 +1,8 @@
 """Conjugate Bayesian inference (#12-#14): posterior from the training data, predictive against the test data.
 
 Formulas are the ones in docs/enunciado.md. The known parameter of each likelihood (sigma^2 for RTT, k for
-throughput) is the MLE on the training data, so the prediction uses no information from the test period.
+throughput) is the MLE of all the group's tests (#43); the pipeline passes it in. The default, the MLE of the data
+given, is only a convenience for tests.
 """
 
 from __future__ import annotations

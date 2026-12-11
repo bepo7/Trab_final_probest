@@ -159,12 +159,13 @@ def split_step(ctx: Context) -> None:
 def bayes_normal_step(ctx: Context) -> None:
     """Normal-Normal inference of the mean RTT (#12): posterior on the training data, predictive vs test.
 
-    sigma^2 is the MLE variance of the training data of each group, so the prediction ignores the test period.
+    sigma^2 is the MLE variance of all the group's tests (Section 3.2 of the assignment, #43).
     """
     fits = {}
     for group, color in zip(groups.PART1, plots.COLORS, strict=True):
         train, test = split.split_group(ctx.data, group)
-        group_fits = {v: bayes.normal_normal(train[v].dropna().to_numpy()) for v in RTT}
+        sigma2 = {v: mle.normal_mle(group.select(ctx.data)[v].dropna().to_numpy()).sigma2 for v in RTT}
+        group_fits = {v: bayes.normal_normal(train[v].dropna().to_numpy(), sigma2=sigma2[v]) for v in RTT}
         tests = {v: test[v].dropna().to_numpy() for v in RTT}
         fits.update({(group.name, v): (group_fits[v], tests[v]) for v in RTT})
         ctx.save_figure(plots.bayes_normal(group_fits, tests, group.name, color), f"bayes_normal_{group.name}")
@@ -187,12 +188,13 @@ def bayes_beta_step(ctx: Context) -> None:
 def bayes_gamma_step(ctx: Context) -> None:
     """Gamma-Gamma inference of the throughput rate (#14): posterior on the training data, predictive vs test.
 
-    k is the Gamma MLE shape of the training data of each group, so the prediction ignores the test period.
+    k is the Gamma MLE shape of all the group's tests (Section 3.2 of the assignment, #43).
     """
     fits = {}
     for group, color in zip(groups.PART1, plots.COLORS, strict=True):
         train, test = split.split_group(ctx.data, group)
-        group_fits = {v: bayes.gamma_gamma(train[v].dropna().to_numpy()) for v in THROUGHPUT}
+        k = {v: mle.gamma_mle(group.select(ctx.data)[v].dropna().to_numpy()).k for v in THROUGHPUT}
+        group_fits = {v: bayes.gamma_gamma(train[v].dropna().to_numpy(), k=k[v]) for v in THROUGHPUT}
         tests = {v: test[v].dropna().to_numpy() for v in THROUGHPUT}
         fits.update({(group.name, v): (group_fits[v], tests[v]) for v in THROUGHPUT})
         ctx.save_figure(plots.bayes_gamma(group_fits, tests, group.name, color), f"bayes_gamma_{group.name}")
@@ -227,6 +229,22 @@ def lrt_gamma_step(ctx: Context) -> None:
     ctx.save_table(table, "lrt_gamma")
 
 
+def lrt_normal_step(ctx: Context) -> None:
+    """Normal LRT of equal mean RTT between the Part 2 servers (#18), download and upload.
+
+    The main sigma^2 is the MLE of the pooled sample (the model under H0), as for k in the Gamma LRT; sigma^2 of
+    each server alone is a robustness check.
+    """
+    group_a, group_b = groups.PART2
+    results = {}
+    for v in RTT:
+        a = group_a.select(ctx.data)[v].dropna().to_numpy()
+        b = group_b.select(ctx.data)[v].dropna().to_numpy()
+        for choice, sigma2 in lrt.normal_sigma2_options(a, b).items():
+            results[(v, choice)] = lrt.normal_lrt(a, b, sigma2)
+    ctx.save_table(lrt.table(results), "lrt_normal")
+
+
 # Analysis steps, in execution order. Later issues append their functions here.
 STEPS: list[Step] = [
     dataset_step,
@@ -244,6 +262,7 @@ STEPS: list[Step] = [
     mle_vs_bayes_step,
     prior_sensitivity_step,
     lrt_gamma_step,
+    lrt_normal_step,
 ]
 
 

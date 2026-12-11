@@ -144,7 +144,37 @@ Como $\bar Y=(n_A\bar Y_A+n_B\bar Y_B)/n$, tem-se $\bar Y_A-\bar Y=\frac{n_B}{n}
   W=\frac{1}{\sigma^2}\,\frac{n_An_B^2+n_Bn_A^2}{n^2}\,(\bar Y_A-\bar Y_B)^2
    =\frac{1}{\sigma^2}\,\frac{n_An_B}{n_A+n_B}\,(\bar Y_A-\bar Y_B)^2 .
 \]
-É o quadrado da estatística $z$ da diferença de duas médias com variância conhecida, $z=(\bar Y_A-\bar Y_B)\big/\sqrt{\sigma^2(1/n_A+1/n_B)}$; no teste, $\sigma^2$ é o $\hat\sigma^2_{\text{MLE}}$ da Seção~\ref{sec:mle-normal}.
+É o quadrado da estatística $z$ da diferença de duas médias com variância conhecida, $z=(\bar Y_A-\bar Y_B)\big/\sqrt{\sigma^2(1/n_A+1/n_B)}$.
 
 \subsubsection*{4. Aplicação}
-\afazer{$\bar Y_A$, $\bar Y_B$, $n_A$, $n_B$, $\sigma^2$, $W_{\text{obs}}$, $\chi^2_{1;0{,}95}$, p-valor e decisão (issue \#18)}
+Aplicamos o teste ao RTT de download e ao de upload, com os mesmos servidores e o mesmo $\alpha=0{,}05$ do LRT Gamma.
+Como lá, o valor principal de $\sigma^2$ é o $\hat\sigma^2_{\text{MLE}}$ da amostra conjunta dos dois servidores, que é o modelo sob $H_0$: 5612,9~ms$^2$ no download e 5678,8~ms$^2$ no upload.
+Esse valor inclui a diferença entre as médias dos servidores e é maior que o de cada um; como $W$ é inversamente proporcional a $\sigma^2$, ele dá o menor $W$ e torna o teste conservador.
+A Tabela~\ref{tab:lrt-normal} traz também $W$ com o $\hat\sigma^2$ de cada servidor.
+
+\begin{table}[htbp]
+  \centering
+  \caption{LRT Normal para o RTT (ms), $A=\texttt{server02}$ e $B=\texttt{server04}$, com $\sigma^2$ (ms$^2$) estimado por MLE na amostra conjunta (valor principal) ou em cada servidor. Valor crítico $\chi^2_{1;0{,}95}=3{,}841$.}
+  \label{tab:lrt-normal}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={variavel,parametro_conhecido,n_A,n_B,media_A,media_B,valor_conhecido,W_obs},
+    columns/variavel/.style={direcao=RTT}, columns/parametro_conhecido/.style={string type, column type=l, column name={$\sigma^2$ de},
+      string replace={A}{\texttt{server02}}, string replace={B}{\texttt{server04}}},
+    columns/n_A/.style={inteiro=$n_A$}, columns/n_B/.style={inteiro=$n_B$}, columns/media_A/.style={decimal={$\bar Y_A$}{2}},
+    columns/media_B/.style={decimal={$\bar Y_B$}{2}}, columns/valor_conhecido/.style={decimal={$\sigma^2$}{1}},
+    columns/W_obs/.style={decimal={$W_{\text{obs}}$}{1}}]{lrt_normal}
+\end{table}
+
+No download, $n_A=574$, $n_B=578$, $\bar Y_A=11{,}42$~ms e $\bar Y_B=127{,}81$~ms; com $\sigma^2=5612{,}9$~ms$^2$,
+\[
+  W_{\text{obs}}=\frac{1}{5612{,}9}\cdot\frac{574\cdot578}{1152}\,(11{,}42-127{,}81)^2=695{,}0 ,
+\]
+muito acima de 3,841, com p-valor de $3{,}6\times10^{-153}$: rejeitamos $H_0$.
+No upload, $W_{\text{obs}}=684{,}3$ (p-valor $7{,}7\times10^{-151}$), e $H_0$ também é rejeitada.
+Com o $\hat\sigma^2$ de cada servidor, $W$ vai de 847 a mais de 600\,000, e a decisão é a mesma nos seis casos.
+
+Rejeitar $H_0$ significa que os dois servidores não têm o mesmo RTT médio: o do \texttt{server04} é cerca de 116~ms maior nas duas direções, o que confirma a distância vista na EDA (Seção~\ref{sec:eda-grupos}) e é parte da explicação para a diferença de throughput do LRT Gamma.
+
+O teste supõe $\sigma^2$ conhecida e igual nos dois servidores, mas o $\hat\sigma^2$ do \texttt{server04} é cerca de 700 vezes o do \texttt{server02} (4431,2 contra 6,4~ms$^2$ no download).
+Como no LRT Gamma, também supõe testes independentes.
+A diferença entre as médias, porém, é tão grande que nenhuma dessas aproximações mudaria a decisão.

@@ -47,7 +47,7 @@ tectonic -X compile report/main.tex
 - Load data only with `ndt.data.load` (or use `ctx.data` in a pipeline step). Working units: throughput in Mbps, RTT in ms, loss as a fraction in [0, 1]. Failed-direction sentinels are NaN: drop NaN per variable, never whole rows.
 - Gamma uses shape `k` and **rate** `β` (SciPy uses `scale = 1/β`).
 - Normal MLE variance divides by `n`, not `n−1`.
-- `σ²` (RTT) and `k` (throughput) in the Bayesian and LRT parts are the MLE values; in the Bayesian part, the MLE on the training split only (`ndt.bayes`), so predictions use nothing from the test period.
+- `σ²` (RTT) and `k` (throughput) in the Bayesian part are the MLEs of all the group's tests (the assignment's Section 3.2 values), not of the training split; in the LRTs, the MLE of the pooled sample of both groups.
 - Posterior, predictive and LRT formulas are the ones in `docs/enunciado.md`.
 - Every row dropped or value changed in cleaning is counted and reported (dataset section).
 - Any random split or simulation uses a fixed seed.
