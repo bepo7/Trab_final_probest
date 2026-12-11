@@ -65,28 +65,3 @@ def means(df: pd.DataFrame, groups: tuple[Group, ...]) -> pd.DataFrame:
                 }
             )
     return pd.DataFrame(rows).set_index(["grupo", "variavel"])
-
-
-def sizes_latex(table: pd.DataFrame) -> str:
-    def when(ts: pd.Timestamp) -> str:
-        return ts.strftime("%d/%m %H:%M")
-
-    lines = [
-        "\\begin{tabular}{lrrrrll}",
-        "\\toprule",
-        "Grupo & $n$ & Treino & Teste & \\% treino & Treino (UTC) & Teste (UTC) \\\\",
-        "\\midrule",
-    ]
-    for group, row in table.iterrows():
-        cells = [
-            f"\\texttt{{{group}}}",
-            str(int(row["testes"])),
-            str(int(row["treino"])),
-            str(int(row["teste"])),
-            f"{100 * row['fracao_treino']:.1f}".replace(".", "{,}"),
-            f"{when(row['inicio_treino'])} a {when(row['fim_treino'])}",
-            f"{when(row['inicio_teste'])} a {when(row['fim_teste'])}",
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)

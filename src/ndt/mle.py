@@ -78,45 +78,6 @@ def gamma_table(fits: dict[tuple[str, str], tuple[GammaFit, np.ndarray]]) -> pd.
     return pd.DataFrame(rows).set_index(["grupo", "variavel"])
 
 
-def gamma_latex(table: pd.DataFrame) -> str:
-    def num(value: float, decimals: int) -> str:
-        return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}")
-
-    labels = {"download_mbps": "Download", "upload_mbps": "Upload"}
-    lines = [
-        "\\begin{tabular}{llrrrrrrrrrr}",
-        "\\toprule",
-        " & & & & & & \\multicolumn{2}{c}{D.\\,P. (Mbps)} & \\multicolumn{2}{c}{$q_{0{,}01}$ (Mbps)}"
-        " & \\multicolumn{2}{c}{$q_{0{,}99}$ (Mbps)} \\\\",
-        "\\cmidrule(lr){7-8}\\cmidrule(lr){9-10}\\cmidrule(lr){11-12}",
-        "Grupo & Variável & $n$ & $\\bar y$ (Mbps) & $\\hat k$ & $\\hat\\beta$ (Mbps$^{-1}$)"
-        " & Obs. & Mod. & Obs. & Mod. & Obs. & Mod. \\\\",
-        "\\midrule",
-    ]
-    previous = None
-    for (group, variable), row in table.iterrows():
-        if previous is not None and group != previous:
-            lines.append("\\midrule")
-        label = f"\\texttt{{{group}}}" if group != previous else ""
-        previous = group
-        beta = f"{row['beta_por_Mbps']:.5f}".replace(".", "{,}")
-        cells = [
-            label,
-            labels[variable],
-            str(int(row["n"])),
-            num(row["media"], 1),
-            num(row["k"], 3 if row["k"] < 100 else 1),
-            beta,
-            *(
-                num(row[c], 1)
-                for c in ["dp_obs", "dp_modelo", "q0.01_obs", "q0.01_modelo", "q0.99_obs", "q0.99_modelo"]
-            ),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)
-
-
 @dataclass(frozen=True)
 class NormalFit:
     mu: float
@@ -160,41 +121,6 @@ def normal_table(fits: dict[tuple[str, str], tuple[NormalFit, np.ndarray]]) -> p
             }
         )
     return pd.DataFrame(rows).set_index(["grupo", "variavel"])
-
-
-def normal_latex(table: pd.DataFrame) -> str:
-    def num(value: float, decimals: int) -> str:
-        return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}").replace("-", "$-$")
-
-    labels = {"rtt_download_ms": "Download", "rtt_upload_ms": "Upload"}
-    lines = [
-        "\\begin{tabular}{llrrrrrrrrr}",
-        "\\toprule",
-        " & & & & & & & \\multicolumn{2}{c}{$q_{0{,}01}$ (ms)} & \\multicolumn{2}{c}{$q_{0{,}99}$ (ms)} \\\\",
-        "\\cmidrule(lr){8-9}\\cmidrule(lr){10-11}",
-        "Grupo & RTT & $n$ & $\\hat\\mu$ (ms) & $\\hat\\sigma^2$ (ms$^2$) & $\\hat\\sigma$ (ms) & $P(R<0)$"
-        " & Obs. & Mod. & Obs. & Mod. \\\\",
-        "\\midrule",
-    ]
-    previous = None
-    for (group, variable), row in table.iterrows():
-        if previous is not None and group != previous:
-            lines.append("\\midrule")
-        label = f"\\texttt{{{group}}}" if group != previous else ""
-        previous = group
-        cells = [
-            label,
-            labels[variable],
-            str(int(row["n"])),
-            num(row["mu_ms"], 2),
-            num(row["sigma2_ms2"], 2),
-            num(row["sigma_ms"], 2),
-            num(row["massa_abaixo_de_zero"], 3),
-            *(num(row[c], 1) for c in ["q0.01_obs", "q0.01_modelo", "q0.99_obs", "q0.99_modelo"]),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)
 
 
 @dataclass(frozen=True)
@@ -243,39 +169,3 @@ def binomial_table(fits: dict[str, tuple[BinomialFit, np.ndarray]]) -> pd.DataFr
             }
         )
     return pd.DataFrame(rows).set_index("grupo")
-
-
-def binomial_latex(table: pd.DataFrame) -> str:
-    def num(value: float, decimals: int) -> str:
-        return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}")
-
-    def sci(value: float) -> str:
-        mantissa, exponent = f"{value:.2e}".split("e")
-        return f"${mantissa.replace('.', '{,}')}\\times10^{{{int(exponent)}}}$"
-
-    lines = [
-        "\\begin{tabular}{lrrrrrrrrr}",
-        "\\toprule",
-        " & & & & & \\multicolumn{3}{c}{Variância das contagens} & \\multicolumn{2}{c}{Fração de zeros} \\\\",
-        "\\cmidrule(lr){6-8}\\cmidrule(lr){9-10}",
-        "Grupo & Testes & $n_{\\text{tot}}$ & $x_{\\text{tot}}$ & $\\hat p$"
-        " & Obs. & Binomial & Razão & Obs. & Binomial \\\\",
-        "\\midrule",
-    ]
-    for group, row in table.iterrows():
-        zeros_binom = row["zeros_binomial"]
-        cells = [
-            f"\\texttt{{{group}}}",
-            str(int(row["testes"])),
-            num(row["n_tot"], 0),
-            num(row["x_tot"], 0),
-            num(row["p"], 5),
-            num(row["var_obs"], 1),
-            num(row["var_binomial"], 1),
-            num(row["indice_dispersao"], 1),
-            num(row["zeros_obs"], 3),
-            num(zeros_binom, 3) if zeros_binom >= 1e-3 else sci(zeros_binom),
-        ]
-        lines.append(" & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", ""]
-    return "\n".join(lines)

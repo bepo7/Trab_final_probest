@@ -52,12 +52,6 @@ class Context:
         df.to_csv(path, index=index, float_format="%.6g", lineterminator="\n")
         return path
 
-    def save_latex(self, text: str, name: str) -> Path:
-        """Write a LaTeX fragment to ``tables/<name>.tex``, for ``\\input`` in the report."""
-        path = self.tables / f"{name}.tex"
-        path.write_text(text, encoding="utf-8")
-        return path
-
     def save_figure(self, fig: plt.Figure, name: str) -> Path:
         """Write ``fig`` as PDF to ``figures/<name>.pdf`` without timestamps, then close it."""
         path = self.figures / f"{name}.pdf"
@@ -83,14 +77,12 @@ def descriptive_step(ctx: Context) -> None:
     for variable in VARIABLES:
         table = eda.stats_table(ctx.data, variable)
         ctx.save_table(eda.with_units(table, variable), f"eda_stats_{variable}")
-        ctx.save_latex(eda.to_latex(table, variable), f"eda_stats_{variable}")
 
 
 def groups_step(ctx: Context) -> None:
     """Sample sizes of the groups chosen for Part 1 and Part 2 (#5)."""
     table = groups.sizes(ctx.data)
     ctx.save_table(table, "groups_sizes")
-    ctx.save_latex(groups.sizes_latex(table), "groups_sizes")
 
 
 def plots_step(ctx: Context) -> None:
@@ -108,31 +100,30 @@ def models_step(ctx: Context) -> None:
     """Evidence for the candidate models (#7) in every chosen group."""
     table = models.evidence(ctx.data, groups.PART1 + groups.PART2)
     ctx.save_table(table, "models_evidence")
-    ctx.save_latex(models.evidence_latex(table), "models_evidence")
 
 
 THROUGHPUT = ("download_mbps", "upload_mbps")
 
 
 def gamma_mle_step(ctx: Context) -> None:
-    """Gamma MLE of throughput (#8) for every chosen group, with histogram + density and QQ plots."""
+    """Gamma MLE of throughput (#8) for every chosen group, with histogram + density and QQ plots for Part 1."""
     fits = {}
     for group, color in zip(groups.PART1 + groups.PART2, plots.COLORS * 2, strict=True):
         samples = {v: group.select(ctx.data)[v].dropna().to_numpy() for v in THROUGHPUT}
         group_fits = {v: mle.gamma_mle(y) for v, y in samples.items()}
         fits.update({(group.name, v): (group_fits[v], samples[v]) for v in THROUGHPUT})
         dists = {v: f.dist() for v, f in group_fits.items()}
-        ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_gamma_{group.name}")
+        if group in groups.PART1:  # Part 2 servers only need the estimates
+            ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_gamma_{group.name}")
     table = mle.gamma_table(fits)
     ctx.save_table(table, "mle_gamma")
-    ctx.save_latex(mle.gamma_latex(table), "mle_gamma")
 
 
 RTT = ("rtt_download_ms", "rtt_upload_ms")
 
 
 def normal_mle_step(ctx: Context) -> None:
-    """Normal MLE of RTT (#9) for every chosen group, with histogram + density and QQ plots.
+    """Normal MLE of RTT (#9) for every chosen group, with histogram + density and QQ plots for Part 1.
 
     sigma^2 found here is the known variance of the Normal-Normal model and of the RTT LRT.
     """
@@ -142,10 +133,10 @@ def normal_mle_step(ctx: Context) -> None:
         group_fits = {v: mle.normal_mle(r) for v, r in samples.items()}
         fits.update({(group.name, v): (group_fits[v], samples[v]) for v in RTT})
         dists = {v: f.dist() for v, f in group_fits.items()}
-        ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_normal_{group.name}")
+        if group in groups.PART1:  # Part 2 servers only need the estimates
+            ctx.save_figure(plots.fit_diagnostics(samples, dists, group.name, color), f"mle_normal_{group.name}")
     table = mle.normal_table(fits)
     ctx.save_table(table, "mle_normal")
-    ctx.save_latex(mle.normal_latex(table), "mle_normal")
 
 
 def binomial_mle_step(ctx: Context) -> None:
@@ -156,14 +147,12 @@ def binomial_mle_step(ctx: Context) -> None:
     ctx.save_figure(plots.binomial_diagnostics(samples, dists, plots.COLORS), "mle_binomial")
     table = mle.binomial_table({name: (fits[name], samples[name]) for name in samples})
     ctx.save_table(table, "mle_binomial")
-    ctx.save_latex(mle.binomial_latex(table), "mle_binomial")
 
 
 def split_step(ctx: Context) -> None:
     """Chronological 70/30 train/test split of the Part 1 groups (#11)."""
     sizes = split.sizes(ctx.data, groups.PART1)
     ctx.save_table(sizes, "split_sizes")
-    ctx.save_latex(split.sizes_latex(sizes), "split_sizes")
     ctx.save_table(split.means(ctx.data, groups.PART1), "split_means")
 
 
@@ -181,7 +170,6 @@ def bayes_normal_step(ctx: Context) -> None:
         ctx.save_figure(plots.bayes_normal(group_fits, tests, group.name, color), f"bayes_normal_{group.name}")
     table = bayes.normal_table(fits)
     ctx.save_table(table, "bayes_normal")
-    ctx.save_latex(bayes.normal_latex(table), "bayes_normal")
 
 
 def bayes_beta_step(ctx: Context) -> None:
@@ -194,7 +182,6 @@ def bayes_beta_step(ctx: Context) -> None:
     ctx.save_figure(plots.bayes_beta(fits, tests, plots.COLORS), "bayes_beta")
     table = bayes.beta_table({name: (fits[name], tests[name]) for name in fits})
     ctx.save_table(table, "bayes_beta")
-    ctx.save_latex(bayes.beta_latex(table), "bayes_beta")
 
 
 def bayes_gamma_step(ctx: Context) -> None:
@@ -211,20 +198,16 @@ def bayes_gamma_step(ctx: Context) -> None:
         ctx.save_figure(plots.bayes_gamma(group_fits, tests, group.name, color), f"bayes_gamma_{group.name}")
     table = bayes.gamma_table(fits)
     ctx.save_table(table, "bayes_gamma")
-    ctx.save_latex(bayes.gamma_latex(table), "bayes_gamma")
 
 
 def mle_vs_bayes_step(ctx: Context) -> None:
     """Posterior means against the MLEs on the training data and on the whole group (#15)."""
     table = compare.mle_vs_bayes(ctx.data, groups.PART1)
     ctx.save_table(table, "mle_vs_bayes")
-    ctx.save_latex(compare.latex(table), "mle_vs_bayes")
 
 
 def prior_sensitivity_step(ctx: Context) -> None:
     """Posterior mean as the prior gets stronger, with the same centre (#16)."""
-    curves = sensitivity.curves(ctx.data, groups.PART1)
-    ctx.save_figure(plots.prior_sensitivity(curves, sensitivity.STRENGTHS, plots.COLORS), "prior_sensitivity")
     ctx.save_table(sensitivity.table(ctx.data, groups.PART1), "prior_sensitivity")
 
 
@@ -242,9 +225,6 @@ def lrt_gamma_step(ctx: Context) -> None:
             results[(v, choice)] = lrt.gamma_lrt(a, b, k)
     table = lrt.table(results)
     ctx.save_table(table, "lrt_gamma")
-    names = {"conjunto": "conjunto", "A": f"\\texttt{{{group_a.name}}}", "B": f"\\texttt{{{group_b.name}}}"}
-    labels = {"download_mbps": "Download", "upload_mbps": "Upload"}
-    ctx.save_latex(lrt.latex(table, names, labels, "$k$"), "lrt_gamma")
 
 
 # Analysis steps, in execution order. Later issues append their functions here.

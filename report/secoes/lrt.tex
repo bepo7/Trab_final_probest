@@ -1,7 +1,7 @@
 \section{Teste de Hipótese}
 \label{sec:lrt}
 
-Comparamos dois grupos $g\in\{A,B\}$ (clientes ou servidores) com o teste de razão de verossimilhança.
+Nesta seção, comparamos dois grupos $g\in\{A,B\}$ (clientes ou servidores) com o teste de razão de verossimilhança (LRT, \emph{likelihood ratio test}).
 Os dados $Y_{gi}$, $i=1,\dots,n_g$, são independentes entre si e entre os grupos; $n=n_A+n_B$, $S_g=\sum_{i=1}^{n_g}Y_{gi}$, $\bar Y_g=S_g/n_g$ e $\bar Y=(S_A+S_B)/n=(n_A\bar Y_A+n_B\bar Y_B)/n$ é a média conjunta.
 A estatística é
 \[
@@ -13,16 +13,15 @@ O modelo completo tem dois parâmetros livres e o restrito, um; pelo teorema de 
 Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$, e o p-valor é $P(\chi^2_1\ge W_{\text{obs}})$.
 
 Os grupos são os servidores $A=\texttt{server02}$ e $B=\texttt{server04}$, um próximo e um distante dos clientes.
-No download, $n_A=574$ e $n_B=578$; os tamanhos de cada variável estão na Tabela~\ref{tab:grupos}, e a justificativa da escolha, com base na EDA, na Seção~\ref{sec:eda-grupos}.
+A escolha, com base na EDA, está na Seção~\ref{sec:eda-grupos}.
 
 % ---------------------------------------------------------------------------
 \subsection{LRT Gamma para o throughput}
 \label{sec:lrt-gamma}
 
-Modelo: $Y_{gi}\mid\beta_g\sim\text{Gamma}(k,\beta_g)$, com $k>0$ conhecido e $\beta_g>0$ (\emph{rate}).
-Hipóteses: $H_0:\beta_A=\beta_B=\beta$ contra $H_1:\beta_A\neq\beta_B$.
+O modelo é $Y_{gi}\mid\beta_g\sim\text{Gamma}(k,\beta_g)$, com $k>0$ conhecido e \emph{rate} $\beta_g>0$, e testamos $H_0:\beta_A=\beta_B=\beta$ contra $H_1:\beta_A\neq\beta_B$.
 
-\paragraph{1. Verossimilhança sob $H_0$.}
+\subsubsection*{1. Verossimilhança sob $H_0$}
 Com todos os $n$ dados vindos da mesma Gamma$(k,\beta)$,
 \[
   L_0(\beta)=\prod_{g\in\{A,B\}}\prod_{i=1}^{n_g}\frac{\beta^k}{\Gamma(k)}Y_{gi}^{k-1}e^{-\beta Y_{gi}}
@@ -38,7 +37,7 @@ $\ell_0'(\beta)=nk/\beta-n\bar Y=0$ dá $\hat\beta=k/\bar Y$ (máximo, pois $\el
   \ell_0(\hat\beta)=C+nk\log\frac{k}{\bar Y}-nk .
 \]
 
-\paragraph{2. Verossimilhança sob $H_1$.}
+\subsubsection*{2. Verossimilhança sob $H_1$}
 Cada grupo tem sua taxa:
 \begin{gather*}
   L_1(\beta_A,\beta_B)=e^{C}\,\beta_A^{n_Ak}e^{-\beta_A S_A}\,\beta_B^{n_Bk}e^{-\beta_B S_B},\\
@@ -50,7 +49,7 @@ A log-verossimilhança se separa em uma parcela para cada taxa; maximizando cada
   \ell_1(\hat\beta_A,\hat\beta_B)=C+n_Ak\log\frac{k}{\bar Y_A}+n_Bk\log\frac{k}{\bar Y_B}-nk .
 \]
 
-\paragraph{3. Estatística $-2\log\Lambda$.}
+\subsubsection*{3. Estatística $-2\log\Lambda$}
 A constante $C$ e o termo $-nk$ aparecem nas duas log-verossimilhanças e se cancelam. Usando $n=n_A+n_B$ para escrever $nk\log\frac{k}{\bar Y}=n_Ak\log\frac{k}{\bar Y}+n_Bk\log\frac{k}{\bar Y}$,
 \[
   -2\log\Lambda=2\left[\ell_1(\hat\beta_A,\hat\beta_B)-\ell_0(\hat\beta)\right]
@@ -60,12 +59,11 @@ isto é,
 \[
   -2\log\Lambda=2k\left[n_A\log\!\left(\frac{\bar Y}{\bar Y_A}\right)+n_B\log\!\left(\frac{\bar Y}{\bar Y_B}\right)\right].
 \]
-A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as médias se afastam. No teste, $k$ é o $\hat k_{\text{MLE}}$ da Seção~\ref{sec:mle-gamma}.
+A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as médias se afastam.
 
-\paragraph{4. Aplicação.}
-Aplicamos o teste ao throughput de download, o exemplo do enunciado, e também ao de upload, com $A=\texttt{server02}$, $B=\texttt{server04}$ e $\alpha=0{,}05$, de modo que o valor crítico é $\chi^2_{1;0{,}95}=3{,}841$.
+\subsubsection*{4. Aplicação}
+Aplicamos o teste ao throughput de download e ao de upload, com $A=\texttt{server02}$, $B=\texttt{server04}$ e $\alpha=0{,}05$, de modo que o valor crítico é $\chi^2_{1;0{,}95}=3{,}841$.
 
-\emph{Escolha de $k$.}
 O teste supõe um $k$ conhecido e comum aos dois servidores, mas os MLEs de cada um diferem (Tabela~\ref{tab:mle-gamma}: no download, $\hat k=2{,}570$ no \texttt{server02} e $1{,}890$ no \texttt{server04}).
 Usamos como valor principal o MLE de $k$ na amostra conjunta dos dois servidores, que é o modelo sob $H_0$ (uma única Gamma$(k,\beta)$ para todos os dados): $\hat k=1{,}360$ no download e $1{,}114$ no upload.
 Esse $k$ é menor que o de cada servidor, porque juntar dois grupos com médias diferentes aumenta a dispersão relativa; como $W$ é proporcional a $k$, essa escolha dá o menor $W$ e torna o teste conservador.
@@ -75,12 +73,16 @@ Para mostrar que a decisão não depende disso, a Tabela~\ref{tab:lrt-gamma} tra
   \centering
   \caption{LRT Gamma para o throughput (Mbps), $A=\texttt{server02}$ e $B=\texttt{server04}$, com $k$ estimado por MLE na amostra conjunta (valor principal) ou em cada servidor. Valor crítico $\chi^2_{1;0{,}95}=3{,}841$.}
   \label{tab:lrt-gamma}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \input{../outputs/tables/lrt_gamma.tex}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \tabela[columns={variavel,parametro_conhecido,n_A,n_B,media_A,media_B,media_conjunta,valor_conhecido,W_obs,p_valor},
+    columns/variavel/.style={direcao=Direção}, columns/parametro_conhecido/.style={string type, column type=l, column name={$k$ de},
+      string replace={A}{\texttt{server02}}, string replace={B}{\texttt{server04}}},
+    columns/n_A/.style={inteiro=$n_A$}, columns/n_B/.style={inteiro=$n_B$}, columns/media_A/.style={decimal={$\bar Y_A$}{1}},
+    columns/media_B/.style={decimal={$\bar Y_B$}{1}}, columns/media_conjunta/.style={decimal={$\bar Y$}{1}},
+    columns/valor_conhecido/.style={decimal={$k$}{3}}, columns/W_obs/.style={decimal={$W_{\text{obs}}$}{1}},
+    columns/p_valor/.style={cientifico={p-valor}{1}}]{lrt_gamma}
 \end{table}
 
-\emph{Resultado.}
 No download, $n_A=574$, $n_B=578$, $\bar Y_A=637{,}1$~Mbps, $\bar Y_B=196{,}9$~Mbps e $\bar Y=416{,}2$~Mbps; com $k=1{,}360$,
 \[
   W_{\text{obs}}=2\cdot1{,}360\left[574\log\frac{416{,}2}{637{,}1}+578\log\frac{416{,}2}{196{,}9}\right]=512{,}1 ,
@@ -89,14 +91,11 @@ muito acima de 3,841, com p-valor de $2{,}2\times10^{-113}$: rejeitamos $H_0$.
 No upload, $\bar Y_A=441{,}4$~Mbps e $\bar Y_B=157{,}3$~Mbps dão $W_{\text{obs}}=328{,}4$ (p-valor $2{,}2\times10^{-73}$), e $H_0$ também é rejeitada.
 Com o $\hat k$ de cada servidor, $W$ vai de 338 a 968, e a decisão é a mesma nos seis casos.
 
-\emph{Interpretação.}
 Rejeitar $H_0$ significa que os dois servidores não têm a mesma taxa $\beta$ e, como $k$ é comum, não têm o mesmo throughput médio $k/\beta$: os testes com o \texttt{server02} atingem, em média, cerca de 3,2 vezes o download e 2,8 vezes o upload dos testes com o \texttt{server04}.
 Como os dois servidores foram testados pelos mesmos 13 clientes em proporções parecidas (Seção~\ref{sec:eda-grupos}), a diferença não vem do acesso dos clientes, e sim do caminho até o servidor.
 O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta, pois o emissor só aumenta a janela de envio a cada confirmação recebida, e cada confirmação demora um RTT para chegar; caminhos longos também atravessam mais enlaces que podem estar congestionados.
-Para quem usa o NDT, isso quer dizer que o throughput medido depende do servidor escolhido, e não só da conexão do cliente.
+Para quem usa o NDT, o throughput medido depende do servidor escolhido, e não só da conexão do cliente.
 
-\emph{Ressalvas.}
-A conclusão é robusta, mas o modelo é aproximado.
 O teste supõe o mesmo $k$ nos dois servidores, o que os MLEs separados não confirmam, e a Gamma não descreve bem o throughput, que tem teto e mistura de clientes com planos diferentes (Seção~\ref{sec:mle-gamma}).
 Também supõe testes independentes, o que é discutível para testes repetidos do mesmo cliente.
 Com $W$ pelo menos 85 vezes maior que o valor crítico, porém, nenhuma dessas aproximações mudaria a decisão.
@@ -105,10 +104,9 @@ Com $W$ pelo menos 85 vezes maior que o valor crítico, porém, nenhuma dessas a
 \subsection{LRT Normal para o RTT}
 \label{sec:lrt-normal}
 
-Modelo: $Y_{gi}\mid\mu_g\sim\mathcal N(\mu_g,\sigma^2)$, com $\sigma^2>0$ conhecida.
-Hipóteses: $H_0:\mu_A=\mu_B=\mu$ contra $H_1:\mu_A\neq\mu_B$.
+O modelo é $Y_{gi}\mid\mu_g\sim\mathcal N(\mu_g,\sigma^2)$, com $\sigma^2>0$ conhecida, e testamos $H_0:\mu_A=\mu_B=\mu$ contra $H_1:\mu_A\neq\mu_B$.
 
-\paragraph{1. Verossimilhança sob $H_0$.}
+\subsubsection*{1. Verossimilhança sob $H_0$}
 \[
   L_0(\mu)=\prod_{g,i}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(Y_{gi}-\mu)^2}{2\sigma^2}\right),\qquad
   \ell_0(\mu)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{g,i}(Y_{gi}-\mu)^2 .
@@ -118,7 +116,7 @@ $\ell_0'(\mu)=\frac{1}{\sigma^2}\sum_{g,i}(Y_{gi}-\mu)=0$ dá $\hat\mu=\bar Y$ (
   \ell_0(\hat\mu)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{g,i}(Y_{gi}-\bar Y)^2 .
 \]
 
-\paragraph{2. Verossimilhança sob $H_1$.}
+\subsubsection*{2. Verossimilhança sob $H_1$}
 \[
   \ell_1(\mu_A,\mu_B)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\left[\sum_{i=1}^{n_A}(Y_{Ai}-\mu_A)^2+\sum_{i=1}^{n_B}(Y_{Bi}-\mu_B)^2\right].
 \]
@@ -127,7 +125,7 @@ Cada soma depende de um único parâmetro; minimizando cada uma, $\hat\mu_g=\bar
   \ell_1(\hat\mu_A,\hat\mu_B)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_{g}\sum_{i=1}^{n_g}(Y_{gi}-\bar Y_g)^2 .
 \]
 
-\paragraph{3. Estatística $-2\log\Lambda$.}
+\subsubsection*{3. Estatística $-2\log\Lambda$}
 O termo $-\frac n2\log(2\pi\sigma^2)$ se cancela:
 \[
   W=-2\log\Lambda=2\left[\ell_1(\hat\mu_A,\hat\mu_B)-\ell_0(\hat\mu)\right]
@@ -148,5 +146,5 @@ Como $\bar Y=(n_A\bar Y_A+n_B\bar Y_B)/n$, tem-se $\bar Y_A-\bar Y=\frac{n_B}{n}
 \]
 É o quadrado da estatística $z$ da diferença de duas médias com variância conhecida, $z=(\bar Y_A-\bar Y_B)\big/\sqrt{\sigma^2(1/n_A+1/n_B)}$; no teste, $\sigma^2$ é o $\hat\sigma^2_{\text{MLE}}$ da Seção~\ref{sec:mle-normal}.
 
-\paragraph{4. Aplicação.}
+\subsubsection*{4. Aplicação}
 \afazer{$\bar Y_A$, $\bar Y_B$, $n_A$, $n_B$, $\sigma^2$, $W_{\text{obs}}$, $\chi^2_{1;0{,}95}$, p-valor e decisão (issue \#18)}

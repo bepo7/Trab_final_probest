@@ -1,93 +1,32 @@
-% Seção "Descrição do Dataset" (issue #2). Números transcritos de outputs/tables/dataset_*.csv.
 \section{Descrição do Dataset}
 \label{sec:dataset}
 
-O conjunto de dados é um subconjunto de medições do M-Lab NDT (\emph{Network Diagnostic Tool}) fornecido pela disciplina.
-O enunciado cita o arquivo \texttt{ndt\_tests\_tratado.csv}, mas o arquivo recebido chama-se \texttt{ndt\_tests\_corrigido.csv};
-todas as análises usam este último, sem alterações no arquivo original.
+Nesta seção, descrevemos os dados, o pré-processamento e o número de testes por cliente e por servidor.
+Os dados são 7087 testes do M-Lab NDT (\emph{Network Diagnostic Tool}) coletados de 1 a 30 de agosto de 2025, cada um entre um de 13 clientes (\texttt{client01} a \texttt{client13}) e um de 7 servidores (\texttt{server01} a \texttt{server07}).
+Cada teste traz a data e a hora, a fração de pacotes perdidos e, no download e no upload, o throughput (a taxa de transferência de dados) e o RTT (\emph{round-trip time}, o tempo de ida e volta de um pacote entre cliente e servidor).
 
-Cada linha é um teste entre um cliente e um servidor. São 7087 testes, coletados entre 01/08/2025 às 00:02 e 30/08/2025 às 23:54 (UTC),
-envolvendo 13 clientes (\texttt{client01} a \texttt{client13}) e 7 servidores (\texttt{server01} a \texttt{server07}).
-
-\subsection{Variáveis e unidades}
-
-A Tabela~\ref{tab:variaveis} lista as variáveis. O arquivo traz o throughput em bits por segundo, o RTT em segundos e a perda em percentual.
-Para o trabalho, os valores foram convertidos uma única vez, na leitura, para as unidades de trabalho usadas em todas as tabelas, gráficos e parâmetros do relatório:
-
-\begin{itemize}
-  \item \textbf{Throughput em Mbps} ($1\ \text{Mbps} = 10^6$ bps). Os valores vão de cerca de 0,3 a 933~Mbps, a escala natural de enlaces de até 1~Gbps.
-        Em bps, as médias seriam da ordem de $10^8$ e o \emph{rate} $\beta$ da Gamma, da ordem de $10^{-8}$, o que dificulta a leitura das tabelas e a escolha dos hiperparâmetros da \emph{prior} Gamma.
-  \item \textbf{RTT em milissegundos}. Os valores vão de 2 a 398~ms; em segundos, quase todos seriam frações pequenas com muitas casas decimais.
-  \item \textbf{Perda como fração em $[0, 1]$} (percentual dividido por 100). É a probabilidade de perda $p$ do modelo Binomial e o suporte da \emph{prior} Beta,
-        e é a conversão direta para contagens com $n_t$ pacotes fixos, $x_t = n_t\,p_t$.
-\end{itemize}
-
-\begin{table}[htbp]
-  \centering
-  \caption{Variáveis do dataset.}
-  \label{tab:variaveis}
-  \small
-  \begin{tabular}{lll}
-    \hline
-    Coluna no arquivo & Unidade no arquivo & Variável de trabalho \\
-    \hline
-    \texttt{timestamp}                & data e hora UTC & data e hora UTC \\
-    \texttt{download\_throughput\_bps} & bps             & throughput de download (Mbps) \\
-    \texttt{upload\_throughput\_bps}   & bps             & throughput de upload (Mbps) \\
-    \texttt{rtt\_download\_sec}        & s               & RTT de download (ms) \\
-    \texttt{rtt\_upload\_sec}          & s               & RTT de upload (ms) \\
-    \texttt{packet\_loss\_percent}     & \%              & fração de perda ($[0,1]$) \\
-    \texttt{client}, \texttt{server}   & identificador   & identificador \\
-    \hline
-  \end{tabular}
-\end{table}
+Convertemos as unidades na leitura: throughput de bps para Mbps, RTT de segundos para milissegundos e perda de percentual para fração em $[0,1]$.
+Nessas unidades os valores ficam legíveis (throughput de 0,3 a 933~Mbps, RTT de 2 a 398~ms), e a fração de perda é diretamente a probabilidade $p$ do modelo Binomial.
 
 \subsection{Pré-processamento}
 
-O arquivo não tem valores nulos nem linhas duplicadas. Foram encontrados, porém, valores negativos que não são medições, e sim marcadores de falha:
-o valor $-1$ (e $-0{,}001$~s no RTT de download) aparece sempre em conjunto nas variáveis de uma mesma direção do teste.
-São 7 testes afetados:
-
-\begin{itemize}
-  \item 5 testes sem medição de download: throughput, RTT de download e perda iguais a $-1$ (RTT $-0{,}001$~s), com o upload válido;
-  \item 2 testes sem medição de upload: throughput e RTT de upload iguais a $-1$, com o download e a perda válidos.
-\end{itemize}
-
-Esses valores foram marcados como ausentes apenas nas variáveis afetadas, e o restante de cada teste foi mantido: nenhuma linha foi descartada e nenhum outro valor foi alterado.
-Assim, cada análise usa 7082 observações de throughput de download, RTT de download e perda, e 7085 de throughput e RTT de upload.
-Após esse tratamento, todos os valores estão no domínio esperado: throughput e RTT estritamente positivos e perda entre 0 e 1.
+O arquivo não tem valores nulos, mas 7 testes têm uma direção com falha, marcada com $-1$ em todas as variáveis daquela direção (no RTT de download, $-0{,}001$~s): 5 testes sem download (throughput, RTT de download e perda) e 2 sem upload (throughput e RTT de upload).
+Marcamos esses valores como ausentes só nas variáveis afetadas e mantivemos o resto de cada teste.
+Nenhuma linha foi descartada, e cada análise usa 7082 observações de download e de perda e 7085 de upload.
 
 \subsection{Testes por cliente e por servidor}
 
-A Tabela~\ref{tab:contagens} mostra o número de testes por cliente e por servidor.
-Os clientes são razoavelmente equilibrados, com 461 (\texttt{client04}) a 664 (\texttt{client10}) testes, isto é, entre 6,5\% e 9,4\% do total.
-Entre os servidores, há um forte desbalanceamento: \texttt{server07} concentra 3746 testes (52,9\% do total), enquanto cada um dos outros seis tem entre 536 e 579 (7,6\% a 8,2\%).
-O desbalanceamento se repete dentro de cada cliente: todos os clientes fizeram entre 249 e 343 testes com \texttt{server07} e entre 22 e 65 com cada um dos demais.
-Por isso, estatísticas agregadas por cliente refletem principalmente o comportamento com \texttt{server07}, o que deve ser levado em conta na comparação entre clientes.
+Os clientes têm entre 461 e 664 testes (Tabela~\ref{tab:contagens}).
+Entre os servidores há um forte desbalanceamento: o \texttt{server07} tem 3746 testes (52,9\%), e os outros seis, entre 536 e 579.
+O desbalanceamento se repete dentro de cada cliente, que fez cerca de metade dos testes com o \texttt{server07}.
+Por isso, as estatísticas de cada cliente refletem sobretudo os testes com o \texttt{server07}.
 
 \begin{table}[htbp]
   \centering
   \caption{Número de testes por cliente e por servidor.}
   \label{tab:contagens}
-  \begin{tabular}{lr@{\qquad}lr}
-    \hline
-    Cliente & Testes & Servidor & Testes \\
-    \hline
-    client01 & 476 & server01 & 536 \\
-    client02 & 500 & server02 & 576 \\
-    client03 & 534 & server03 & 544 \\
-    client04 & 461 & server04 & 579 \\
-    client05 & 482 & server05 & 545 \\
-    client06 & 534 & server06 & 561 \\
-    client07 & 540 & server07 & 3746 \\
-    client08 & 625 &          &      \\
-    client09 & 498 &          &      \\
-    client10 & 664 &          &      \\
-    client11 & 489 &          &      \\
-    client12 & 640 &          &      \\
-    client13 & 644 &          &      \\
-    \hline
-    Total    & 7087 & Total   & 7087 \\
-    \hline
-  \end{tabular}
+  \small
+  \tabela[begin table={\begin{tabular}[t]}, columns={client,testes}, columns/client/.style={grupo, column name=Cliente}, columns/testes/.style={inteiro=Testes}]{dataset_counts_client}
+  \qquad
+  \tabela[begin table={\begin{tabular}[t]}, columns={server,testes}, columns/server/.style={grupo, column name=Servidor}, columns/testes/.style={inteiro=Testes}]{dataset_counts_server}
 \end{table}

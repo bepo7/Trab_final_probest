@@ -22,6 +22,18 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #44 — Enxugar o relatório e tirar a geração de LaTeX do código (PR #45, 2026-12-10)
+
+**O que foi feito.** Removidas as funções `*_latex` e `ctx.save_latex`: o código de análise só grava CSV e figuras. O relatório monta as tabelas direto dos CSVs com `pgfplotstable` (macro `\tabela` e estilos `grupo`, `direcao`, `inteiro`, `decimal`, `cientifico` em `report/main.tex`). Texto das Seções 2 a 4 e do LRT reescrito em prosa direta, sem rótulos de parágrafo; relatório de 38 para 25 páginas. O pipeline deixou de gerar as figuras que o relatório não usa.
+
+**Decisões.** Cortados: diagnósticos de MLE dos servidores (só a tabela fica, pois servem ao LRT), tabela de evidência dos modelos e de tamanhos dos grupos, deduções das fórmulas bayesianas que o enunciado já dá, figura de sensibilidade à prior (vira uma frase) e o parágrafo "treino contra período completo" (será revisto na #43). A discrepância de nome do CSV não é mais citada no relatório.
+
+**Estrutura.** Sem `\part`: só seções numeradas. Uma única seção de Discussão e Conclusão no fim (subseções para MLE/Bayes e para o LRT) e uma única seção de IA e link para o código, a última; o link também aparece na introdução. Ver #20 e #21.
+
+**Regras de redação.** Ficaram em `AGENTS.md` ("Writing the report"): citar o enunciado só quando ele motiva uma escolha, todo número do texto vem de um CSV do pipeline, não deduzir de novo as fórmulas que o enunciado dá, seções com subseções abrem com "Nesta seção, ...".
+
+**Ressalvas.** As tabelas da EDA escolhem colunas por posição (`\edatabela`) e supõem 13 clientes e 7 servidores; mudar a ordem das colunas no CSV quebra a tabela sem aviso.
+
 ### #17 — LRT Gamma para o throughput (PR #42, 2026-12-10)
 
 **O que foi feito.** `src/ndt/lrt.py`: `LRTResult` (W, valor crítico $\chi^2_{1;1-\alpha}$, p-valor, decisão), `gamma_lrt(a, b, k)` pela fórmula fechada, `gamma_k_options` (MLE de $k$ conjunto e de cada grupo), `table` e `latex` (reutilizáveis na #18). Etapa `lrt_gamma_step` → `outputs/tables/lrt_gamma.{csv,tex}`, download e upload, `server02` (A) × `server04` (B), $\alpha=0{,}05$. Item 4 da Seção 5.1 do relatório. Teste: W da fórmula fechada $=-2(\ell_0-\ell_1)$ com log-verossimilhanças completas (`scipy.stats.gamma`).

@@ -8,9 +8,9 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 
 - `docs/` assignment (`enunciado.md`, original PDF), progress log (`roadmap.md`)
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
-- `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_latex` / `ctx.save_figure`; the report `\input`s the `.tex` tables from `outputs/tables/`)
+- `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`). Analysis code writes results, never LaTeX
 - `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
-- `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Numbers are typed in from `outputs/tables/`, no generated macros; figures come from `outputs/figures/` via `\graphicspath`
+- `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Tables are typeset from the CSVs in `outputs/tables/` with `\tabela` (pgfplotstable, styles in `main.tex`); numbers in the text are typed in from those CSVs; figures come from `outputs/figures/` via `\graphicspath`
 - `tests/` pytest
 
 ## Commands
@@ -51,6 +51,17 @@ tectonic -X compile report/main.tex
 - Posterior, predictive and LRT formulas are the ones in `docs/enunciado.md`.
 - Every row dropped or value changed in cleaning is counted and reported (dataset section).
 - Any random split or simulation uses a fixed seed.
+
+## Writing the report
+
+- Cite the assignment only where it is the reason for a choice; never as a stand-in for one ("o enunciado manda", "a sugestão do enunciado").
+- Every number in the text supports a claim. Exact values live in the tables; the text rounds and keeps only what the argument needs.
+- Every number in the text comes from a pipeline CSV, and a claim about a figure cites it. When cutting a figure or table, revise the sentences that relied on it.
+- Do not re-derive formulas the assignment already gives (the Bayesian posteriors and predictives).
+- Analyse only what was asked: fit diagnostics for the Part 1 groups, no extra figures or tables because the data allows them.
+- Write prose: no `\paragraph{...}` labels and no fragments such as "Resultado." or "Ressalvas.".
+- A section with subsections opens with a short paragraph starting "Nesta seção, ...".
+- Avoid repository internals (file names, paths, code) in the report unless they change the reader's understanding.
 
 ## Git
 
