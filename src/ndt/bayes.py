@@ -1,9 +1,4 @@
-"""Conjugate Bayesian inference (#12-#14): posterior from the training data, predictive against the test data.
-
-Formulas are the ones in docs/enunciado.md. The known parameter of each likelihood (sigma^2 for RTT, k for
-throughput) is the MLE of all the group's tests (#43); the pipeline passes it in. The default, the MLE of the data
-given, is only a convenience for tests.
-"""
+"""Conjugate Bayesian inference. Equation numbers refer to docs/enunciado.md."""
 
 from __future__ import annotations
 
@@ -13,22 +8,11 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from ndt import mle
-
-# Normal-Normal prior for the mean RTT (ms): weakly informative, the same for every group. With mu_0 = 100 ms
-# and tau_0 = 100 ms, 95% of the prior mass is between about -96 and 296 ms, which covers RTTs from the same
-# city to another continent without favouring any of them.
+# Priors, the same for every group: N(100 ms, 100^2 ms^2) for mu, Beta(1, 1) for p, Gamma(1, 100 Mbps) for beta.
 RTT_PRIOR_MEAN = 100.0
 RTT_PRIOR_VAR = 100.0**2
-
-# Beta-Binomial prior for the loss probability: Beta(1, 1), uniform on [0, 1]. Non-informative: every loss
-# probability is equally likely a priori, and it weighs as 2 packets against hundreds of thousands of packets.
 LOSS_PRIOR_A = 1.0
 LOSS_PRIOR_B = 1.0
-
-# Gamma-Gamma prior for the throughput rate beta (1/Mbps): Gamma(a_0 = 1, b_0 = 100 Mbps), an exponential with
-# mean 0.01/Mbps, i.e. a mean throughput k/beta around 100 Mbps for k near 1, with a long tail over beta.
-# It weighs as one unit of shape and 100 Mbps of throughput against n k and the sum of hundreds of tests.
 THROUGHPUT_PRIOR_A = 1.0
 THROUGHPUT_PRIOR_B = 100.0
 
@@ -70,12 +54,10 @@ class NormalNormal:
 
 
 def normal_normal(
-    r: np.ndarray, mu0: float = RTT_PRIOR_MEAN, tau0_2: float = RTT_PRIOR_VAR, sigma2: float | None = None
+    r: np.ndarray, sigma2: float, mu0: float = RTT_PRIOR_MEAN, tau0_2: float = RTT_PRIOR_VAR
 ) -> NormalNormal:
-    """Posterior of the mean of ``r``; ``sigma2`` defaults to the MLE variance of ``r`` (divisor n)."""
+    """Posterior of the mean of ``r`` with known variance ``sigma2``."""
     r = np.asarray(r, dtype=float)
-    if sigma2 is None:
-        sigma2 = mle.normal_mle(r).sigma2
     return NormalNormal(mu0=mu0, tau0_2=tau0_2, sigma2=sigma2, n=len(r), mean=float(r.mean()))
 
 
@@ -267,13 +249,9 @@ class GammaGamma:
         return stats.betaprime(self.k, self.a_n, scale=self.b_n)
 
 
-def gamma_gamma(
-    y: np.ndarray, a0: float = THROUGHPUT_PRIOR_A, b0: float = THROUGHPUT_PRIOR_B, k: float | None = None
-) -> GammaGamma:
-    """Posterior of the rate of ``y``; ``k`` defaults to the Gamma MLE shape of ``y``."""
+def gamma_gamma(y: np.ndarray, k: float, a0: float = THROUGHPUT_PRIOR_A, b0: float = THROUGHPUT_PRIOR_B) -> GammaGamma:
+    """Posterior of the rate of ``y`` with known shape ``k``."""
     y = np.asarray(y, dtype=float)
-    if k is None:
-        k = mle.gamma_mle(y).k
     return GammaGamma(a0=a0, b0=b0, k=k, n=len(y), total=float(y.sum()), mean=float(y.mean()))
 
 

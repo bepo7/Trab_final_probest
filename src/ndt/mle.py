@@ -1,4 +1,4 @@
-"""Maximum likelihood estimators, as derived in the report (Section 4.1).
+"""Maximum likelihood estimators of the three models.
 
 Gamma uses shape k and rate beta: f(y | k, beta) = beta^k / Gamma(k) y^(k-1) exp(-beta y).
 """
@@ -86,9 +86,6 @@ class NormalFit:
 
     def dist(self) -> stats.rv_continuous:
         return stats.norm(self.mu, np.sqrt(self.sigma2))
-
-    def loglik(self, r: np.ndarray) -> float:
-        return float(np.sum(self.dist().logpdf(r)))
 
 
 def normal_mle(r: np.ndarray) -> NormalFit:

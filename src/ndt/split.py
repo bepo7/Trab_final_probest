@@ -1,7 +1,6 @@
-"""Train/test split for the Bayesian part (#11): chronological, 70% oldest tests of each group for training.
+"""Chronological train/test split for the Bayesian part: the oldest 70% of each group's tests for training.
 
-The assignment asks to predict the "test period", so the test set is the most recent 30% of each group's tests.
-Ties in the timestamp keep the file order (stable sort), so the split is deterministic and needs no seed.
+Ties in the timestamp keep the file order (stable sort), so the split is deterministic.
 """
 
 from __future__ import annotations

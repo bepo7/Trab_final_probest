@@ -1,9 +1,6 @@
-"""Load the raw NDT CSV, validate it and convert it to the working units used by every later step.
+"""Load the raw NDT CSV, validate it and convert it to working units.
 
-Working units (chosen once here, see docs/roadmap.md, issue #2):
-
-- throughput in Mbps (file: bps), RTT in ms (file: s), loss as a fraction in [0, 1] (file: percent).
-
+Working units: throughput in Mbps (file: bps), RTT in ms (file: s), loss as a fraction in [0, 1] (file: percent).
 The file marks a failed direction of a test with the sentinels -1 (and -0.001 s in the download RTT).
 Those values become NaN in the affected variables only; the rest of the row is kept. Every other value
 outside the domain stops the load with ``DatasetError``.
@@ -26,6 +23,8 @@ UNITS: dict[str, tuple[str, float]] = {
     "packet_loss_percent": ("loss_fraction", 1e-2),
 }
 VARIABLES: list[str] = [new for new, _ in UNITS.values()]
+THROUGHPUT = ("download_mbps", "upload_mbps")
+RTT = ("rtt_download_ms", "rtt_upload_ms")
 RAW_COLUMNS: list[str] = ["timestamp", *UNITS, "client", "server"]
 SENTINELS: tuple[float, ...] = (-1.0, -0.001)
 N_CLIENTS = 13
@@ -53,7 +52,7 @@ class CleaningReport:
         return pd.DataFrame(rows, columns=["item", "contagem"]).set_index("item")
 
 
-def load(path: Path, *, n_clients: int = N_CLIENTS, n_servers: int = N_SERVERS) -> tuple[pd.DataFrame, CleaningReport]:
+def load(path: Path) -> tuple[pd.DataFrame, CleaningReport]:
     """Read ``path`` and return the validated data in working units, plus what cleaning changed."""
     if not path.is_file():
         raise DatasetError(
@@ -61,12 +60,10 @@ def load(path: Path, *, n_clients: int = N_CLIENTS, n_servers: int = N_SERVERS) 
             "ou passe outro caminho com --data."
         )
     raw = pd.read_csv(path)
-    return clean(raw, n_clients=n_clients, n_servers=n_servers)
+    return clean(raw)
 
 
-def clean(
-    raw: pd.DataFrame, *, n_clients: int = N_CLIENTS, n_servers: int = N_SERVERS
-) -> tuple[pd.DataFrame, CleaningReport]:
+def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
     missing_cols = [c for c in RAW_COLUMNS if c not in raw.columns]
     if missing_cols:
         raise DatasetError(f"colunas ausentes no CSV: {missing_cols}")
@@ -91,7 +88,7 @@ def clean(
 
     for col in ("client", "server"):
         df[col] = raw[col].astype("category")
-    found = {"clientes": (df["client"].nunique(), n_clients), "servidores": (df["server"].nunique(), n_servers)}
+    found = {"clientes": (df["client"].nunique(), N_CLIENTS), "servidores": (df["server"].nunique(), N_SERVERS)}
     for name, (got, expected) in found.items():
         if got != expected:
             raise DatasetError(f"esperados {expected} {name}, encontrados {got}")

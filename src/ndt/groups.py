@@ -1,14 +1,10 @@
-"""Groups chosen from the EDA (#5). Every later step (plots, MLE, Bayes, LRT) takes its groups from here.
-
-Part 1 (plots, MLE, Bayes): client10 and client13, opposite on all five variables, largest samples.
-Part 2 (LRTs): server02 (near block, server01-03) and server04 (far block, server04-06), the largest server
-of each block; each of them is tested by all 13 clients in similar numbers. Justification in docs/roadmap.md.
-"""
+"""Groups chosen from the EDA: two clients for plots, MLE and Bayes (Part 1), two servers for the LRTs (Part 2)."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
 import pandas as pd
 
 from ndt.data import VARIABLES
@@ -21,6 +17,10 @@ class Group:
 
     def select(self, df: pd.DataFrame) -> pd.DataFrame:
         return df[df[self.column] == self.name]
+
+    def sample(self, df: pd.DataFrame, variable: str) -> np.ndarray:
+        """Values of ``variable`` in this group, without the NaN of failed test directions."""
+        return self.select(df)[variable].dropna().to_numpy()
 
 
 PART1: tuple[Group, Group] = (Group("client", "client10"), Group("client", "client13"))

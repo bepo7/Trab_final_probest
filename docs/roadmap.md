@@ -22,6 +22,18 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #51 — Revisão geral do código (PR #53, 2026-12-10)
+
+**O que foi feito.** Sem mudar nenhum resultado (as tabelas saem idênticas, exceto pela coluna `dif_abs` removida):
+
+- tirados código sem uso (`eda._fmt`, `eda._fmt_sci`, `Variable.decimals`, `NormalFit.loglik`, `pipeline.SEED`);
+- `RTT` e `THROUGHPUT` definidos uma vez em `ndt.data`, e `Group.sample` no lugar do `select(df)[v].dropna().to_numpy()` repetido;
+- `bayes.normal_normal` e `bayes.gamma_gamma` passam a exigir `sigma2` e `k`, sem o padrão (MLE dos dados recebidos) que escondia a decisão da #43;
+- `ndt.sensitivity` sem as sobras da figura apagada (grid de 141 forças e `curves()`): `table()` monta as linhas direto;
+- `load`/`clean` sem as opções `n_clients`/`n_servers`, que ninguém passava, e `mle_vs_bayes` sem a coluna `dif_abs`, que o relatório não usa (é a única tabela que muda);
+- o pipeline se recusa a apagar uma pasta `--out` que tenha algo além de `tables/` e `figures/` (antes, `--out .` apagaria o repositório);
+- comentários e docstrings sem números de issue, referências ao roadmap ou justificativas que pertencem ao relatório; o comentário da prior Gamma, que falava em "k perto de 1", saiu.
+
 ### #22 — Reproduzir do zero, compilar o PDF final e conferir o enunciado (PR #49, 2026-12-10)
 
 **O que foi feito.** A partir de um clone limpo, `uv sync`, `uv run ndt-pipeline` (42 arquivos), `uv run pytest` (55 testes) e `tectonic -X compile report/main.tex` (27 páginas) rodam sem passos manuais. O relatório foi conferido item por item contra o enunciado (checklist no PR). O PDF final é `report/BernardoPozzato_DanielReboucas.pdf`, cópia de `report/main.pdf` (comando em `AGENTS.md`).

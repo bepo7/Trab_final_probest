@@ -1,8 +1,4 @@
-"""Exploratory figures for the chosen groups (#6): histograms, boxplots and a scatter plot.
-
-Labels are in Portuguese. Two groups always use the first two categorical colors, in a fixed order
-(first group blue, second orange), so a group keeps its color in every figure.
-"""
+"""Figures of the report. Labels are in Portuguese; the first group of a pair is always blue, the second orange."""
 
 from __future__ import annotations
 
@@ -195,8 +191,7 @@ def binomial_diagnostics(
 def bayes_normal(fits: dict[str, NormalNormal], tests: dict[str, np.ndarray], title: str, color: str) -> plt.Figure:
     """One row per RTT variable: prior and posterior of mu (left), predictive against the test histogram (right).
 
-    The left panel is zoomed on the posterior, so the
-    weakly informative prior shows as an almost flat line; the training and test means are marked on it.
+    The left panel is zoomed on the posterior, so the prior shows as an almost flat line.
     """
     fig, axes = plt.subplots(len(fits), 2, figsize=(WIDTH, 2.3 * len(fits)), layout="constrained", squeeze=False)
     for (variable, fit), (ax_mu, ax_pred) in zip(fits.items(), axes, strict=True):

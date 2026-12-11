@@ -1,8 +1,7 @@
-"""Descriptive statistics per client, per server and overall (#4).
+"""Descriptive statistics per client, per server and overall.
 
-Quantiles look at the tail that means bad network performance: the low tail of throughput and the high tail
-of RTT and loss, plus the quartiles for the spread. Variance and standard deviation are the sample ones
-(divisor n - 1); the MLE variance (divisor n) is computed in the MLE step.
+Quantiles cover the tail that means bad performance (low throughput, high RTT and loss) and the quartiles.
+Variance and standard deviation use divisor n - 1.
 """
 
 from __future__ import annotations
@@ -21,17 +20,16 @@ TOTAL = "Total"
 @dataclass(frozen=True)
 class Variable:
     label: str  # Portuguese, for captions and plot labels
-    unit: str  # working unit, as shown in headers
-    decimals: int  # decimals for location statistics in the report tables
+    unit: str
     quantiles: tuple[float, ...]
 
 
 INFO: dict[str, Variable] = {
-    "download_mbps": Variable("Throughput de download", "Mbps", 1, (0.01, 0.05, 0.10, 0.25, 0.75)),
-    "upload_mbps": Variable("Throughput de upload", "Mbps", 1, (0.01, 0.05, 0.10, 0.25, 0.75)),
-    "rtt_download_ms": Variable("RTT de download", "ms", 2, (0.25, 0.75, 0.90, 0.95, 0.99)),
-    "rtt_upload_ms": Variable("RTT de upload", "ms", 2, (0.25, 0.75, 0.90, 0.95, 0.99)),
-    "loss_fraction": Variable("Fração de perda", "fração", 4, (0.25, 0.75, 0.90, 0.95, 0.99)),
+    "download_mbps": Variable("Throughput de download", "Mbps", (0.01, 0.05, 0.10, 0.25, 0.75)),
+    "upload_mbps": Variable("Throughput de upload", "Mbps", (0.01, 0.05, 0.10, 0.25, 0.75)),
+    "rtt_download_ms": Variable("RTT de download", "ms", (0.25, 0.75, 0.90, 0.95, 0.99)),
+    "rtt_upload_ms": Variable("RTT de upload", "ms", (0.25, 0.75, 0.90, 0.95, 0.99)),
+    "loss_fraction": Variable("Fração de perda", "fração", (0.25, 0.75, 0.90, 0.95, 0.99)),
 }
 assert set(INFO) == set(VARIABLES)
 
@@ -69,15 +67,6 @@ def stats_table(df: pd.DataFrame, variable: str) -> pd.DataFrame:
     table.index = pd.MultiIndex.from_tuples(table.index, names=["escopo", "grupo"])
     table["n"] = table["n"].astype(int)
     return table
-
-
-def _fmt(value: float, decimals: int) -> str:
-    return f"{value:,.{decimals}f}".replace(",", "\\,").replace(".", "{,}")
-
-
-def _fmt_sci(value: float) -> str:
-    mantissa, exponent = f"{value:.2e}".split("e")
-    return f"${mantissa.replace('.', '{,}')}\\times10^{{{int(exponent)}}}$"
 
 
 def with_units(table: pd.DataFrame, variable: str) -> pd.DataFrame:
