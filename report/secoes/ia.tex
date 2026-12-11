@@ -3,16 +3,17 @@
 
 Os dois autores usaram o Claude Code, da Anthropic, em todo o projeto. É um assistente de programação com IA que lê e edita os arquivos do repositório e roda comandos no terminal.
 
-O assistente escreveu a maior parte do código: a leitura e a limpeza dos dados, as funções de estimação por máxima verossimilhança, de inferência bayesiana e dos testes de razão de verossimilhança, os gráficos e os testes automatizados.
-Também transcreveu o enunciado para um arquivo de texto, que serviu de referência para o escopo, ajudou a dividir o trabalho em tarefas e escreveu as primeiras versões do texto deste relatório.
+Desenvolvemos o código junto com o assistente: definíamos o que cada etapa devia calcular, o assistente propunha a implementação e nós a revisávamos e ajustávamos antes de incorporá-la.
+Foi assim com a leitura e a limpeza dos dados, a estimação por máxima verossimilhança, a inferência bayesiana, os testes de razão de verossimilhança, os gráficos e os testes automatizados.
+O assistente também auxiliou na transcrição do enunciado para um arquivo de texto, que serviu de referência para o escopo, na divisão do trabalho em tarefas e na redação deste relatório, cujas versões revisamos e reescrevemos.
 
 As decisões de análise foram nossas: os grupos comparados, a divisão cronológica entre treino e teste, as \emph{priors}, o número de pacotes por teste e a escolha do parâmetro conhecido nos testes de hipótese.
 Conferimos as derivações com o material da disciplina, e os testes automatizados comparam cada fórmula fechada com um cálculo independente: a estatística $W$ dos dois testes com $-2(\ell_0-\ell_1)$ calculado direto, a \emph{posterior} Normal com uma aproximação numérica em grade e as preditivas com simulação.
 Antes da entrega, pedimos a uma sessão nova do assistente, sem acesso às conversas anteriores, que revisasse as decisões do projeto contra o enunciado.
 
-Os erros do assistente que encontramos foram de escopo e de redação.
-Ele estimou $\sigma^2$ e $k$ da inferência bayesiana só com os dados de treino, contra o que o enunciado pede, o que corrigimos.
-O texto que ele escrevia era longo, com números que não sustentavam nenhum argumento e citações ao enunciado sem necessidade; reescrevemos o relatório e cortamos cerca de um terço das páginas.
+Na revisão, encontramos e corrigimos problemas no que o assistente propunha.
+Numa versão, $\sigma^2$ e $k$ da inferência bayesiana eram estimados só com os dados de treino, contra o que o enunciado pede.
+As versões do texto eram longas, com números que não sustentavam nenhum argumento e citações ao enunciado sem necessidade; ao revisá-las, cortamos cerca de um terço das páginas.
 
 O código está em \url{https://github.com/bepo7/Trab_final_probest}.
 \afazer{tag ou hash da versão entregue (issue \#22)}
