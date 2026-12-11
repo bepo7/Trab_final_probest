@@ -2,7 +2,8 @@
 
 The Bayesian estimate uses only the training data, so it is compared with two MLEs: the MLE of the same training
 data, whose difference is the effect of the prior alone, and the MLE of the whole group (Section 3.2 of the
-report), whose difference also includes the change from training to the whole period.
+report), whose difference also includes the change from training to the whole period. As in #12-#14,
+sigma^2 and k are the MLEs of the whole group (#43), so the training "MLE" of beta is k / mean of training.
 """
 
 from __future__ import annotations
@@ -45,8 +46,9 @@ def mle_vs_bayes(df: pd.DataFrame, groups: tuple[Group, ...]) -> pd.DataFrame:
         everything = group.select(df)
         train, _ = split.split_group(df, group)
         for v in RTT:
-            fit = bayes.normal_normal(train[v].dropna().to_numpy())
-            full = mle.normal_mle(everything[v].dropna().to_numpy()).mu
+            whole = mle.normal_mle(everything[v].dropna().to_numpy())
+            fit = bayes.normal_normal(train[v].dropna().to_numpy(), sigma2=whole.sigma2)
+            full = whole.mu
             rows.append(_row("Normal", group.name, v, "mu", full, fit.mean, fit.mu_n, fit.prior_weight))
 
         loss = bayes.beta_binomial(models.loss_counts(train["loss_fraction"]), models.N_PACKETS)
@@ -56,8 +58,9 @@ def mle_vs_bayes(df: pd.DataFrame, groups: tuple[Group, ...]) -> pd.DataFrame:
         rows.append(_row("Binomial", group.name, "loss_fraction", "p", full, p_train, loss.posterior_mean, weight))
 
         for v in THROUGHPUT:
-            fit = bayes.gamma_gamma(train[v].dropna().to_numpy())
-            full = mle.gamma_mle(everything[v].dropna().to_numpy()).beta
+            whole = mle.gamma_mle(everything[v].dropna().to_numpy())
+            fit = bayes.gamma_gamma(train[v].dropna().to_numpy(), k=whole.k)
+            full = whole.beta
             rows.append(
                 _row("Gamma", group.name, v, "beta", full, fit.k / fit.mean, fit.posterior_mean, fit.b0 / fit.b_n)
             )
