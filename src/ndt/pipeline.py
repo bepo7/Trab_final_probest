@@ -133,6 +133,8 @@ def binomial_mle_step(ctx: Context) -> None:
     dists = {name: fit.dist() for name, fit in fits.items()}
     ctx.save_figure(plots.binomial_diagnostics(samples, dists, plots.COLORS), "mle_binomial")
     table = mle.binomial_table({name: (fits[name], samples[name]) for name in samples})
+    # Share of tests with loss exactly zero, before rounding n_t * p_t to a count.
+    table["perda_nula_obs"] = [(g.select(ctx.data)["loss_fraction"].dropna() == 0).mean() for g in groups.PART1]
     ctx.save_table(table, "mle_binomial")
 
 
