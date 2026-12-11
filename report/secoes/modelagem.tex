@@ -297,7 +297,8 @@ que existem para $a_n>1$ e $a_n>2$; aqui $a_n$ passa de 600 em todos os casos.
 
 Como no RTT, $k$ é o $\hat k_{\text{MLE}}$ da Tabela~\ref{tab:mle-gamma}, calculado com todos os testes do grupo.
 A \emph{prior} é $\text{Gamma}(1,\ 100~\text{Mbps})$ em todos os casos, uma exponencial com $\mathbb E[\beta]=0{,}01$~Mbps$^{-1}$ e desvio padrão igual à média.
-Ela equivale a somar 1 a $nk\ge606$ e 100~Mbps a somas de dezenas de milhares de Mbps, e quase não pesa.
+Como a média do throughput é $k/\beta$, o centro da \emph{prior} corresponde a um throughput médio de $100k$~Mbps, que depende de $k$: cerca de 130~Mbps no download do \texttt{client10}, um valor plausível, e cerca de 35~Gbps no do \texttt{client13}, muito acima de qualquer teste.
+Mesmo assim, a \emph{prior} quase não pesa, porque equivale a somar 1 a $nk\ge606$ e 100~Mbps a somas de dezenas de milhares de Mbps.
 
 \begin{table}[htbp]
   \centering
@@ -362,5 +363,8 @@ Com esse volume de dados, MLE e Bayes dão a mesma estimativa pontual; o que a a
     columns/dif_rel/.style={cientifico={Dif. rel.}{1}}, columns/peso_prior/.style={cientifico={$w$}{1}}]{mle_vs_bayes}
 \end{table}
 
-A \emph{prior} só passaria a importar se valesse dezenas de testes.
 Mantendo o centro de cada \emph{prior} e aumentando sua força até equivaler a $n_0$ testes, a média da \emph{posterior} percorre $n_0/(n_0+n)$ do caminho do MLE até a média da \emph{prior} na Normal e na Beta: cerca de 2\% com $n_0=10$ e 18\% com $n_0=100$.
+Nesses dois modelos, a \emph{prior} só passaria a importar se valesse dezenas de testes.
+Na Gamma, o deslocamento depende também da distância entre o centro da \emph{prior} e os dados.
+No download do \texttt{client13}, em que esse centro corresponde a cerca de 35~Gbps, uma \emph{prior} com a força de um único teste já deslocaria a estimativa de $\beta$ em 11,5\% do caminho, e uma com a força de dez testes, em 56,6\%.
+A \emph{prior} usada vale cerca de 0,003 teste nesse caso e por isso não pesa, mas uma \emph{prior} Gamma mais forte teria de ser centrada num throughput plausível.

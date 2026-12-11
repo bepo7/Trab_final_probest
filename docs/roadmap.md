@@ -22,6 +22,16 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #55 — Restringir a conclusão sobre o peso da prior e justificar melhor a prior da Gamma (PR #58, 2026-12-11)
+
+**O que foi feito.** A *prior* da Gamma, a mesma para todos os grupos, continua igual, e nenhum resultado muda. A Seção `sec:bayes-gamma` agora diz que o centro da *prior* corresponde a um throughput médio que depende de $k$. A Seção `sec:mle-vs-bayes` e a discussão limitam à Normal e à Beta a frase "a *prior* só importaria se valesse dezenas de testes" e citam a exceção da Gamma no `client13`. `bayes_gamma.csv` ganha a coluna `media_y_na_prior_mbps`.
+
+**Fórmulas.** Throughput médio no centro da *prior*: $k/\mathbb E[\beta]=k\,b_0/a_0=100k$ Mbps. Na sensibilidade, uma *prior* com força de $n_0$ testes na Gamma é $a_0=n_0k$, $b_0=n_0k/\beta_0$, e o deslocamento depende de $\beta_0$, não só de $n_0/(n_0+n)$.
+
+**Resultados.** `bayes_gamma.csv`: `media_y_na_prior_mbps` de 130 (download do `client10`) a 34 878 Mbps (download do `client13`). `prior_sensitivity.csv`, Gamma do `client13`: `fracao_deslocada` = 0,115 com $n_0=1$ e 0,566 com $n_0=10$. A *prior* usada vale `n0_prior_vaga` = 0,0029 teste.
+
+**Ressalvas.** A *prior* é vaga para $\beta$, mas não para o throughput. Uma *prior* informativa na Gamma teria de ser centrada num throughput plausível, por exemplo com $b_0/a_0$ escolhido por grupo a partir de $k$.
+
 ### #54 — Explicar por que a fração de testes sem perda muda de 33% para 61% no client10 (PR #57, 2026-12-11)
 
 **O que foi feito.** O relatório citava 33,0% de testes sem perda no `client10` (EDA) e 61,4% (MLE) sem ligar um ao outro. A Seção de MLE agora diz que 61,4% são testes com contagem nula e que a diferença vem do arredondamento. A legenda da Tabela `tab:mle-binomial` e a frase dos 55,8% na Beta–Binomial passam a falar em "contagem nula". O 33,0%, que não estava em nenhum CSV, entrou em `outputs/tables/mle_binomial.csv` como a coluna `perda_nula_obs`.
