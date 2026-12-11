@@ -140,7 +140,7 @@ Pesam quando o modelo é usado para prever um RTT individual, como na preditiva 
 
 \begin{table}[htbp]
   \centering
-  \caption{MLE da Binomial para as contagens de perda ($n_t=1000$), com a variância das contagens observada e a da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes sem perda observada e a do modelo, $(1-\hat p)^{n_t}$.}
+  \caption{MLE da Binomial para as contagens de perda ($n_t=1000$), com a variância das contagens observada e a da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes com contagem nula observada e a do modelo, $(1-\hat p)^{n_t}$.}
   \label{tab:mle-binomial}
   \footnotesize\setlength{\tabcolsep}{3.5pt}
   \tabela[columns={grupo,n_tot,x_tot,p,var_obs,var_binomial,zeros_obs,zeros_binomial},
@@ -150,7 +150,8 @@ Pesam quando o modelo é usado para prever um RTT individual, como na preditiva 
 \end{table}
 
 Como $\hat p$ é a média das contagens dividida por $n_t$, ele estima bem a perda média, mas as contagens não têm a forma de uma Binomial (Figura~\ref{fig:mle-binomial}).
-No \texttt{client10}, a variância observada é 56,8 vezes a da Binomial, e 61,4\% dos testes têm zero perdas, contra $3{,}4\times10^{-7}$ no modelo.
+No \texttt{client10}, a variância observada é 56,8 vezes a da Binomial, e 61,4\% dos testes têm contagem nula, contra $3{,}4\times10^{-7}$ no modelo.
+São mais que os 33,0\% de testes com perda exatamente zero da Seção~\ref{sec:eda-graficos}, porque o arredondamento de $n_t\,p_t$ zera toda perda abaixo de $0{,}5/n_t=0{,}05\%$.
 No \texttt{client13}, as contagens têm forma de sino em torno de 53 perdas, como a Binomial, mas com 2,9 vezes a variância.
 Esse excesso de dispersão indica que a probabilidade de perda muda de teste para teste (com o servidor, o horário e o estado da rede), enquanto a Binomial supõe um único $p$.
 A contagem segue então uma mistura de Binomiais, com variância maior, e o erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$ subestima a incerteza de $\hat p$ por um fator de cerca de $\sqrt{56{,}8}\approx7{,}5$ no \texttt{client10}.
@@ -271,7 +272,7 @@ No \texttt{client10}, a perda subiu no período de teste (18,52 contra 13,18 pre
 A variância é onde a previsão mais falha (Figura~\ref{fig:bayes-beta}).
 Com $a_n+b_n$ na casa das centenas de milhares, a variância preditiva é quase a da Binomial, e a do teste é 78,5 vezes maior no \texttt{client10} e 3,0 vezes no \texttt{client13}.
 É o excesso de dispersão visto no MLE: a \emph{prior} conjugada representa a incerteza sobre um $p$ comum a todos os testes, não a variação de $p$ entre testes.
-No \texttt{client10}, 55,8\% dos testes do período de teste não têm perda, e o intervalo preditivo de 95\% (de 7 a 21 perdas) contém só 8,0\% deles.
+No \texttt{client10}, 55,8\% dos testes do período de teste têm contagem nula, e o intervalo preditivo de 95\% (de 7 a 21 perdas) contém só 8,0\% deles.
 
 \begin{figure}[htbp]
   \centering
