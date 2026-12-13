@@ -117,6 +117,10 @@ $\ell_0'(\mu)=\frac{1}{\sigma^2}\sum_{g,i}(Y_{gi}-\mu)=0$ dá $\hat\mu=\bar Y$ (
 \]
 
 \subsubsection*{2. Verossimilhança sob $H_1$}
+Cada grupo tem sua média:
+\[
+  L_1(\mu_A,\mu_B)=\prod_{g\in\{A,B\}}\prod_{i=1}^{n_g}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(Y_{gi}-\mu_g)^2}{2\sigma^2}\right),
+\]
 \[
   \ell_1(\mu_A,\mu_B)=-\frac n2\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\left[\sum_{i=1}^{n_A}(Y_{Ai}-\mu_A)^2+\sum_{i=1}^{n_B}(Y_{Bi}-\mu_B)^2\right].
 \]

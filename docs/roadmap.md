@@ -22,6 +22,12 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #62 — Conferir o máximo do MLE da Gamma e escrever $L_1$ no LRT Normal (PR #63, 2026-12-13)
+
+**O que foi feito.** Só texto, sem mudar resultados. A Seção `sec:mle-gamma` agora mostra que a raiz da equação de $k$ é um máximo, como a abertura da seção de MLE promete para todos os modelos. No item 2 do LRT Normal, a verossimilhança $L_1(\mu_A,\mu_B)$ aparece como produto antes de $\ell_1$, como no item 1 e no LRT Gamma.
+
+**Fórmulas.** Com $\hat\beta(k)=k/\bar y$, $\frac{d}{dk}\ell(k,\hat\beta(k))=n\left[\log k-\psi(k)-\left(\log\bar y-\frac1n\sum_i\log y_i\right)\right]$, positiva antes da raiz e negativa depois porque $\log k-\psi(k)$ decresce. $L_1(\mu_A,\mu_B)=\prod_{g}\prod_{i=1}^{n_g}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(Y_{gi}-\mu_g)^2}{2\sigma^2}\right)$.
+
 ### #60 — Remover testes que não protegem nada (PR #61, 2026-12-13)
 
 **O que foi feito.** Saíram cinco testes, de 56 para 51, sem mudar código nem resultados: `test_normal_mass_below_zero` (recalculava a fórmula do próprio código), `test_gamma_k_options_use_the_mle` (só conferia as chaves e $k>0$), `test_select_keeps_only_the_group` (testava um filtro do pandas), `test_normal_mle_recovers_known_parameters` (coberto por `test_normal_mle_uses_divisor_n`) e `test_eda_figures_are_created` (rodava o pipeline em dados sintéticos só para listar figuras; `test_full_pipeline_runs_on_real_data` já exercita os mesmos passos, e o dataset está versionado).
