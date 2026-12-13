@@ -22,6 +22,12 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #60 — Remover testes que não protegem nada (PR #61, 2026-12-13)
+
+**O que foi feito.** Saíram cinco testes, de 56 para 51, sem mudar código nem resultados: `test_normal_mass_below_zero` (recalculava a fórmula do próprio código), `test_gamma_k_options_use_the_mle` (só conferia as chaves e $k>0$), `test_select_keeps_only_the_group` (testava um filtro do pandas), `test_normal_mle_recovers_known_parameters` (coberto por `test_normal_mle_uses_divisor_n`) e `test_eda_figures_are_created` (rodava o pipeline em dados sintéticos só para listar figuras; `test_full_pipeline_runs_on_real_data` já exercita os mesmos passos, e o dataset está versionado).
+
+**Decisões.** Ficam os testes que comparam o código com uma referência independente (grade, log-verossimilhanças completas, SciPy, simulação) e os que garantem regras do AGENTS.md (divisor $n$, sentinelas, split cronológico, arredondamento das contagens, proteção da pasta de saídas).
+
 ### #56 — Corrigir referência cruzada no LRT Gamma e alinhar a notação da preditiva Beta-prime ao enunciado (PR #59, 2026-12-11)
 
 **O que foi feito.** Só texto, sem mudar resultados. Nas limitações do LRT Gamma, a referência ao mau ajuste da Gamma apontava para a derivação do MLE (`sec:mle-gamma`) e agora aponta para os diagnósticos (`sec:mle-resultados`). Na Seção `sec:bayes-gamma`, a preditiva passa a ser definida como a distribuição de $Y_{\text{novo}}=b_nX$, com $X\sim\text{BetaPrime}(k,a_n)$ ($k$ no fator $x^{k-1}$ e $a_n$ na cauda). Isso deixa a ordem dos parâmetros e o sentido da escala sem ambiguidade.

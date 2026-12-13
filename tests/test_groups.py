@@ -1,13 +1,7 @@
 import pandas as pd
 
 from ndt.data import clean
-from ndt.groups import PART1, PART2, Group, sizes
-
-
-def test_select_keeps_only_the_group(raw: pd.DataFrame) -> None:
-    df = clean(raw)[0]
-    selected = Group("server", "server04").select(df)
-    assert len(selected) == 13 and set(selected["server"]) == {"server04"}
+from ndt.groups import PART1, PART2, sizes
 
 
 def test_sizes_counts_valid_values_per_group(raw: pd.DataFrame) -> None:
