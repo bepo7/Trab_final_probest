@@ -22,6 +22,16 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #54 — Explicar por que a fração de testes sem perda muda de 33% para 61% no client10 (PR #57, 2026-12-11)
+
+**O que foi feito.** O relatório citava 33,0% de testes sem perda no `client10` (EDA) e 61,4% (MLE) sem ligar um ao outro. A Seção de MLE agora diz que 61,4% são testes com contagem nula e que a diferença vem do arredondamento. A legenda da Tabela `tab:mle-binomial` e a frase dos 55,8% na Beta–Binomial passam a falar em "contagem nula". O 33,0%, que não estava em nenhum CSV, entrou em `outputs/tables/mle_binomial.csv` como a coluna `perda_nula_obs`.
+
+**Fórmulas.** $x_t=\operatorname{round}(n_t\,p_t)=0 \iff p_t<0{,}5/n_t=0{,}0005$ (0,05%) com $n_t=1000$.
+
+**Resultados** (`mle_binomial.csv`). `client10`: `perda_nula_obs` = 0,330 e `zeros_obs` = 0,614; `client13`: 0,0016 e 0,0031.
+
+**Ressalvas.** A Binomial é avaliada nas contagens arredondadas. Os zeros da contagem dependem de $n_t$: com um $n_t$ maior, menos testes cairiam para zero.
+
 ### #51 — Revisão geral do código (PR #53, 2026-12-10)
 
 **O que foi feito.** Sem mudar nenhum resultado (as tabelas saem idênticas, exceto pela coluna `dif_abs` removida):
