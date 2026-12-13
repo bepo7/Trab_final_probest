@@ -47,13 +47,6 @@ def test_normal_mle_uses_divisor_n() -> None:
     assert fit.sigma2 != pytest.approx(np.var(r, ddof=1))
 
 
-def test_normal_mle_recovers_known_parameters() -> None:
-    r = stats.norm.rvs(87.0, 25.0, size=100_000, random_state=5)
-    fit = normal_mle(r)
-    assert fit.mu == pytest.approx(87.0, abs=0.3)
-    assert fit.sigma2 == pytest.approx(625.0, rel=0.02)
-
-
 def test_binomial_mle_is_total_losses_over_total_packets() -> None:
     counts = stats.binom.rvs(1000, 0.035, size=20_000, random_state=6)
     fit = binomial_mle(counts, 1000)

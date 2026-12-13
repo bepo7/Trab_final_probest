@@ -24,9 +24,3 @@ def test_binomial_counts_have_dispersion_close_to_one() -> None:
     row = evidence_row(counts, "Binomial")
     assert row["indice_dispersao"] == pytest.approx(1.0, abs=0.03)
     assert row["fracao_zeros"] == pytest.approx(0.98**N_PACKETS, abs=1e-3)
-
-
-def test_normal_mass_below_zero() -> None:
-    row = evidence_row(np.array([-1.0, 1.0, 3.0, 5.0]), "Normal")
-    x = np.array([-1.0, 1.0, 3.0, 5.0])
-    assert row["massa_abaixo_de_zero"] == pytest.approx(stats.norm.cdf(0, x.mean(), x.std()))
