@@ -22,6 +22,12 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #62 — Conferir o máximo do MLE da Gamma e escrever $L_1$ no LRT Normal (PR #63, 2026-12-13)
+
+**O que foi feito.** Só texto, sem mudar resultados. A Seção `sec:mle-gamma` agora mostra que a raiz da equação de $k$ é um máximo, como a abertura da seção de MLE promete para todos os modelos. No item 2 do LRT Normal, a verossimilhança $L_1(\mu_A,\mu_B)$ aparece como produto antes de $\ell_1$, como no item 1 e no LRT Gamma.
+
+**Fórmulas.** Com $\hat\beta(k)=k/\bar y$, $\frac{d}{dk}\ell(k,\hat\beta(k))=n\left[\log k-\psi(k)-\left(\log\bar y-\frac1n\sum_i\log y_i\right)\right]$, positiva antes da raiz e negativa depois porque $\log k-\psi(k)$ decresce. $L_1(\mu_A,\mu_B)=\prod_{g}\prod_{i=1}^{n_g}\frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(Y_{gi}-\mu_g)^2}{2\sigma^2}\right)$.
+
 ### #56 — Corrigir referência cruzada no LRT Gamma e alinhar a notação da preditiva Beta-prime ao enunciado (PR #59, 2026-12-11)
 
 **O que foi feito.** Só texto, sem mudar resultados. Nas limitações do LRT Gamma, a referência ao mau ajuste da Gamma apontava para a derivação do MLE (`sec:mle-gamma`) e agora aponta para os diagnósticos (`sec:mle-resultados`). Na Seção `sec:bayes-gamma`, a preditiva passa a ser definida como a distribuição de $Y_{\text{novo}}=b_nX$, com $X\sim\text{BetaPrime}(k,a_n)$ ($k$ no fator $x^{k-1}$ e $a_n$ na cauda). Isso deixa a ordem dos parâmetros e o sentido da escala sem ambiguidade.
