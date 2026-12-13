@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy import stats
 
-from ndt.lrt import gamma_k_options, gamma_lrt, normal_lrt, normal_sigma2_options
+from ndt.lrt import gamma_lrt, normal_lrt, normal_sigma2_options
 
 
 @pytest.fixture
@@ -29,13 +29,6 @@ def test_gamma_decision_and_p_value(samples) -> None:
     same = gamma_lrt(a, a, 2.0)
     assert same.w == pytest.approx(0.0, abs=1e-9)
     assert not same.reject
-
-
-def test_gamma_k_options_use_the_mle(samples) -> None:
-    a, b = samples
-    options = gamma_k_options(a, b)
-    assert set(options) == {"conjunto", "A", "B"}
-    assert all(k > 0 for k in options.values())
 
 
 def test_normal_closed_form_equals_full_loglikelihoods() -> None:

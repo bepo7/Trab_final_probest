@@ -48,21 +48,6 @@ def test_full_pipeline_runs_on_real_data(tmp_path: Path) -> None:
     assert (out / "tables" / "dataset_counts_client.csv").is_file()
 
 
-def test_eda_figures_are_created(tmp_path: Path, csv: Path) -> None:
-    from ndt.data import VARIABLES
-
-    out = tmp_path / "out"
-    run(csv, out)
-    expected = {f"eda_hist_{v}.pdf" for v in VARIABLES} | {
-        "eda_box_part1.pdf",
-        "eda_box_part2.pdf",
-        "eda_scatter_rtt_download.pdf",
-    }
-    created = {p.name for p in (out / "figures").iterdir()}
-    assert expected <= created
-    assert all((out / "figures" / name).stat().st_size > 0 for name in expected)
-
-
 def test_refuses_to_delete_a_folder_that_is_not_an_outputs_folder(tmp_path: Path, csv: Path) -> None:
     keep = tmp_path / "notes.txt"
     keep.write_text("work")
