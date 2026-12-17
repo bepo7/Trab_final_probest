@@ -118,7 +118,7 @@ Mantivemos esses testes, pois nada indica erro de medição.
     columns/q0.99_obs/.style={decimal={$q_{0,99}$ obs.}{1}}, columns/q0.99_modelo/.style={decimal={$q_{0,99}$ mod.}{1}}]{mle_normal}
 \end{table}
 
-A Normal descreve bem o RTT quando todos os testes do grupo seguem um mesmo regime, como no \texttt{server02}, um servidor próximo de todos os clientes.
+A Normal descreve bem o RTT quando todos os testes do grupo vêm de servidores a distâncias parecidas, como no \texttt{server02}, um servidor próximo de todos os clientes.
 No \texttt{client10}, os testes se dividem entre servidores próximos, com RTT perto de 10~ms, e distantes, perto de 230~ms.
 A Normal ajustada fica no meio, num valor que quase nenhum teste tem, e põe cerca de 20\% da massa em RTTs negativos.
 No QQ plot, cada um dos dois grupos de testes vira um patamar (Figura~\ref{fig:mle-normal-client10}).

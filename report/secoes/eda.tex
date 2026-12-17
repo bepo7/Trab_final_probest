@@ -17,7 +17,7 @@ Com cerca de 500 testes por grupo, $q_{0{,}01}$ e $q_{0{,}99}$ dependem de pouca
 Os servidores formam dois blocos.
 Os \texttt{server01}--\texttt{server03} estão perto dos clientes, com RTT de download mediano de 11~ms.
 Os \texttt{server04}--\texttt{server06} estão longe, com RTT de download mediano perto de 118~ms e throughput médio cerca de três vezes menor, o esperado do TCP, cuja vazão cai quando o RTT cresce.
-O \texttt{server07}, com metade dos testes, mistura os dois regimes.
+O \texttt{server07}, com metade dos testes, tem testes de RTT baixo e de RTT alto.
 
 A maioria dos clientes tem throughput de download bimodal, reflexo dessa mistura de servidores.
 Os extremos são o \texttt{client13}, com o throughput mais estável e o menor RTT, mas perda alta em quase todos os testes, e o \texttt{client10}, com o menor throughput e o maior RTT.
@@ -94,7 +94,7 @@ A do \texttt{client13} quase nunca é nula e fica concentrada entre 0,025 e 0,07
 Nos boxplots (Figura~\ref{fig:box-part1}), as caixas de throughput e RTT dos dois clientes não se sobrepõem.
 Nos servidores do teste de hipótese (Figura~\ref{fig:box-part2}), o \texttt{server02} tem throughput maior e RTT concentrado perto de 11~ms, e o \texttt{server04} tem RTT perto de 118~ms.
 
-Para o scatter plot, escolhemos RTT de download contra throughput de download, porque a vazão do TCP é limitada pela janela de envio dividida pelo RTT (Figura~\ref{fig:scatter}).
+Para o scatter plot, escolhemos RTT de download contra throughput de download, porque o throughput do TCP cai quando o RTT aumenta (Figura~\ref{fig:scatter}).
 No \texttt{client10}, os pontos formam dois aglomerados, um de RTT baixo e throughput alto e outro de RTT alto e throughput baixo.
 No \texttt{client13}, os dois testes com RTT alto são os de menor throughput.
 A correlação de Spearman entre as duas variáveis é $-0{,}59$ no \texttt{client10} e $-0{,}53$ no \texttt{client13}.

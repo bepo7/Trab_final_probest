@@ -12,7 +12,7 @@ em que $\ell_0$ e $\ell_1$ são as log-verossimilhanças sob $H_0$ e $H_1$, cada
 Como o máximo sob $H_0$ é tomado num conjunto menor, $0\le\Lambda\le1$.
 Com $\Lambda$ perto de 1, $H_0$ explica os dados quase tão bem quanto $H_1$, e $W$ fica perto de zero.
 O modelo completo tem dois parâmetros livres e o restrito, um.
-Pelo teorema de Wilks, $W\approx\chi^2_1$ sob $H_0$ para amostras grandes.
+Para amostras grandes, $W$ segue aproximadamente uma $\chi^2_1$ sob $H_0$.
 Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$.
 O p-valor é a probabilidade, supondo $H_0$, de um $W$ tão extremo quanto o observado, $P(\chi^2_1\ge W_{\text{obs}})$.
 
@@ -98,7 +98,7 @@ Com o $\hat k$ de cada servidor, a decisão é a mesma (Tabela~\ref{tab:lrt-gamm
 
 Rejeitar $H_0$ significa que os dois servidores não têm a mesma taxa $\beta$ e, como $k$ é comum, não têm o mesmo throughput médio $k/\beta$: os testes com o \texttt{server02} atingem, em média, cerca de 3,2 vezes o download e 2,8 vezes o upload dos testes com o \texttt{server04}.
 Como os dois servidores foram testados pelos mesmos 13 clientes em proporções parecidas (Seção~\ref{sec:eda-grupos}), o acesso dos clientes é o mesmo nos dois, e a diferença vem do caminho até o servidor.
-O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta, pois o emissor só aumenta a janela de envio a cada confirmação recebida, e cada confirmação demora um RTT para chegar.
+O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta.
 Caminhos longos também atravessam mais enlaces que podem estar congestionados.
 Para quem usa o NDT, o throughput medido depende do servidor escolhido, e não só da conexão do cliente.
 
