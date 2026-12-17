@@ -185,7 +185,7 @@ Nos dois clientes, o throughput tem teto e assimetria nula ou negativa, e o down
 Esperamos que a Gamma acerte a média e erre a forma.
 
 A Normal tem suporte em toda a reta, e o RTT é positivo, bimodal no \texttt{client10} e com poucos valores extremos no \texttt{client13}.
-Mantemos a Normal porque o que se estima é a média $\mu$: a \emph{posterior} Normal--Normal e o LRT dependem dos dados só pela média amostral, que, com mais de 570 testes por grupo, é aproximadamente Normal.
+Mantemos a Normal porque o que se estima é a média $\mu$: a \emph{posterior} Normal--Normal e o LRT dependem dos dados só pela média amostral, que, pelo Teorema Central do Limite, é aproximadamente Normal com mais de 570 testes por grupo.
 
 A Binomial supõe a mesma probabilidade de perda $p$ em todos os testes, o que daria contagens em forma de sino em torno de $n_t\,p$.
 Os histogramas mostram outra coisa no \texttt{client10}: 33,0\% dos testes sem perda e uma cauda até cerca de 0,12, sinal de que $p$ varia entre testes.

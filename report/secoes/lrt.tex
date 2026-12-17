@@ -9,9 +9,12 @@ A estatística é
   W=-2\log\Lambda=2\left[\ell_1(\hat{\boldsymbol\theta}_1)-\ell_0(\hat{\boldsymbol\theta}_0)\right],
 \]
 em que $\ell_0$ e $\ell_1$ são as log-verossimilhanças sob $H_0$ e $H_1$, cada uma avaliada no seu MLE.
+Como o máximo sob $H_0$ é tomado num conjunto menor, $0\le\Lambda\le1$.
+Com $\Lambda$ perto de 1, $H_0$ explica os dados quase tão bem quanto $H_1$, e $W$ fica perto de zero.
 O modelo completo tem dois parâmetros livres e o restrito, um.
 Pelo teorema de Wilks, $W\approx\chi^2_1$ sob $H_0$ para amostras grandes.
-Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$, e o p-valor é $P(\chi^2_1\ge W_{\text{obs}})$.
+Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$.
+O p-valor é a probabilidade, supondo $H_0$, de um $W$ tão extremo quanto o observado, $P(\chi^2_1\ge W_{\text{obs}})$.
 
 Os grupos são os servidores $A=\texttt{server02}$ e $B=\texttt{server04}$, um próximo e um distante dos clientes.
 A escolha, com base na EDA, está na Seção~\ref{sec:eda-grupos}.

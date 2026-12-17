@@ -31,6 +31,7 @@ Seções sem conteúdo podem ser omitidas.
 - A correlação de Spearman agora diz a que cliente cada valor se refere.
 - A frase sobre $n_t$ maior apontava para a Seção de MLE, que não mostra esse efeito; agora traz o argumento: a variância observada das contagens cresce com $n_t^2$, e a da Binomial com $n_t$.
 - A seção de uso de IA deixou de citar a transcrição do enunciado e a divisão do trabalho em tarefas, que serviram só para organizar o próprio assistente.
+- Encadeamento didático alinhado ao material da disciplina (MIT 18.05): o MLE é apresentado como o valor que torna os dados mais prováveis antes do $\arg\max$; a preditiva é definida como $p(x_{\text{novo}}\mid D)=\int p(x_{\text{novo}}\mid\theta)\,f(\theta\mid D)\,d\theta$; o peso da \emph{prior} na Normal aparece como precisão da \emph{prior} sobre a precisão total, $w=\frac{1/\tau_0^2}{1/\tau_0^2+n/\sigma^2}$; a aproximação Normal da média cita o Teorema Central do Limite; o LRT explica que $0\le\Lambda\le1$ e define o p-valor em palavras; a Discussão usa o termo potência.
 
 **Ressalvas.**
 - O texto dizia que a cauda superior era o problema da Gamma em todos os grupos, mas no download do `server04` o $q_{0{,}99}$ ajustado (670~Mbps) fica abaixo do observado (784~Mbps), em `outputs/tables/mle_gamma.csv`. A afirmação passou a valer só para os dois clientes, que são os grupos do diagnóstico de ajuste.
