@@ -23,8 +23,8 @@ Roda a análise completa a partir do CSV e recria `outputs/` (tabelas em `output
 uv run ndt-pipeline
 ```
 
-Compila o relatório em `report/main.pdf` (requer [Tectonic](https://tectonic-typesetting.github.io/)):
+Compila o relatório em `report/BernardoPozzato_DanielReboucas.pdf`, o arquivo entregue no Moodle (requer [Tectonic](https://tectonic-typesetting.github.io/)):
 
 ```bash
-tectonic -X compile report/main.tex
+tectonic -X compile report/BernardoPozzato_DanielReboucas.tex
 ```
