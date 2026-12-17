@@ -6,7 +6,7 @@ Nesta seção, resumimos as cinco variáveis por cliente e por servidor, escolhe
 \subsection{Estatísticas descritivas}
 \label{sec:eda-estatisticas}
 
-As Tabelas~\ref{tab:eda-download_mbps} a~\ref{tab:eda-loss_fraction} trazem, para cada variável, por cliente, por servidor e no total, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$) e cinco quantis $q_\alpha$, o valor abaixo do qual fica uma fração $\alpha$ das observações.
+As Tabelas~\ref{tab:eda-download_mbps} a~\ref{tab:eda-loss_fraction} trazem, para cada variável, por cliente, por servidor e no total, o número de observações $n$, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$) e cinco quantis $q_\alpha$, o valor abaixo do qual fica uma fração $\alpha$ das observações.
 
 Escolhemos os quantis pela cauda que prejudica o usuário.
 No throughput, que é ruim quando é baixo, usamos $q_{0{,}01}$, $q_{0{,}05}$ e $q_{0{,}10}$, a taxa que o enlace entrega em 99\%, 95\% e 90\% dos testes.
@@ -16,7 +16,7 @@ Com cerca de 500 testes por grupo, $q_{0{,}01}$ e $q_{0{,}99}$ dependem de pouca
 
 Os servidores formam dois blocos.
 Os \texttt{server01}--\texttt{server03} estão perto dos clientes, com RTT de download mediano de 11~ms.
-Os \texttt{server04}--\texttt{server06} estão longe, com cerca de 118~ms e throughput médio cerca de três vezes menor, o esperado do TCP, cuja vazão cai quando o RTT cresce.
+Os \texttt{server04}--\texttt{server06} estão longe, com RTT de download mediano perto de 118~ms e throughput médio cerca de três vezes menor, o esperado do TCP, cuja vazão cai quando o RTT cresce.
 O \texttt{server07}, com metade dos testes, mistura os dois regimes.
 
 A maioria dos clientes tem throughput de download bimodal, reflexo dessa mistura de servidores.
