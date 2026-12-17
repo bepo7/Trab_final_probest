@@ -22,6 +22,20 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #52 — Revisão geral do texto do relatório (PR #PRNUM, 2026-12-16)
+
+**O que foi feito.** Relemos todas as seções do relatório seguindo as regras de escrita do `AGENTS.md`, sem mudar resultados nem tirar nada que o enunciado pede.
+- Frases com várias ideias encadeadas por ponto e vírgula foram divididas (EDA, MLE, Bayes, LRT e Discussão).
+- Valores exatos que já estão nas tabelas foram arredondados no texto da EDA (médias do `client10` e do `client13`) e na Discussão (razões de variância, erro da média, diferença entre MLE e \emph{posterior}).
+- A EDA deixou de citar a massa negativa da Normal ajustada antes do ajuste ser feito; o número continua na Seção de MLE e na Discussão.
+- A correlação de Spearman agora diz a que cliente cada valor se refere.
+- A frase sobre $n_t$ maior apontava para a Seção de MLE, que não mostra esse efeito; agora traz o argumento: a variância observada das contagens cresce com $n_t^2$, e a da Binomial com $n_t$.
+- A seção de uso de IA deixou de citar a transcrição do enunciado e a divisão do trabalho em tarefas, que serviram só para organizar o próprio assistente.
+
+**Ressalvas.**
+- O texto dizia que a cauda superior era o problema da Gamma em todos os grupos, mas no download do `server04` o $q_{0{,}99}$ ajustado (670~Mbps) fica abaixo do observado (784~Mbps), em `outputs/tables/mle_gamma.csv`. A afirmação passou a valer só para os dois clientes, que são os grupos do diagnóstico de ajuste.
+- Dois números do texto não vêm de nenhum CSV do pipeline: as correlações de Spearman da EDA ($-0{,}59$ e $-0{,}53$) e o $\hat k\approx14\,500$ do download do `client13` sem os 2 testes abaixo de 500~Mbps. Recalculamos os dois e estão certos, mas não foram movidos para o pipeline nesta issue.
+
 ### #62 — Conferir o máximo do MLE da Gamma e escrever $L_1$ no LRT Normal (PR #63, 2026-12-13)
 
 **O que foi feito.** Só texto, sem mudar resultados. A Seção `sec:mle-gamma` agora mostra que a raiz da equação de $k$ é um máximo, como a abertura da seção de MLE promete para todos os modelos. No item 2 do LRT Normal, a verossimilhança $L_1(\mu_A,\mu_B)$ aparece como produto antes de $\ell_1$, como no item 1 e no LRT Gamma.

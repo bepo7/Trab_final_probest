@@ -2,14 +2,15 @@
 \label{sec:lrt}
 
 Nesta seção, comparamos dois grupos $g\in\{A,B\}$ (clientes ou servidores) com o teste de razão de verossimilhança (LRT, \emph{likelihood ratio test}).
-Os dados $Y_{gi}$, $i=1,\dots,n_g$, são independentes entre si e entre os grupos; $n=n_A+n_B$, $S_g=\sum_{i=1}^{n_g}Y_{gi}$, $\bar Y_g=S_g/n_g$ e $\bar Y=(S_A+S_B)/n=(n_A\bar Y_A+n_B\bar Y_B)/n$ é a média conjunta.
+Os dados $Y_{gi}$, $i=1,\dots,n_g$, são independentes entre si e entre os grupos, $n=n_A+n_B$, $S_g=\sum_{i=1}^{n_g}Y_{gi}$, $\bar Y_g=S_g/n_g$ e $\bar Y=(S_A+S_B)/n=(n_A\bar Y_A+n_B\bar Y_B)/n$ é a média conjunta.
 A estatística é
 \[
   \Lambda=\frac{\max_{H_0}L}{\max_{H_1}L},\qquad
   W=-2\log\Lambda=2\left[\ell_1(\hat{\boldsymbol\theta}_1)-\ell_0(\hat{\boldsymbol\theta}_0)\right],
 \]
 em que $\ell_0$ e $\ell_1$ são as log-verossimilhanças sob $H_0$ e $H_1$, cada uma avaliada no seu MLE.
-O modelo completo tem dois parâmetros livres e o restrito, um; pelo teorema de Wilks, $W\approx\chi^2_1$ sob $H_0$ para amostras grandes.
+O modelo completo tem dois parâmetros livres e o restrito, um.
+Pelo teorema de Wilks, $W\approx\chi^2_1$ sob $H_0$ para amostras grandes.
 Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$, e o p-valor é $P(\chi^2_1\ge W_{\text{obs}})$.
 
 Os grupos são os servidores $A=\texttt{server02}$ e $B=\texttt{server04}$, um próximo e um distante dos clientes.
@@ -66,7 +67,8 @@ Aplicamos o teste ao throughput de download e ao de upload, com $A=\texttt{serve
 
 O teste supõe um $k$ conhecido e comum aos dois servidores, mas os MLEs de cada um diferem (Tabela~\ref{tab:mle-gamma}: no download, $\hat k=2{,}570$ no \texttt{server02} e $1{,}890$ no \texttt{server04}).
 Usamos como valor principal o MLE de $k$ na amostra conjunta dos dois servidores, que é o modelo sob $H_0$ (uma única Gamma$(k,\beta)$ para todos os dados): $\hat k=1{,}360$ no download e $1{,}114$ no upload.
-Esse $k$ é menor que o de cada servidor, porque juntar dois grupos com médias diferentes aumenta a dispersão relativa; como $W$ é proporcional a $k$, essa escolha dá o menor $W$ e torna o teste conservador.
+Esse $k$ é menor que o de cada servidor, porque juntar dois grupos com médias diferentes aumenta a dispersão relativa.
+Como $W$ é proporcional a $k$, essa escolha dá o menor $W$ e torna o teste conservador.
 Para mostrar que a decisão não depende disso, a Tabela~\ref{tab:lrt-gamma} traz também $W$ com o $\hat k$ de cada servidor.
 
 \begin{table}[htbp]
@@ -93,7 +95,8 @@ Com o $\hat k$ de cada servidor, $W$ vai de 338 a 968, e a decisão é a mesma n
 
 Rejeitar $H_0$ significa que os dois servidores não têm a mesma taxa $\beta$ e, como $k$ é comum, não têm o mesmo throughput médio $k/\beta$: os testes com o \texttt{server02} atingem, em média, cerca de 3,2 vezes o download e 2,8 vezes o upload dos testes com o \texttt{server04}.
 Como os dois servidores foram testados pelos mesmos 13 clientes em proporções parecidas (Seção~\ref{sec:eda-grupos}), a diferença não vem do acesso dos clientes, e sim do caminho até o servidor.
-O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta, pois o emissor só aumenta a janela de envio a cada confirmação recebida, e cada confirmação demora um RTT para chegar; caminhos longos também atravessam mais enlaces que podem estar congestionados.
+O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta, pois o emissor só aumenta a janela de envio a cada confirmação recebida, e cada confirmação demora um RTT para chegar.
+Caminhos longos também atravessam mais enlaces que podem estar congestionados.
 Para quem usa o NDT, o throughput medido depende do servidor escolhido, e não só da conexão do cliente.
 
 O teste supõe o mesmo $k$ nos dois servidores, o que os MLEs separados não confirmam, e a Gamma não descreve bem o throughput, que tem teto e mistura de clientes com planos diferentes (Seção~\ref{sec:mle-resultados}).
@@ -153,7 +156,8 @@ Como $\bar Y=(n_A\bar Y_A+n_B\bar Y_B)/n$, tem-se $\bar Y_A-\bar Y=\frac{n_B}{n}
 \subsubsection*{4. Aplicação}
 Aplicamos o teste ao RTT de download e ao de upload, com os mesmos servidores e o mesmo $\alpha=0{,}05$ do LRT Gamma.
 Como lá, o valor principal de $\sigma^2$ é o $\hat\sigma^2_{\text{MLE}}$ da amostra conjunta dos dois servidores, que é o modelo sob $H_0$: 5612,9~ms$^2$ no download e 5678,8~ms$^2$ no upload.
-Esse valor inclui a diferença entre as médias dos servidores e é maior que o de cada um; como $W$ é inversamente proporcional a $\sigma^2$, ele dá o menor $W$ e torna o teste conservador.
+Esse valor inclui a diferença entre as médias dos servidores e é maior que o de cada um.
+Como $W$ é inversamente proporcional a $\sigma^2$, ele dá o menor $W$ e torna o teste conservador.
 A Tabela~\ref{tab:lrt-normal} traz também $W$ com o $\hat\sigma^2$ de cada servidor.
 
 \begin{table}[htbp]
