@@ -68,7 +68,7 @@ A estatística é nula quando $\bar Y_A=\bar Y_B$ e cresce à medida que as méd
 \subsubsection*{4. Aplicação}
 Aplicamos o teste ao throughput de download e ao de upload, com $A=\texttt{server02}$, $B=\texttt{server04}$ e $\alpha=0{,}05$, de modo que o valor crítico é $\chi^2_{1;0{,}95}=3{,}841$.
 
-O teste supõe um $k$ conhecido e comum aos dois servidores, mas os MLEs de cada um diferem (Tabela~\ref{tab:mle-gamma}: no download, $\hat k=2{,}570$ no \texttt{server02} e $1{,}890$ no \texttt{server04}).
+O teste supõe um $k$ conhecido e comum aos dois servidores, mas os MLEs de cada um diferem (no download, cerca de 2,6 no \texttt{server02} e 1,9 no \texttt{server04}; Tabela~\ref{tab:mle-gamma}).
 Usamos como valor principal o MLE de $k$ na amostra conjunta dos dois servidores, que é o modelo sob $H_0$ (uma única Gamma$(k,\beta)$ para todos os dados): $\hat k=1{,}360$ no download e $1{,}114$ no upload.
 Esse $k$ é menor que o de cada servidor, porque juntar dois grupos com médias diferentes aumenta a dispersão relativa.
 Como $W$ é proporcional a $k$, essa escolha dá o menor $W$ e torna o teste conservador.
@@ -92,9 +92,9 @@ No download, $n_A=574$, $n_B=578$, $\bar Y_A=637{,}1$~Mbps, $\bar Y_B=196{,}9$~M
 \[
   W_{\text{obs}}=2\cdot1{,}360\left[574\log\frac{416{,}2}{637{,}1}+578\log\frac{416{,}2}{196{,}9}\right]=512{,}1 ,
 \]
-muito acima de 3,841, com p-valor de $2{,}2\times10^{-113}$: rejeitamos $H_0$.
-No upload, $\bar Y_A=441{,}4$~Mbps e $\bar Y_B=157{,}3$~Mbps dão $W_{\text{obs}}=328{,}4$ (p-valor $2{,}2\times10^{-73}$), e $H_0$ também é rejeitada.
-Com o $\hat k$ de cada servidor, $W$ vai de 338 a 968, e a decisão é a mesma nos seis casos.
+muito acima de 3,841: rejeitamos $H_0$.
+No upload, $\bar Y_A=441{,}4$~Mbps e $\bar Y_B=157{,}3$~Mbps dão $W_{\text{obs}}=328{,}4$, e $H_0$ também é rejeitada.
+Com o $\hat k$ de cada servidor, a decisão é a mesma (Tabela~\ref{tab:lrt-gamma}).
 
 Rejeitar $H_0$ significa que os dois servidores não têm a mesma taxa $\beta$ e, como $k$ é comum, não têm o mesmo throughput médio $k/\beta$: os testes com o \texttt{server02} atingem, em média, cerca de 3,2 vezes o download e 2,8 vezes o upload dos testes com o \texttt{server04}.
 Como os dois servidores foram testados pelos mesmos 13 clientes em proporções parecidas (Seção~\ref{sec:eda-grupos}), o acesso dos clientes é o mesmo nos dois, e a diferença vem do caminho até o servidor.
@@ -180,9 +180,9 @@ No download, $n_A=574$, $n_B=578$, $\bar Y_A=11{,}42$~ms e $\bar Y_B=127{,}81$~m
 \[
   W_{\text{obs}}=\frac{1}{5612{,}9}\cdot\frac{574\cdot578}{1152}\,(11{,}42-127{,}81)^2=695{,}0 ,
 \]
-muito acima de 3,841, com p-valor de $3{,}6\times10^{-153}$: rejeitamos $H_0$.
-No upload, $W_{\text{obs}}=684{,}3$ (p-valor $7{,}7\times10^{-151}$), e $H_0$ também é rejeitada.
-Com o $\hat\sigma^2$ de cada servidor, $W$ vai de 847 a mais de 600\,000, e a decisão é a mesma nos seis casos.
+muito acima de 3,841: rejeitamos $H_0$.
+No upload, $W_{\text{obs}}=684{,}3$, e $H_0$ também é rejeitada.
+Com o $\hat\sigma^2$ de cada servidor, a decisão é a mesma (Tabela~\ref{tab:lrt-normal}).
 
 Rejeitar $H_0$ significa que os dois servidores não têm o mesmo RTT médio: o do \texttt{server04} é cerca de 116~ms maior nas duas direções, o que confirma a distância vista na EDA (Seção~\ref{sec:eda-grupos}) e é parte da explicação para a diferença de throughput do LRT Gamma.
 

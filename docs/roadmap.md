@@ -34,6 +34,8 @@ Seções sem conteúdo podem ser omitidas.
 - Encadeamento didático alinhado ao material da disciplina (MIT 18.05): o MLE é apresentado como o valor que torna os dados mais prováveis antes do $\arg\max$; a preditiva é definida como $p(x_{\text{novo}}\mid D)=\int p(x_{\text{novo}}\mid\theta)\,f(\theta\mid D)\,d\theta$; o peso da \emph{prior} na Normal aparece como precisão da \emph{prior} sobre a precisão total, $w=\frac{1/\tau_0^2}{1/\tau_0^2+n/\sigma^2}$; a aproximação Normal da média cita o Teorema Central do Limite; o LRT explica que $0\le\Lambda\le1$ e define o p-valor em palavras; a Discussão usa o termo potência.
 - Passada de estilo sobre todo o texto: a preditiva é definida antes de ser usada, "potência" é definida onde aparece, contrastes do tipo "não X, e sim Y" viraram afirmações diretas e a nota sobre a variância do MLE lembra que as tabelas da EDA dividem por $n-1$.
 
+- Densidade de números: o texto deixou de repetir valores que estão nas tabelas. Ficam só os números que o enunciado pede (no LRT, $\bar Y_A$, $\bar Y_B$, $\bar Y$, $k$, $W_{\text{obs}}$ e o valor crítico) e os arredondados que sustentam um argumento (razões de variância de cerca de 57 e 80 vezes, erro de cerca de 50~Mbps, 20\% de massa abaixo de zero). Saíram, por exemplo, os quartis e médias exatas por cliente na EDA, os intervalos dos histogramas, os p-valores e as faixas de $W$ com o parâmetro de cada servidor, que continuam nas tabelas.
+
 **Decisões.** O arquivo principal do relatório passou a se chamar `report/BernardoPozzato_DanielReboucas.tex`, e o Tectonic gera direto o PDF com o nome exigido no Moodle. Não há mais `main.pdf` nem cópia manual que possa ficar desatualizada.
 
 **Ressalvas.**
