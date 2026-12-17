@@ -22,7 +22,7 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
-### #52 — Revisão geral do texto do relatório (PR #PRNUM, 2026-12-16)
+### #52 — Revisão geral do texto do relatório (PR #64, 2026-12-16)
 
 **O que foi feito.** Relemos todas as seções do relatório seguindo as regras de escrita do `AGENTS.md`, sem mudar resultados nem tirar nada que o enunciado pede.
 - Frases com várias ideias encadeadas por ponto e vírgula foram divididas (EDA, MLE, Bayes, LRT e Discussão).
