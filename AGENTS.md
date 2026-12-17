@@ -10,7 +10,7 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
 - `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`). Analysis code writes results, never LaTeX
 - `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
-- `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Tables are typeset from the CSVs in `outputs/tables/` with `\tabela` (pgfplotstable, styles in `main.tex`); numbers in the text are typed in from those CSVs; figures come from `outputs/figures/` via `\graphicspath`
+- `report/` LaTeX report: `BernardoPozzato_DanielReboucas.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Tables are typeset from the CSVs in `outputs/tables/` with `\tabela` (pgfplotstable, styles in the main `.tex`); numbers in the text are typed in from those CSVs; figures come from `outputs/figures/` via `\graphicspath`
 - `tests/` pytest
 
 ## Commands
@@ -33,16 +33,10 @@ Run the full analysis (deletes and recreates `outputs/`):
 uv run ndt-pipeline
 ```
 
-Compile the report to `report/main.pdf` (needs [Tectonic](https://tectonic-typesetting.github.io/); run the pipeline first once figures are included):
+Compile the report to `report/BernardoPozzato_DanielReboucas.pdf`, the file uploaded to Moodle (git-ignored; needs [Tectonic](https://tectonic-typesetting.github.io/); run the pipeline first):
 
 ```bash
-tectonic -X compile report/main.tex
-```
-
-Copy it under the name required for the Moodle upload (git-ignored, like `main.pdf`):
-
-```bash
-cp report/main.pdf report/BernardoPozzato_DanielReboucas.pdf
+tectonic -X compile report/BernardoPozzato_DanielReboucas.tex
 ```
 
 ## Course material

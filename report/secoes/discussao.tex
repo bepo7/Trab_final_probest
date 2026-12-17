@@ -8,42 +8,45 @@ Nesta seção, interpretamos os resultados da modelagem e dos testes de hipótes
 Os três modelos acertam a média e erram a forma dos dados.
 A Gamma reproduz a média do throughput por construção, mas põe massa muito acima do teto que o plano do cliente ou o enlace impõe.
 A Normal fica entre os dois aglomerados de RTT do \texttt{client10}, num valor que quase nenhum teste tem, e põe cerca de 20\% da massa em RTTs negativos.
-A Binomial estima bem a perda média, mas não a variação entre testes: a variância das contagens é 56,8 vezes a do modelo no \texttt{client10} e 2,9 vezes no \texttt{client13}, porque a probabilidade de perda muda de teste para teste.
+A Binomial estima bem a perda média, mas não a variação entre testes: a variância das contagens é cerca de 57 vezes a do modelo no \texttt{client10} e 3 vezes no \texttt{client13}, porque a probabilidade de perda muda de teste para teste.
 
 A \emph{prior} quase não pesa.
-Com cerca de 450 testes de treino e \emph{priors} vagas, a média da \emph{posterior} difere do MLE dos mesmos dados em no máximo 0,55\%.
+Com cerca de 450 testes de treino e \emph{priors} vagas, a média da \emph{posterior} difere do MLE dos mesmos dados em menos de 1\%.
 Na Normal e na Beta, a \emph{prior} só mudaria a estimativa se valesse dezenas de testes.
-Na Gamma, o centro da \emph{prior} depende de $k$ e, no download do \texttt{client13}, corresponde a cerca de 35 mil~Mbps, contra uma média de 594~Mbps nos testes, de modo que a força de um único teste bastaria para deslocar a estimativa de $\beta$ 11,5\% do caminho até a média da \emph{prior}.
-As diferenças maiores aparecem em relação ao MLE com todos os testes (até 10,8\% no $p$ do \texttt{client10}) e vêm da mudança entre o período de treino e o de teste.
-O que a inferência bayesiana acrescenta ao MLE, com esse volume de dados, é a distribuição preditiva.
+Na Gamma, o centro da \emph{prior} depende de $k$.
+No download do \texttt{client13}, ele corresponde a cerca de 35 mil~Mbps, contra uma média de 594~Mbps nos testes, e uma \emph{prior} com a força de um único teste já deslocaria a estimativa de $\beta$ cerca de 12\% do caminho até a média da \emph{prior}.
+As diferenças maiores aparecem em relação ao MLE com todos os testes (até 11\% no $p$ do \texttt{client10}) e vêm da mudança entre o período de treino e o de teste.
+Com esse volume de dados, a inferência bayesiana acrescenta ao MLE a distribuição preditiva.
 
 A preditiva acerta a média onde os dois períodos são parecidos: no \texttt{client13} e no RTT e no upload do \texttt{client10}.
-Onde o comportamento mudou, ela erra, pois a \emph{posterior} supõe um parâmetro fixo no tempo: no \texttt{client10}, a perda média subiu de 13,18 para 18,52 perdas por teste, e o throughput de download caiu, com erro de 49,3~Mbps na média prevista.
+Onde o comportamento mudou, ela erra, pois a \emph{posterior} supõe um parâmetro fixo no tempo: no \texttt{client10}, a perda média subiu de cerca de 13 para 19 perdas por teste, e o throughput de download caiu, com erro de cerca de 50~Mbps na média prevista.
 As variâncias falham de formas opostas.
 No RTT, a variância preditiva acerta a ordem de grandeza (razão de 0,95 a 1,30 para a do teste).
-Na perda, ela é quase a da Binomial e fica 78,5 vezes abaixo da do teste no \texttt{client10}.
+Na perda, ela é quase a da Binomial e fica cerca de 80 vezes abaixo da do teste no \texttt{client10}.
 No throughput, ela fica de 1,7 a 4,2 vezes acima da do teste, por causa da cauda da Gamma acima do teto.
 
 Essas falhas vêm de suposições dos modelos.
 Os testes são tratados como independentes e identicamente distribuídos, mas os testes do mesmo cliente se sucedem no tempo e o comportamento do \texttt{client10} mudou ao longo de agosto.
 Cada cliente mistura servidores próximos e distantes, e um único parâmetro de média ou de perda resume populações diferentes.
 O número de pacotes por teste foi fixado em $n_t=1000$, um valor arbitrário que determina a variância da Binomial.
-Por fim, $\sigma^2$ e $k$ são tratados como conhecidos, iguais ao MLE com todos os testes; a preditiva ignora a incerteza sobre eles e usa informação do período de teste nesses dois valores, o que afeta sobretudo as variâncias preditivas.
+Por fim, $\sigma^2$ e $k$ são tratados como conhecidos, iguais ao MLE com todos os testes.
+A preditiva ignora a incerteza sobre eles e usa informação do período de teste nesses dois valores, o que afeta sobretudo as variâncias preditivas.
 
 \subsection{Teste de hipótese}
 
-Os dois testes rejeitam $H_0$ com folga: $W_{\text{obs}}$ fica entre 328 e 695, contra o valor crítico de 3,841, com p-valores abaixo de $10^{-70}$.
+Os dois testes rejeitam $H_0$ com folga: $W_{\text{obs}}$ fica acima de 300, contra o valor crítico de 3,841.
 Os servidores diferem na média do throughput, que no \texttt{server02} é cerca de 3,2 vezes a do \texttt{server04} no download e 2,8 vezes no upload, e na média do RTT, cerca de 116~ms maior no \texttt{server04}.
 Como os dois servidores foram testados pelos mesmos clientes em proporções parecidas, a diferença vem do caminho até o servidor: o \texttt{server04} está distante, e o throughput de uma conexão TCP cai quando o RTT aumenta.
 
-Os dois testes supõem um parâmetro conhecido e comum aos grupos, o que os dados contradizem: os MLEs de $k$ dos dois servidores são 2,570 e 1,890 no download, e o $\hat\sigma^2$ do RTT do \texttt{server04} é cerca de 700 vezes o do \texttt{server02}.
+Os dois testes supõem um parâmetro conhecido e comum aos grupos, o que os dados contradizem: os MLEs de $k$ dos dois servidores são cerca de 2,6 e 1,9 no download, e o $\hat\sigma^2$ do RTT do \texttt{server04} é cerca de 700 vezes o do \texttt{server02}.
 Também supõem testes independentes e modelos que, como na primeira parte, descrevem mal a forma dos dados.
 Usamos o valor de cada parâmetro que dá o menor $W$, e a decisão se mantém com qualquer uma das escolhas.
-Com cerca de 575 testes por servidor, o LRT detectaria até diferenças pequenas; aqui, o tamanho da diferença importa mais que o p-valor, e ele é grande nas duas variáveis.
+Com cerca de 575 testes por servidor, o LRT tem potência alta (a probabilidade de rejeitar $H_0$ quando ela é falsa) mesmo para diferenças pequenas.
+Por isso, o tamanho da diferença importa mais que o p-valor, e ele é grande nas duas variáveis.
 
 \subsection{Conclusão}
 
 As três hipóteses da introdução se confirmaram.
 A distância até o servidor explica as maiores diferenças: o servidor distante tem RTT cerca de 116~ms maior e throughput cerca de três vezes menor, e os dois testes de hipótese rejeitam a igualdade com folga.
-Os modelos sugeridos estimam bem as médias, mas não a forma das distribuições, e falham nas previsões para testes individuais quando um grupo mistura regimes ou muda com o tempo.
+Os modelos sugeridos estimam bem as médias, mas não a forma das distribuições, e falham nas previsões para testes individuais quando um grupo mistura servidores próximos e distantes ou muda com o tempo.
 Com centenas de testes por grupo, a \emph{prior} tem peso desprezível, e MLE e Bayes dão a mesma estimativa pontual.

@@ -22,6 +22,26 @@ Seções sem conteúdo podem ser omitidas.
 
 ## Entradas
 
+### #52 — Revisão geral do texto do relatório (PR #64, 2026-12-16)
+
+**O que foi feito.** Relemos todas as seções do relatório seguindo as regras de escrita do `AGENTS.md`, sem mudar resultados nem tirar nada que o enunciado pede.
+- Frases com várias ideias encadeadas por ponto e vírgula foram divididas (EDA, MLE, Bayes, LRT e Discussão).
+- Valores exatos que já estão nas tabelas foram arredondados no texto da EDA (médias do `client10` e do `client13`) e na Discussão (razões de variância, erro da média, diferença entre MLE e \emph{posterior}).
+- A EDA deixou de citar a massa negativa da Normal ajustada antes do ajuste ser feito; o número continua na Seção de MLE e na Discussão.
+- A correlação de Spearman agora diz a que cliente cada valor se refere.
+- A frase sobre $n_t$ maior apontava para a Seção de MLE, que não mostra esse efeito; agora traz o argumento: a variância observada das contagens cresce com $n_t^2$, e a da Binomial com $n_t$.
+- A seção de uso de IA deixou de citar a transcrição do enunciado e a divisão do trabalho em tarefas, que serviram só para organizar o próprio assistente.
+- Encadeamento didático alinhado ao material da disciplina (MIT 18.05): o MLE é apresentado como o valor que torna os dados mais prováveis antes do $\arg\max$; a preditiva é definida como $p(x_{\text{novo}}\mid D)=\int p(x_{\text{novo}}\mid\theta)\,f(\theta\mid D)\,d\theta$; o peso da \emph{prior} na Normal aparece como precisão da \emph{prior} sobre a precisão total, $w=\frac{1/\tau_0^2}{1/\tau_0^2+n/\sigma^2}$; a aproximação Normal da média cita o Teorema Central do Limite; o LRT explica que $0\le\Lambda\le1$ e define o p-valor em palavras; a Discussão usa o termo potência.
+- Passada de estilo sobre todo o texto: a preditiva é definida antes de ser usada, "potência" é definida onde aparece, contrastes do tipo "não X, e sim Y" viraram afirmações diretas e a nota sobre a variância do MLE lembra que as tabelas da EDA dividem por $n-1$.
+
+- Densidade de números: o texto deixou de repetir valores que estão nas tabelas. Ficam só os números que o enunciado pede (no LRT, $\bar Y_A$, $\bar Y_B$, $\bar Y$, $k$, $W_{\text{obs}}$ e o valor crítico) e os arredondados que sustentam um argumento (razões de variância de cerca de 57 e 80 vezes, erro de cerca de 50~Mbps, 20\% de massa abaixo de zero). Saíram, por exemplo, os quartis e médias exatas por cliente na EDA, os intervalos dos histogramas, os p-valores e as faixas de $W$ com o parâmetro de cada servidor, que continuam nas tabelas.
+
+**Decisões.** O arquivo principal do relatório passou a se chamar `report/BernardoPozzato_DanielReboucas.tex`, e o Tectonic gera direto o PDF com o nome exigido no Moodle. Não há mais `main.pdf` nem cópia manual que possa ficar desatualizada.
+
+**Ressalvas.**
+- O texto dizia que a cauda superior era o problema da Gamma em todos os grupos, mas no download do `server04` o $q_{0{,}99}$ ajustado (670~Mbps) fica abaixo do observado (784~Mbps), em `outputs/tables/mle_gamma.csv`. A afirmação passou a valer só para os dois clientes, que são os grupos do diagnóstico de ajuste.
+- Dois números do texto não vêm de nenhum CSV do pipeline: as correlações de Spearman da EDA ($-0{,}59$ e $-0{,}53$) e o $\hat k\approx14\,500$ do download do `client13` sem os 2 testes abaixo de 500~Mbps. Recalculamos os dois e estão certos, mas não foram movidos para o pipeline nesta issue.
+
 ### #62 — Conferir o máximo do MLE da Gamma e escrever $L_1$ no LRT Normal (PR #63, 2026-12-13)
 
 **O que foi feito.** Só texto, sem mudar resultados. A Seção `sec:mle-gamma` agora mostra que a raiz da equação de $k$ é um máximo, como a abertura da seção de MLE promete para todos os modelos. No item 2 do LRT Normal, a verossimilhança $L_1(\mu_A,\mu_B)$ aparece como produto antes de $\ell_1$, como no item 1 e no LRT Gamma.
