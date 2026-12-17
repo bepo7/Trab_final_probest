@@ -33,7 +33,7 @@ o que dá
   \hat\sigma^2_{\text{MLE}}=\frac1n\sum_{i=1}^{n}(r_i-\bar r)^2 .
 \]
 Nesse ponto, a Hessiana é diagonal com entradas $-n/\hat\sigma^2$ e $-n/(2\hat\sigma^4)$, ambas negativas, então é um máximo.
-A variância do MLE divide por $n$, e não por $n-1$.
+A variância do MLE divide por $n$, enquanto a variância amostral das tabelas da EDA divide por $n-1$.
 
 \subsubsection{Binomial (perda)}
 \label{sec:mle-binomial}
@@ -172,11 +172,12 @@ Por isso, o erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$ subestima a in
 \label{sec:bayes}
 
 Nos três modelos a \emph{prior} é conjugada, então a \emph{posterior} fica na mesma família.
-A \emph{posterior} é calculada com os dados de treino, e a preditiva é comparada com os dados de teste.
-A preditiva é a distribuição de uma nova observação dados os de treino $D$: a distribuição do modelo para cada valor do parâmetro, ponderada pela \emph{posterior},
+A \emph{posterior} é calculada com os dados de treino $D$.
+A preditiva é a distribuição de uma nova observação condicionada a $D$, obtida ponderando a distribuição do modelo em cada valor do parâmetro pela \emph{posterior}:
 \[
   p(x_{\text{novo}}\mid D)=\int p(x_{\text{novo}}\mid\theta)\,f(\theta\mid D)\,d\theta .
 \]
+É ela que comparamos com os dados de teste.
 
 Em cada cliente, ordenamos os testes pelo horário e usamos os 70\% mais antigos como treino e os 30\% mais recentes como teste (Tabela~\ref{tab:divisao}).
 A divisão é cronológica porque o enunciado pede uma previsão para o período de teste: o modelo aprende com as três primeiras semanas de agosto e prevê os dias seguintes.
@@ -356,7 +357,7 @@ Com cerca de 450 testes de treino e \emph{priors} vagas, $w$ fica abaixo de 0,6\
 A média da \emph{posterior} difere do MLE do treino em no máximo 0,55\% (o $\beta$ do upload do \texttt{client10}, cujo MLE está mais longe da média da \emph{prior}), sempre na direção da \emph{prior}.
 Em relação ao MLE com todos os testes (Seção~\ref{sec:mle-resultados}), a diferença chega a 10,8\% no $p$ e a 5,9\% no $\beta$ do download do \texttt{client10}, porque a perda subiu e o throughput caiu no período de teste.
 Com esse volume de dados, MLE e Bayes dão a mesma estimativa pontual.
-O que a abordagem bayesiana acrescenta é a distribuição do parâmetro e, a partir dela, a preditiva.
+A abordagem bayesiana acrescenta a distribuição do parâmetro e, a partir dela, a preditiva.
 
 \begin{table}[htbp]
   \centering
