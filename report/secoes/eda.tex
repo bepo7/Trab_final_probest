@@ -10,7 +10,7 @@ As Tabelas~\ref{tab:eda-download_mbps} a~\ref{tab:eda-loss_fraction} trazem, par
 
 Escolhemos os quantis pela cauda que prejudica o usuário.
 No throughput, que é ruim quando é baixo, usamos $q_{0{,}01}$, $q_{0{,}05}$ e $q_{0{,}10}$, a taxa que o enlace entrega em 99\%, 95\% e 90\% dos testes.
-No RTT e na perda, que são ruins quando são altos, usamos $q_{0{,}90}$, $q_{0{,}95}$ e $q_{0{,}99}$, os percentis usados em acordos de nível de serviço, porque uma aplicação interativa trava nos piores RTTs.
+No RTT e na perda, que são ruins quando são altos, usamos $q_{0{,}90}$, $q_{0{,}95}$ e $q_{0{,}99}$, porque uma aplicação interativa trava nos piores RTTs.
 Os quartis completam a descrição da dispersão.
 Com cerca de 500 testes por grupo, $q_{0{,}01}$ e $q_{0{,}99}$ dependem de poucas observações em cada ponta e indicam a cauda só de forma aproximada.
 
@@ -77,15 +77,15 @@ Comparar servidores separa melhor o efeito do grupo, pois cada um foi testado pe
 \label{sec:eda-graficos}
 
 As Figuras~\ref{fig:hist-download_mbps} a~\ref{fig:hist-loss_fraction} mostram os histogramas dos dois clientes.
-O eixo $x$ vai do quantil 0,5\% ao 99,5\% de cada grupo, para que poucos valores extremos não comprimam o resto; esses valores aparecem nos boxplots (Figura~\ref{fig:box-part1}).
+O eixo $x$ vai do quantil 0,5\% ao 99,5\% de cada grupo, para que poucos valores extremos não comprimam o resto. Esses valores aparecem nos boxplots (Figura~\ref{fig:box-part1}).
 
-O throughput de download do \texttt{client10} é bimodal (Figura~\ref{fig:hist-download_mbps}), com um pico perto de 400~Mbps nos testes com servidores próximos e outro abaixo de 90~Mbps nos cerca de 35\% de testes com RTT acima de 100~ms.
+O throughput de download do \texttt{client10} é bimodal (Figura~\ref{fig:hist-download_mbps}), com um pico perto de 400~Mbps nos testes com servidores próximos e outro abaixo de 90~Mbps nos testes com servidores distantes.
 Quase todos os testes de download do \texttt{client13} ficam encostados num teto de cerca de 600~Mbps.
 O upload também tem teto nos dois clientes (Figura~\ref{fig:hist-upload_mbps}).
 Os tetos sugerem planos de acesso com taxa contratada, e as distribuições se estendem para a esquerda, enquanto a Gamma tem cauda para a direita.
 
 O RTT do \texttt{client10} também é bimodal, perto de 10~ms com servidores próximos e de 230~ms com os distantes (Figura~\ref{fig:hist-rtt_download_ms}).
-O do \texttt{client13} fica quase todo entre 7 e 16~ms, em múltiplos de 1~ms, a resolução da medição.
+O do \texttt{client13} fica quase todo entre 7 e 16~ms.
 Nenhum dos dois tem o formato de sino de uma Normal.
 
 A perda do \texttt{client10} é nula em um terço dos testes e tem cauda até cerca de 0,12 (Figura~\ref{fig:hist-loss_fraction}).
@@ -97,7 +97,6 @@ Nos servidores do teste de hipótese (Figura~\ref{fig:box-part2}), o \texttt{ser
 Para o scatter plot, escolhemos RTT de download contra throughput de download, porque o throughput do TCP cai quando o RTT aumenta (Figura~\ref{fig:scatter}).
 No \texttt{client10}, os pontos formam dois aglomerados, um de RTT baixo e throughput alto e outro de RTT alto e throughput baixo.
 No \texttt{client13}, os dois testes com RTT alto são os de menor throughput.
-A correlação de Spearman entre as duas variáveis é $-0{,}59$ no \texttt{client10} e $-0{,}53$ no \texttt{client13}.
 
 \begin{figure}[htbp]
   \centering
@@ -178,7 +177,7 @@ Nos dois clientes, o throughput tem teto e assimetria nula ou negativa, e o down
 Esperamos que a Gamma acerte a média e erre a forma.
 
 A Normal tem suporte em toda a reta, e o RTT é positivo, bimodal no \texttt{client10} e com poucos valores extremos no \texttt{client13}.
-Mantemos a Normal porque o que se estima é a média $\mu$: a \emph{posterior} Normal--Normal e o LRT dependem dos dados só pela média amostral, que, pelo Teorema Central do Limite, é aproximadamente Normal com mais de 570 testes por grupo.
+Mantemos a Normal porque estimamos a média $\mu$, e a inferência bayesiana e o teste de hipótese dependem dos dados só pela média amostral, que, pelo Teorema Central do Limite, é aproximadamente Normal com mais de 570 testes por grupo.
 
 A Binomial supõe a mesma probabilidade de perda $p$ em todos os testes, o que daria contagens em forma de sino em torno de $n_t\,p$.
 Os histogramas mostram outra coisa no \texttt{client10}: um terço dos testes sem perda e uma cauda até cerca de 0,12, sinal de que $p$ varia entre testes.

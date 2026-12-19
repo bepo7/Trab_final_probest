@@ -1,7 +1,7 @@
 \section{Modelagem e Inferência}
 \label{sec:modelagem}
 
-Nesta seção, estimamos os parâmetros dos três modelos por máxima verossimilhança e avaliamos o ajuste nos dois clientes; depois, com os mesmos modelos como \emph{likelihood}, fazemos a inferência bayesiana com \emph{priors} conjugadas e comparamos a preditiva com o período de teste.
+Nesta seção, estimamos os parâmetros dos três modelos por máxima verossimilhança e avaliamos o ajuste nos dois clientes. Depois, com os mesmos modelos como \emph{likelihood}, fazemos a inferência bayesiana com \emph{priors} conjugadas e comparamos a previsão para novos testes com o período de teste.
 Em todo o relatório, $\log$ é o logaritmo natural, e a Gamma é parametrizada por \emph{shape} $k$ e \emph{rate} $\beta$, com média $k/\beta$.
 
 % ---------------------------------------------------------------------------
@@ -88,8 +88,7 @@ A Gamma acerta a média por construção ($\hat k/\hat\beta=\bar y$), mas erra a
 Nos dois clientes, o throughput tem teto (o plano do cliente ou a capacidade do enlace), e a Gamma põe massa muito acima dele: no download do \texttt{client10}, o $q_{0{,}99}$ ajustado é mais que o dobro do maior teste observado.
 No QQ plot, os quantis do modelo continuam crescendo enquanto os dos dados param no teto (Figura~\ref{fig:mle-gamma-client10}).
 No \texttt{client10}, a densidade ajustada ainda fica entre os dois modos do download sem descrever nenhum.
-No \texttt{client13}, o MLE de $k$ é muito sensível a poucos testes lentos, que entram na equação pela média de $\log y$: sem os 2 testes de download abaixo de 500~Mbps, entre 644, $\hat k$ passaria de cerca de 350 para cerca de 14\,500 (Figura~\ref{fig:mle-gamma-client13}).
-Mantivemos esses testes, pois nada indica erro de medição.
+No \texttt{client13}, o throughput fica encostado no teto, e a Gamma ajustada se estende acima dele (Figura~\ref{fig:mle-gamma-client13}).
 
 \begin{figure}[htbp]
   \centering
@@ -118,7 +117,7 @@ Mantivemos esses testes, pois nada indica erro de medição.
     columns/q0.99_obs/.style={decimal={$q_{0,99}$ obs.}{1}}, columns/q0.99_modelo/.style={decimal={$q_{0,99}$ mod.}{1}}]{mle_normal}
 \end{table}
 
-A Normal descreve bem o RTT quando todos os testes do grupo vêm de servidores a distâncias parecidas, como no \texttt{server02}, um servidor próximo de todos os clientes.
+A Normal descreve bem o RTT quando todos os testes do grupo vêm de servidores a distâncias parecidas, como no \texttt{server02}, um servidor próximo de todos os clientes (Tabela~\ref{tab:mle-normal}).
 No \texttt{client10}, os testes se dividem entre servidores próximos, com RTT perto de 10~ms, e distantes, perto de 230~ms.
 A Normal ajustada fica no meio, num valor que quase nenhum teste tem, e põe cerca de 20\% da massa em RTTs negativos.
 No QQ plot, cada um dos dois grupos de testes vira um patamar (Figura~\ref{fig:mle-normal-client10}).
@@ -180,7 +179,7 @@ A preditiva é a distribuição de uma nova observação condicionada a $D$, obt
 É ela que comparamos com os dados de teste.
 
 Em cada cliente, ordenamos os testes pelo horário e usamos os 70\% mais antigos como treino e os 30\% mais recentes como teste (Tabela~\ref{tab:divisao}).
-A divisão é cronológica porque o enunciado pede uma previsão para o período de teste: o modelo aprende com as três primeiras semanas de agosto e prevê os dias seguintes.
+A divisão é cronológica porque o enunciado pede uma previsão para o período de teste: a \emph{posterior} usa as três primeiras semanas de agosto para prever os dias seguintes.
 Uma divisão aleatória daria a treino e teste a mesma distribuição e tornaria a avaliação otimista.
 Os dois períodos não são iguais: no \texttt{client10}, o throughput de download médio cai de cerca de 250 para 200~Mbps, e a perda média sobe cerca de 40\%.
 No \texttt{client13}, as médias dos dois períodos praticamente coincidem.

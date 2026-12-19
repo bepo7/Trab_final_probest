@@ -39,10 +39,10 @@ Os servidores diferem na média do throughput, que no \texttt{server02} é cerca
 Como os dois servidores foram testados pelos mesmos clientes em proporções parecidas, a diferença vem do caminho até o servidor: o \texttt{server04} está distante, e o throughput de uma conexão TCP cai quando o RTT aumenta.
 
 Os dois testes supõem um parâmetro conhecido e comum aos grupos, o que os dados contradizem: os MLEs de $k$ dos dois servidores são cerca de 2,6 e 1,9 no download, e o $\hat\sigma^2$ do RTT do \texttt{server04} é cerca de 700 vezes o do \texttt{server02}.
-Também supõem testes independentes e modelos que, como na primeira parte, descrevem mal a forma dos dados.
+Também supõem testes independentes, e a Gamma erra a cauda superior do throughput do \texttt{server02}.
 Usamos o valor de cada parâmetro que dá o menor $W$, e a decisão se mantém com qualquer uma das escolhas.
 Com cerca de 575 testes por servidor, o LRT tem potência alta (a probabilidade de rejeitar $H_0$ quando ela é falsa) mesmo para diferenças pequenas.
-Por isso, o tamanho da diferença importa mais que o p-valor, e ele é grande nas duas variáveis.
+Por isso, a rejeição sozinha diz pouco, e o que sustenta a conclusão é o tamanho das diferenças, grande nas duas variáveis.
 
 \subsection{Conclusão}
 

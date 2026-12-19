@@ -14,7 +14,6 @@ Com $\Lambda$ perto de 1, $H_0$ explica os dados quase tão bem quanto $H_1$, e 
 O modelo completo tem dois parâmetros livres e o restrito, um.
 Para amostras grandes, $W$ segue aproximadamente uma $\chi^2_1$ sob $H_0$.
 Ao nível $\alpha$, rejeita-se $H_0$ se $W_{\text{obs}}>\chi^2_{1,1-\alpha}$.
-O p-valor é a probabilidade, supondo $H_0$, de um $W$ tão extremo quanto o observado, $P(\chi^2_1\ge W_{\text{obs}})$.
 
 Os grupos são os servidores $A=\texttt{server02}$ e $B=\texttt{server04}$, um próximo e um distante dos clientes.
 A escolha, com base na EDA, está na Seção~\ref{sec:eda-grupos}.
@@ -79,13 +78,12 @@ Para mostrar que a decisão não depende disso, a Tabela~\ref{tab:lrt-gamma} tra
   \caption{LRT Gamma para o throughput (Mbps), $A=\texttt{server02}$ e $B=\texttt{server04}$, com $k$ estimado por MLE na amostra conjunta (valor principal) ou em cada servidor. Valor crítico $\chi^2_{1;0{,}95}=3{,}841$.}
   \label{tab:lrt-gamma}
   \footnotesize\setlength{\tabcolsep}{3.5pt}
-  \tabela[columns={variavel,parametro_conhecido,n_A,n_B,media_A,media_B,media_conjunta,valor_conhecido,W_obs,p_valor},
+  \tabela[columns={variavel,parametro_conhecido,n_A,n_B,media_A,media_B,media_conjunta,valor_conhecido,W_obs},
     columns/variavel/.style={direcao=Direção}, columns/parametro_conhecido/.style={string type, column type=l, column name={$k$ de},
       string replace={A}{\texttt{server02}}, string replace={B}{\texttt{server04}}},
     columns/n_A/.style={inteiro=$n_A$}, columns/n_B/.style={inteiro=$n_B$}, columns/media_A/.style={decimal={$\bar Y_A$}{1}},
     columns/media_B/.style={decimal={$\bar Y_B$}{1}}, columns/media_conjunta/.style={decimal={$\bar Y$}{1}},
-    columns/valor_conhecido/.style={decimal={$k$}{3}}, columns/W_obs/.style={decimal={$W_{\text{obs}}$}{1}},
-    columns/p_valor/.style={cientifico={p-valor}{1}}]{lrt_gamma}
+    columns/valor_conhecido/.style={decimal={$k$}{3}}, columns/W_obs/.style={decimal={$W_{\text{obs}}$}{1}}]{lrt_gamma}
 \end{table}
 
 No download, $n_A=574$, $n_B=578$, $\bar Y_A=637{,}1$~Mbps, $\bar Y_B=196{,}9$~Mbps e $\bar Y=416{,}2$~Mbps; com $k=1{,}360$,
@@ -99,10 +97,9 @@ Com o $\hat k$ de cada servidor, a decisão é a mesma (Tabela~\ref{tab:lrt-gamm
 Rejeitar $H_0$ significa que os dois servidores não têm a mesma taxa $\beta$ e, como $k$ é comum, não têm o mesmo throughput médio $k/\beta$: os testes com o \texttt{server02} atingem, em média, cerca de 3,2 vezes o download e 2,8 vezes o upload dos testes com o \texttt{server04}.
 Como os dois servidores foram testados pelos mesmos 13 clientes em proporções parecidas (Seção~\ref{sec:eda-grupos}), o acesso dos clientes é o mesmo nos dois, e a diferença vem do caminho até o servidor.
 O \texttt{server04} está distante (RTT mediano de 118~ms contra 11~ms), e o throughput de uma conexão TCP cai quando o RTT aumenta.
-Caminhos longos também atravessam mais enlaces que podem estar congestionados.
 Para quem usa o NDT, o throughput medido depende do servidor escolhido, e não só da conexão do cliente.
 
-O teste supõe o mesmo $k$ nos dois servidores, o que os MLEs separados não confirmam, e a Gamma não descreve bem o throughput, que tem teto e mistura de clientes com planos diferentes (Seção~\ref{sec:mle-resultados}).
+O teste supõe o mesmo $k$ nos dois servidores, o que os MLEs separados não confirmam, e a Gamma erra a cauda superior do throughput do \texttt{server02}, com $q_{0{,}99}$ ajustado de cerca do dobro do observado (Tabela~\ref{tab:mle-gamma}).
 Também supõe testes independentes, o que é discutível para testes repetidos do mesmo cliente.
 Com $W$ pelo menos 85 vezes maior que o valor crítico, porém, nenhuma dessas aproximações mudaria a decisão.
 
@@ -184,7 +181,7 @@ muito acima de 3,841: rejeitamos $H_0$.
 No upload, $W_{\text{obs}}=684{,}3$, e $H_0$ também é rejeitada.
 Com o $\hat\sigma^2$ de cada servidor, a decisão é a mesma (Tabela~\ref{tab:lrt-normal}).
 
-Rejeitar $H_0$ significa que os dois servidores não têm o mesmo RTT médio: o do \texttt{server04} é cerca de 116~ms maior nas duas direções, o que confirma a distância vista na EDA (Seção~\ref{sec:eda-grupos}) e é parte da explicação para a diferença de throughput do LRT Gamma.
+Rejeitar $H_0$ significa que os dois servidores não têm o mesmo RTT médio: o do \texttt{server04} é cerca de 116~ms maior nas duas direções, o que confirma a distância vista na EDA (Seção~\ref{sec:eda-estatisticas} e Figura~\ref{fig:box-part2}) e é parte da explicação para a diferença de throughput do LRT Gamma.
 
 O teste supõe $\sigma^2$ conhecida e igual nos dois servidores, mas o $\hat\sigma^2$ do \texttt{server04} é cerca de 700 vezes o do \texttt{server02} no download (Tabela~\ref{tab:mle-normal}).
 Como no LRT Gamma, também supõe testes independentes.
