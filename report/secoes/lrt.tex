@@ -73,7 +73,7 @@ Esse $k$ é menor que o de cada servidor, porque juntar dois grupos com médias 
 Como $W$ é proporcional a $k$, essa escolha dá o menor $W$ e torna o teste conservador.
 Para mostrar que a decisão não depende disso, a Tabela~\ref{tab:lrt-gamma} traz também $W$ com o $\hat k$ de cada servidor.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{LRT Gamma para o throughput (Mbps), $A=\texttt{server02}$ e $B=\texttt{server04}$, com $k$ estimado por MLE na amostra conjunta (valor principal) ou em cada servidor. Valor crítico $\chi^2_{1;0{,}95}=3{,}841$.}
   \label{tab:lrt-gamma}
@@ -160,7 +160,7 @@ Esse valor inclui a diferença entre as médias dos servidores e é maior que o 
 Como $W$ é inversamente proporcional a $\sigma^2$, ele dá o menor $W$ e torna o teste conservador.
 A Tabela~\ref{tab:lrt-normal} traz também $W$ com o $\hat\sigma^2$ de cada servidor.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{LRT Normal para o RTT (ms), $A=\texttt{server02}$ e $B=\texttt{server04}$, com $\sigma^2$ (ms$^2$) estimado por MLE na amostra conjunta (valor principal) ou em cada servidor. Valor crítico $\chi^2_{1;0{,}95}=3{,}841$.}
   \label{tab:lrt-normal}

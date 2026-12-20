@@ -72,7 +72,7 @@ Pelo mesmo motivo, a derivada de $\ell(k,\hat\beta(k))$ em $k$, que é $n$ vezes
 Ajustamos os modelos aos dois clientes e, para o throughput e o RTT, também aos dois servidores, cujos parâmetros entram nos testes de hipótese.
 As Tabelas~\ref{tab:mle-gamma} a~\ref{tab:mle-binomial} trazem as estimativas, e as Figuras~\ref{fig:mle-gamma-client10} a~\ref{fig:mle-binomial} mostram, para os clientes, o histograma com a densidade ajustada e o QQ plot dos quantis amostrais contra os do modelo.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{MLE da Gamma para o throughput, com desvio padrão e quantis observados (obs.) e do modelo ajustado (mod.).}
   \label{tab:mle-gamma}
@@ -90,21 +90,21 @@ No QQ plot, os quantis do modelo continuam crescendo enquanto os dos dados param
 No \texttt{client10}, a densidade ajustada ainda fica entre os dois modos do download sem descrever nenhum.
 No \texttt{client13}, o throughput fica encostado no teto, e a Gamma ajustada se estende acima dele (Figura~\ref{fig:mle-gamma-client13}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{mle_gamma_client10}
   \caption{Gamma ajustada ao throughput do \texttt{client10}: histograma com a densidade ajustada e QQ plot.}
   \label{fig:mle-gamma-client10}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{mle_gamma_client13}
   \caption{Gamma ajustada ao throughput do \texttt{client13}.}
   \label{fig:mle-gamma-client13}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{MLE da Normal para o RTT (ms), com a massa ajustada abaixo de zero e os quantis observados (obs.) e do modelo ajustado (mod.).}
   \label{tab:mle-normal}
@@ -126,21 +126,21 @@ No \texttt{client13}, quase todo RTT fica entre 7 e 16~ms, e só dois testes mui
 Esses desvios pesam pouco na estimativa de $\mu$, porque as inferências seguintes usam os dados só pela média e pela variância amostrais.
 Pesam quando o modelo é usado para prever um RTT individual, como na preditiva da Seção~\ref{sec:bayes-normal}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{mle_normal_client10}
   \caption{Normal ajustada ao RTT do \texttt{client10}: histograma com a densidade ajustada e QQ plot.}
   \label{fig:mle-normal-client10}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{mle_normal_client13}
   \caption{Normal ajustada ao RTT do \texttt{client13}.}
   \label{fig:mle-normal-client13}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{MLE da Binomial para as contagens de perda ($n_t=1000$), com a variância das contagens observada e a da Binomial ajustada, $n_t\hat p(1-\hat p)$, e a fração de testes com contagem nula observada e a do modelo, $(1-\hat p)^{n_t}$.}
   \label{tab:mle-binomial}
@@ -159,7 +159,7 @@ Esse excesso de dispersão indica que a probabilidade de perda muda de teste par
 A contagem segue então uma mistura de Binomiais, com variância maior.
 Por isso, o erro padrão $\sqrt{\hat p(1-\hat p)/n_{\text{tot}}}$ subestima a incerteza de $\hat p$ por um fator de cerca de $\sqrt{57}\approx7{,}5$ no \texttt{client10}.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{mle_binomial}
   \caption{Binomial ajustada às contagens de perda ($n_t=1000$): frequência das contagens com a função de probabilidade ajustada e QQ plot, para o \texttt{client10} (azul) e o \texttt{client13} (laranja).}
@@ -184,7 +184,7 @@ Uma divisão aleatória daria a treino e teste a mesma distribuição e tornaria
 Os dois períodos não são iguais: no \texttt{client10}, o throughput de download médio cai de cerca de 250 para 200~Mbps, e a perda média sobe cerca de 40\%.
 No \texttt{client13}, as médias dos dois períodos praticamente coincidem.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Divisão cronológica em treino (70\%) e teste (30\%).}
   \label{tab:divisao}
@@ -213,7 +213,7 @@ A \emph{prior} é a mesma em todos os casos, $\mu_0=100$~ms e $\tau_0^2=100^2$~m
 Não usamos os dados para escolhê-la.
 Com cerca de 450 testes de treino, a precisão dos dados, $n/\sigma^2$, domina a da \emph{prior}, que pesa menos de 0,3\% em $\mu_n$ em todos os casos.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Normal--Normal para o RTT (ms e ms$^2$), com \emph{prior} $\mathcal N(100,\,100^2)$: \emph{posterior}, preditiva e média e variância observadas no teste.}
   \label{tab:bayes-normal}
@@ -233,14 +233,14 @@ No \texttt{client10}, a preditiva é um sino largo centrado entre os dois aglome
 O intervalo preditivo de 95\% contém todos os testes, mas é largo demais para dizer algo sobre um teste individual.
 No upload do \texttt{client13}, um único RTT de cerca de 80~ms no período de teste domina a variância observada e explica a razão de 1,30.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{bayes_normal_client10}
   \caption{Normal--Normal para o RTT do \texttt{client10}: \emph{prior} e \emph{posterior} de $\mu$, com as médias de treino e de teste, e preditiva sobre o histograma do teste.}
   \label{fig:bayes-normal-client10}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{bayes_normal_client13}
   \caption{Normal--Normal para o RTT do \texttt{client13}.}
@@ -263,7 +263,7 @@ e a estimativa bayesiana de $p$ é $\mathbb E[p\mid D]=a_n/(a_n+b_n)$, que tamb�
 
 Usamos a \emph{prior} uniforme $\text{Beta}(1,1)$, não informativa, que equivale a uma perda e um pacote entregue a mais, contra centenas de milhares de pacotes no treino.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Beta--Binomial para as perdas por teste ($n_t=n_\star=1000$), com \emph{prior} $\text{Beta}(1,1)$: totais do treino, \emph{posterior}, preditiva e média e variância das contagens no teste.}
   \label{tab:bayes-beta}
@@ -283,7 +283,7 @@ Com $a_n+b_n$ na casa das centenas de milhares, a variância preditiva é quase 
 A \emph{prior} conjugada representa a incerteza sobre um $p$ comum a todos os testes, e o modelo não tem como representar a variação de $p$ entre testes.
 No \texttt{client10}, mais da metade dos testes do período de teste tem contagem nula, e o intervalo preditivo de 95\% (de 7 a 21 perdas) contém só 8\% deles.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{bayes_beta}
   \caption{Preditiva Beta--Binomial ($n_\star=1000$) e frequência das contagens de perda no teste, para o \texttt{client10} (azul) e o \texttt{client13} (laranja).}
@@ -309,7 +309,7 @@ A \emph{prior} é $\text{Gamma}(1,\ 100~\text{Mbps})$ em todos os casos, uma exp
 Como a média do throughput é $k/\beta$, o centro da \emph{prior} corresponde a um throughput médio de $100k$~Mbps: cerca de 130~Mbps no download do \texttt{client10}, um valor plausível, e cerca de 35 mil~Mbps no do \texttt{client13}, muito acima de qualquer teste.
 Mesmo assim, a \emph{prior} quase não pesa, porque equivale a somar 1 a $nk\ge606$ e 100~Mbps a somas de dezenas de milhares de Mbps.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Gamma--Gamma para o throughput (Mbps), com \emph{prior} $\text{Gamma}(1,\,100~\text{Mbps})$: $k$ do MLE, \emph{posterior} de $\beta$ (Mbps$^{-1}$), preditiva e média e variância observadas no teste.}
   \label{tab:bayes-gamma}
@@ -328,14 +328,14 @@ Ao contrário da perda, a variância preditiva é maior que a do teste, de 1,7 a
 O throughput fica logo abaixo de um teto, com cauda para a esquerda, e a Gamma tem cauda para a direita.
 A preditiva põe então massa acima do teto, onde não há testes: no download do \texttt{client10}, o intervalo de 95\% vai até cerca de 820~Mbps, quase o dobro do maior teste observado (Figuras~\ref{fig:bayes-gamma-client10} e~\ref{fig:bayes-gamma-client13}).
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{bayes_gamma_client10}
   \caption{Preditiva Gamma--Gamma sobre o histograma do throughput de download e de upload do \texttt{client10} no período de teste.}
   \label{fig:bayes-gamma-client10}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{bayes_gamma_client13}
   \caption{Preditiva Gamma--Gamma sobre o histograma do throughput do \texttt{client13} no período de teste.}
@@ -358,7 +358,7 @@ Em relação ao MLE com todos os testes (Seção~\ref{sec:mle-resultados}), a di
 Com esse volume de dados, MLE e Bayes dão a mesma estimativa pontual.
 A abordagem bayesiana acrescenta a distribuição do parâmetro e, a partir dela, a preditiva.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{MLE com todos os testes e só com o treino, média da \emph{posterior} (treino), diferença relativa entre a \emph{posterior} e o MLE do treino e peso $w$ da \emph{prior}; $\mu$ em ms e $\beta$ em Mbps$^{-1}$.}
   \label{tab:mle-vs-bayes}

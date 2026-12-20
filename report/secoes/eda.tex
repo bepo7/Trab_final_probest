@@ -22,7 +22,7 @@ O \texttt{server07}, com metade dos testes, tem testes de RTT baixo e de RTT alt
 A maioria dos clientes tem throughput de download bimodal, reflexo dessa mistura de servidores.
 Os extremos são o \texttt{client13}, com o throughput mais estável e o menor RTT, mas perda alta em quase todos os testes, e o \texttt{client10}, com o menor throughput e o maior RTT.
 
-\begin{table}[p]
+\begin{table}[H]
   \centering
   \caption{Throughput de download (Mbps) por cliente, por servidor e no total.}
   \label{tab:eda-download_mbps}
@@ -30,7 +30,7 @@ Os extremos são o \texttt{client13}, com o throughput mais estável e o menor R
   \edatabela{eda_stats_download_mbps}{1}{decimal={Var.}{0}}{$q_{0,01}$}{$q_{0,05}$}{$q_{0,10}$}{$q_{0,25}$}{$q_{0,75}$}
 \end{table}
 
-\begin{table}[p]
+\begin{table}[H]
   \centering
   \caption{Throughput de upload (Mbps) por cliente, por servidor e no total.}
   \label{tab:eda-upload_mbps}
@@ -38,7 +38,7 @@ Os extremos são o \texttt{client13}, com o throughput mais estável e o menor R
   \edatabela{eda_stats_upload_mbps}{1}{decimal={Var.}{0}}{$q_{0,01}$}{$q_{0,05}$}{$q_{0,10}$}{$q_{0,25}$}{$q_{0,75}$}
 \end{table}
 
-\begin{table}[p]
+\begin{table}[H]
   \centering
   \caption{RTT de download (ms) por cliente, por servidor e no total.}
   \label{tab:eda-rtt_download_ms}
@@ -46,7 +46,7 @@ Os extremos são o \texttt{client13}, com o throughput mais estável e o menor R
   \edatabela{eda_stats_rtt_download_ms}{1}{decimal={Var.}{0}}{$q_{0,25}$}{$q_{0,75}$}{$q_{0,90}$}{$q_{0,95}$}{$q_{0,99}$}
 \end{table}
 
-\begin{table}[p]
+\begin{table}[H]
   \centering
   \caption{RTT de upload (ms) por cliente, por servidor e no total.}
   \label{tab:eda-rtt_upload_ms}
@@ -54,7 +54,7 @@ Os extremos são o \texttt{client13}, com o throughput mais estável e o menor R
   \edatabela{eda_stats_rtt_upload_ms}{1}{decimal={Var.}{0}}{$q_{0,25}$}{$q_{0,75}$}{$q_{0,90}$}{$q_{0,95}$}{$q_{0,99}$}
 \end{table}
 
-\begin{table}[p]
+\begin{table}[H]
   \centering
   \caption{Fração de perda por cliente, por servidor e no total.}
   \label{tab:eda-loss_fraction}
@@ -98,52 +98,52 @@ Para o scatter plot, escolhemos RTT de download contra throughput de download, p
 No \texttt{client10}, os pontos formam dois aglomerados, um de RTT baixo e throughput alto e outro de RTT alto e throughput baixo.
 No \texttt{client13}, os dois testes com RTT alto são os de menor throughput.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_download_mbps}
   \caption{Histogramas do throughput de download.}
   \label{fig:hist-download_mbps}
 \end{figure}
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_upload_mbps}
   \caption{Histogramas do throughput de upload.}
   \label{fig:hist-upload_mbps}
 \end{figure}
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_rtt_download_ms}
   \caption{Histogramas do RTT de download.}
   \label{fig:hist-rtt_download_ms}
 \end{figure}
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_rtt_upload_ms}
   \caption{Histogramas do RTT de upload.}
   \label{fig:hist-rtt_upload_ms}
 \end{figure}
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{eda_hist_loss_fraction}
   \caption{Histogramas da fração de perda.}
   \label{fig:hist-loss_fraction}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{eda_box_part1}
   \caption{Boxplots das cinco variáveis do \texttt{client10} (azul) e do \texttt{client13} (laranja). Bigodes até 1,5 vez o intervalo interquartil.}
   \label{fig:box-part1}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{eda_box_part2}
   \caption{Boxplots das cinco variáveis do \texttt{server02} (azul) e do \texttt{server04} (laranja).}
   \label{fig:box-part2}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.75\textwidth]{eda_scatter_rtt_download}
   \caption{RTT de download (escala logarítmica) e throughput de download, um ponto por teste.}
@@ -156,7 +156,7 @@ No \texttt{client13}, os dois testes com RTT alto são os de menor throughput.
 Adotamos os modelos da Tabela~\ref{tab:modelos}, que respeitam o suporte de cada variável e são os que tornam as \emph{priors} conjugadas e definem os testes de hipótese da Seção~\ref{sec:lrt}.
 Os gráficos mostram, porém, que os dados se afastam deles.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Modelos candidatos.}
   \label{tab:modelos}
