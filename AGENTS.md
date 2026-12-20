@@ -6,11 +6,11 @@ The scope is [`docs/enunciado.md`](docs/enunciado.md), a verbatim transcription 
 
 ## Layout
 
-- `docs/` assignment (`enunciado.md`, original PDF), progress log (`roadmap.md`)
+- `docs/` assignment (`enunciado.md`, original PDF)
 - `data/raw/ndt_tests_corrigido.csv` dataset, read-only (the assignment calls it `ndt_tests_tratado.csv`)
 - `src/ndt/` analysis code; `pipeline.py` runs every step (add new steps to `STEPS`, save only via `ctx.save_table` / `ctx.save_figure`). Analysis code writes results, never LaTeX
 - `outputs/` generated tables (CSV) and figures (PDF), git-ignored, recreated on every run
-- `report/` LaTeX report: `main.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Tables are typeset from the CSVs in `outputs/tables/` with `\tabela` (pgfplotstable, styles in `main.tex`); numbers in the text are typed in from those CSVs; figures come from `outputs/figures/` via `\graphicspath`
+- `report/` LaTeX report: `BernardoPozzato_DanielReboucas.tex` inputs `secoes/*.tex`, one file per section; `\afazer{...}` marks what is still missing. Tables are typeset from the CSVs in `outputs/tables/` with `\tabela` (pgfplotstable, styles in the main `.tex`); numbers in the text are typed in from those CSVs; figures come from `outputs/figures/` via `\graphicspath`
 - `tests/` pytest
 
 ## Commands
@@ -33,16 +33,10 @@ Run the full analysis (deletes and recreates `outputs/`):
 uv run ndt-pipeline
 ```
 
-Compile the report to `report/main.pdf` (needs [Tectonic](https://tectonic-typesetting.github.io/); run the pipeline first once figures are included):
+Compile the report to `report/BernardoPozzato_DanielReboucas.pdf`, the file uploaded to Moodle (git-ignored; needs [Tectonic](https://tectonic-typesetting.github.io/); run the pipeline first):
 
 ```bash
-tectonic -X compile report/main.tex
-```
-
-Copy it under the name required for the Moodle upload (git-ignored, like `main.pdf`):
-
-```bash
-cp report/main.pdf report/BernardoPozzato_DanielReboucas.pdf
+tectonic -X compile report/BernardoPozzato_DanielReboucas.tex
 ```
 
 ## Course material
@@ -76,7 +70,6 @@ Formulas and worked examples are in the `bepo7/Probest` repository, `estatistica
 ## Git
 
 - Branch from `main` as `<type>/<issue>-<slug>`; open a PR to `main`.
-- Every PR that resolves an issue adds an entry to [`docs/roadmap.md`](docs/roadmap.md) in that same PR, in Portuguese, written as raw material for the report: issue number and title, PR number, what was done, the formulas used (LaTeX), key numbers and where the pipeline writes them, decisions later issues depend on (units, groups, split rule, etc.) and their justification, and caveats worth discussing in the report.
 - When an issue is resolved, also tell the user in chat a 2–4 line summary of what it adds to the project, and suggest the next issue to take (unblocked, earliest milestone, unblocks the most).
 - Commits: one-line Conventional Commit (`type(scope): subject`), English, no body.
 - No AI mentions in commits, branches, PRs or issues. AI use is described only in the report section the assignment requires.
