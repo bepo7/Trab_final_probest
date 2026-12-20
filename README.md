@@ -4,7 +4,7 @@ Autores: Bernardo Pozzato e Daniel Rebouças
 
 Análise estatística de medições de desempenho de rede do M-Lab NDT.
 
-O relatório entregue é `BernardoPozzato_DanielReboucas.pdf`. Este repositório tem o código que gera todas as tabelas e figuras dele.
+O relatório entregue é [`report/BernardoPozzato_DanielReboucas.pdf`](report/BernardoPozzato_DanielReboucas.pdf). Este repositório tem o código que gera todas as tabelas e figuras dele.
 
 ## Organização
 

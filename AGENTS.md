@@ -33,7 +33,7 @@ Run the full analysis (deletes and recreates `outputs/`):
 uv run ndt-pipeline
 ```
 
-Compile the report to `report/BernardoPozzato_DanielReboucas.pdf`, the file uploaded to Moodle (git-ignored; needs [Tectonic](https://tectonic-typesetting.github.io/); run the pipeline first):
+Compile the report to `report/BernardoPozzato_DanielReboucas.pdf`, the file uploaded to Moodle (versioned: recompile and commit it after any change to the report; needs [Tectonic](https://tectonic-typesetting.github.io/); run the pipeline first):
 
 ```bash
 tectonic -X compile report/BernardoPozzato_DanielReboucas.tex
